@@ -54,6 +54,10 @@ export async function POST(
         id: true,
         title: true,
         mode: true,
+        watermarkEnabled: true,
+        watermarkText: true,
+        watermarkOpacity: true,
+        watermarkPosition: true,
         user: {
           select: {
             name: true,
@@ -74,21 +78,22 @@ export async function POST(
     // 4. Скачиваем оригинал из S3 (masterKey остаётся в бакете неизменным)
     const masterBuffer = await getS3ObjectBuffer(masterKey);
 
-    // 5. Определяем текст водяного знака
-    //    undefined = без водяного знака (режим DELIVERED)
-    const watermarkText =
-      gallery.mode === "PROOFING"
-        ? (gallery.user.studioName?.trim() ||
-           gallery.title.trim() ||
-           "PROOF \u2022 DO NOT COPY")
-        : undefined;
+    // 5. Определяем конфигурацию водяного знака
+    let watermarkOptions = undefined;
+    if (gallery.watermarkEnabled) {
+      watermarkOptions = {
+        text: gallery.watermarkText || gallery.user.studioName || gallery.user.name || "Pixora Proof",
+        opacity: gallery.watermarkOpacity,
+        position: gallery.watermarkPosition as "CENTER" | "BOTTOM_RIGHT" | "REPEAT",
+      };
+    }
 
     // 6. Sharp pipeline: ресайз → [водяной знак] → WebP → S3 (previewKey)
     const { previewKey, width, height } = await processAndSavePreview(
       masterBuffer,
       gallery.id,
       photoId,
-      watermarkText
+      watermarkOptions
     );
 
     // 7. Создание записи Photo в БД

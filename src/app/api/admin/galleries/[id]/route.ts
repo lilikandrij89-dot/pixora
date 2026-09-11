@@ -86,6 +86,16 @@ export async function PATCH(
     const body: unknown = await request.json();
     const data = updateGallerySchema.parse(body);
 
+    let pinHashToSet: string | null | undefined = undefined;
+    if (data.pin !== undefined) {
+      if (data.pin === null || data.pin.trim() === "") {
+        pinHashToSet = null;
+      } else {
+        const bcrypt = await import("bcryptjs");
+        pinHashToSet = await bcrypt.hash(data.pin.trim(), 10);
+      }
+    }
+
     const updated = await prisma.gallery.update({
       where: { id },
       data: {
@@ -103,6 +113,11 @@ export async function PATCH(
         ...(data.allowDownload !== undefined && {
           allowDownload: data.allowDownload,
         }),
+        ...(pinHashToSet !== undefined && { pinHash: pinHashToSet }),
+        ...(data.watermarkEnabled !== undefined && { watermarkEnabled: data.watermarkEnabled }),
+        ...(data.watermarkText !== undefined && { watermarkText: data.watermarkText }),
+        ...(data.watermarkOpacity !== undefined && { watermarkOpacity: data.watermarkOpacity }),
+        ...(data.watermarkPosition !== undefined && { watermarkPosition: data.watermarkPosition }),
       },
     });
 

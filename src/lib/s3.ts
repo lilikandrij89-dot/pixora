@@ -144,6 +144,28 @@ export async function uploadBufferToS3(
   await s3Client.send(command);
 }
 
+/**
+ * Возвращает Node.js Readable stream объекта из S3/R2.
+ * Используется для потокового скачивания файлов (ZIP-архив).
+ */
+export async function getS3ObjectNodeStream(key: string): Promise<Readable> {
+  const command = new GetObjectCommand({
+    Bucket: BUCKET(),
+    Key: key,
+  });
+
+  const response = await s3Client.send(command);
+
+  if (!response.Body) {
+    throw new Error(`S3 объект не найден или тело ответа пустое: ${key}`);
+  }
+
+  // В Node.js окружении AWS SDK v3 возвращает response.Body как IncomingMessage, 
+  // который является Readable stream.
+  return response.Body as Readable;
+}
+
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Internal Helpers
 // ─────────────────────────────────────────────────────────────────────────────

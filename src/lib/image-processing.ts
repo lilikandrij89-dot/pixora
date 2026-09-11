@@ -45,13 +45,13 @@ export interface ProcessPreviewResult {
  * @param masterBuffer  - Buffer с байтами исходного файла (JPEG / PNG / HEIC / WebP)
  * @param galleryId     - UUID галереи (для структуры ключей в S3)
  * @param photoId       - UUID фото (для уникального ключа превью)
- * @param watermarkText - Текст водяного знака; если не задан — превью без вотермарка
+ * @param watermarkOptions - Конфигурация водяного знака; если не задана — превью без вотермарка
  */
 export async function processAndSavePreview(
   masterBuffer: Buffer,
   galleryId: string,
   photoId: string,
-  watermarkText?: string
+  watermarkOptions?: { text: string; opacity?: number; position?: "CENTER" | "BOTTOM_RIGHT" | "REPEAT" }
 ): Promise<ProcessPreviewResult> {
   const image = sharp(masterBuffer, {
     // Не выбрасываем ошибку на некритичные проблемы формата
@@ -86,14 +86,12 @@ export async function processAndSavePreview(
   // 4. Водяной знак (опционально) + финальная конвертация в WebP
   let finalBuffer: Buffer;
 
-  if (watermarkText) {
+  if (watermarkOptions) {
     // Ленивый импорт — модуль грузится только когда реально нужен
     const { applyWatermark } = await import("@/lib/watermark");
     finalBuffer = await applyWatermark(
       resizedBuffer,
-      previewWidth,
-      previewHeight,
-      watermarkText
+      watermarkOptions
     );
   } else {
     finalBuffer = await sharp(resizedBuffer)
