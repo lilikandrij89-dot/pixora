@@ -1,0 +1,165 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ────────────────────────────────────────────────────────────
+// Enums
+// ────────────────────────────────────────────────────────────
+
+enum GalleryMode {
+  PROOFING
+  DELIVERED
+}
+
+enum GalleryStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+// Тариф фотографа
+enum SubscriptionTier {
+  FREE
+  PRO
+  STUDIO
+}
+
+// Статус подписки (Stripe lifecycle)
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  TRIALING
+  INCOMPLETE
+}
+
+// Статус платёжного ордера клиента
+enum OrderStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+// ────────────────────────────────────────────────────────────
+// Models
+// ────────────────────────────────────────────────────────────
+
+model User {
+  id           String    @id @default(uuid())
+  email        String    @unique
+  passwordHash String
+  name         String
+  studioName   String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  // ── Subscription (Stripe) ──────────────────────────────────
+  subscriptionTier   SubscriptionTier   @default(FREE)
+  subscriptionStatus SubscriptionStatus @default(ACTIVE)
+  /// Stripe Customer ID (cus_xxx) — создаётся при первом платеже
+  stripeCustomerId     String?  @unique
+  /// Stripe Subscription ID (sub_xxx)
+  stripeSubscriptionId String?  @unique
+
+  // ── Storage quota ──────────────────────────────────────────
+  /// Текущий объём занятого пространства в байтах (суммируется по fileSize Photo)
+  storageUsedBytes  BigInt @default(0)
+  /// Лимит хранилища: FREE=2 ГБ, PRO=50 ГБ, STUDIO=200 ГБ
+  storageLimitBytes BigInt @default(2147483648) // 2 GB
+
+  galleries Gallery[]
+  orders    Order[]
+
+  @@map("users")
+}
+
+model Gallery {
+  id                 String        @id @default(uuid())
+  userId             String
+  title              String
+  clientName         String?
+  shootDate          DateTime?
+  /// Криптостойкий токен для клиентского доступа (nanoid)
+  accessToken        String        @unique
+  mode               GalleryMode   @default(PROOFING)
+  status             GalleryStatus @default(DRAFT)
+  /// Максимальное количество фото для отбора клиентом
+  maxSelectionCount  Int?
+  isSelectionLocked  Boolean       @default(false)
+  allowDownload      Boolean       @default(false)
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  photos Photo[]
+  orders Order[]
+
+  @@index([accessToken])
+  @@index([userId])
+  @@map("galleries")
+}
+
+model Photo {
+  id             String   @id @default(uuid())
+  galleryId      String
+  originalName   String
+  /// Размер оригинального файла в байтах (учитывается в storageUsedBytes)
+  fileSize       Int
+  mimeType       String   @default("image/jpeg")
+  width          Int?
+  height         Int?
+  /// Путь к оригиналу в приватном S3-бакете
+  masterKey      String
+  /// Путь к сжатому WebP превью
+  previewKey     String
+  /// Путь к миниатюре
+  thumbKey       String?
+  isSelected     Boolean  @default(false)
+  clientComment  String?  @db.Text
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  gallery Gallery @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+
+  @@index([galleryId, isSelected])
+  @@index([galleryId, sortOrder])
+  @@map("photos")
+}
+
+model Order {
+  id        String      @id @default(uuid())
+  galleryId String
+  userId    String
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+
+  /// Email клиента, совершившего покупку
+  clientEmail String
+  /// Итоговая сумма в центах (USD)
+  amountTotal Int
+  /// Комиссия платформы в центах
+  platformFee Int
+  /// Stripe PaymentIntent ID (pi_xxx)
+  stripePaymentId String @unique
+  status          OrderStatus @default(PENDING)
+  /// Массив UUID фото, входящих в заказ
+  photoIds        String[]
+
+  gallery Gallery @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([galleryId])
+  @@index([stripePaymentId])
+  @@map("orders")
+}
