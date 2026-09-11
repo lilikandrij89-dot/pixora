@@ -3,7 +3,7 @@ import { z } from "zod";
 import { v4 as uuid } from "uuid";
 import { requireGalleryOwner } from "@/lib/guards";
 import { getPresignedUploadUrl } from "@/lib/s3";
-import { assertStorageAvailable } from "@/lib/storage-quota";
+import { assertStorageQuota } from "@/lib/storage-quota";
 import { handleApiError } from "@/lib/api-error";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -57,7 +57,7 @@ export async function POST(
 
     // 3. Проверка квоты хранилища ДО генерации URL
     //    Бросает ApiError(402) если места недостаточно
-    await assertStorageAvailable(user.id, fileSize);
+    await assertStorageQuota(user.id, fileSize);
 
     // 4. Санитизация имени файла — оставляем только безопасные символы
     const sanitizedFilename = sanitizeFilename(filename);

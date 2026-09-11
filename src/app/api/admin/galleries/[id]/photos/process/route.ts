@@ -4,7 +4,7 @@ import { requireGalleryOwner } from "@/lib/guards";
 import { getS3ObjectBuffer } from "@/lib/s3";
 import { processAndSavePreview } from "@/lib/image-processing";
 import { prisma } from "@/lib/prisma";
-import { incrementStorageUsed } from "@/lib/storage-quota";
+import { assertStorageQuota, incrementStorageUsage } from "@/lib/storage-quota";
 import { handleApiError } from "@/lib/api-error";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -68,6 +68,9 @@ export async function POST(
     const { photoId, masterKey, originalName, fileSize, mimeType } =
       processSchema.parse(body);
 
+    // Повторная проверка квоты — между upload-url и process квота могла измениться
+    await assertStorageQuota(user.id, fileSize);
+
     // 4. Скачиваем оригинал из S3 (masterKey остаётся в бакете неизменным)
     const masterBuffer = await getS3ObjectBuffer(masterKey);
 
@@ -107,7 +110,7 @@ export async function POST(
     // 8. Атомарное увеличение счётчика использованного места.
     //    Выполняется ПОСЛЕ создания записи — если Photo не создан, счётчик не меняем.
     //    Не блокируем ответ — ошибка логируется, но не откатывает Photo.
-    incrementStorageUsed(user.id, fileSize).catch((err) => {
+    incrementStorageUsage(user.id, fileSize).catch((err) => {
       console.error(
         `[StorageQuota] Не удалось обновить storageUsedBytes для user ${user.id}:`,
         err

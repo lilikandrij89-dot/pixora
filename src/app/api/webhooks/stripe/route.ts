@@ -1,17 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
+import { SubscriptionTier, SubscriptionStatus } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { stripe } from "@/lib/stripe";
+import { stripe, mapStripeStatus } from "@/lib/stripe";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Storage limit constants (BigInt — схема Prisma использует BigInt для этого поля)
 // ─────────────────────────────────────────────────────────────────────────────
 
 const STORAGE_LIMITS = {
-  FREE:   BigInt(2)    * BigInt(1024 * 1024 * 1024),   //    2 GB
-  PRO:    BigInt(100)  * BigInt(1024 * 1024 * 1024),   //  100 GB
-  STUDIO: BigInt(1024) * BigInt(1024 * 1024 * 1024),   //    1 TB
-} as const;
+  FREE:   BigInt(2    * 1024 * 1024 * 1024),        //   2 GB
+  PRO:    BigInt(100  * 1024 * 1024 * 1024),        // 100 GB
+  STUDIO: BigInt(1024 * 1024 * 1024 * 1024),        //   1 TB
+} as const satisfies Record<SubscriptionTier, bigint>;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Next.js config — отключаем bodyParser для raw body (обязательно для Stripe)
@@ -142,7 +143,7 @@ async function handleCheckoutCompleted(
     where: { id: userId },
     data: {
       subscriptionTier:     tier,
-      subscriptionStatus:   "ACTIVE",
+      subscriptionStatus:   SubscriptionStatus.ACTIVE,
       stripeSubscriptionId: subscriptionId,
       storageLimitBytes:    STORAGE_LIMITS[tier],
     },
@@ -170,21 +171,18 @@ async function handleSubscriptionUpdated(
   const priceId = subscription.items.data[0]?.price?.id;
   const stripeStatus = subscription.status;
 
-  // Приводим Stripe-статус к нашему формату (верхний регистр)
-  const subscriptionStatus = stripeStatus.toUpperCase().replace(/-/g, "_");
-  // Stripe: "past_due" → "PAST_DUE", "incomplete" → "INCOMPLETE" и т.д.
+  const subscriptionStatus = mapStripeStatus(stripeStatus) as SubscriptionStatus;
 
-  let subscriptionTier: string;
+  let subscriptionTier: SubscriptionTier;
   let storageLimitBytes: bigint;
 
-  if (stripeStatus === "active") {
+  if (stripeStatus === "active" || stripeStatus === "trialing") {
     subscriptionTier  = resolveTierByPriceId(priceId);
-    storageLimitBytes = STORAGE_LIMITS[subscriptionTier as keyof typeof STORAGE_LIMITS]
-                        ?? STORAGE_LIMITS.FREE;
+    storageLimitBytes = STORAGE_LIMITS[subscriptionTier];
   } else {
-    // Не active (past_due, unpaid, incomplete, paused) →
-    // понижаем до FREE, не забираем данные сразу, но ограничиваем
-    subscriptionTier  = "FREE";
+    // past_due, unpaid, incomplete, paused, canceled →
+    // понижаем до FREE, не удаляем данные, но ограничиваем квоту
+    subscriptionTier  = SubscriptionTier.FREE;
     storageLimitBytes = STORAGE_LIMITS.FREE;
   }
 
@@ -226,8 +224,8 @@ async function handleSubscriptionDeleted(
   const updated = await prisma.user.updateMany({
     where: { stripeSubscriptionId: subscription.id },
     data: {
-      subscriptionTier:     "FREE",
-      subscriptionStatus:   "CANCELED",
+      subscriptionTier:     SubscriptionTier.FREE,
+      subscriptionStatus:   SubscriptionStatus.CANCELED,
       stripeSubscriptionId: null,
       storageLimitBytes:    STORAGE_LIMITS.FREE,
     },
@@ -254,11 +252,11 @@ async function handleSubscriptionDeleted(
  * Сравнивает с переменными окружения STRIPE_PRO_PRICE_ID и STRIPE_STUDIO_PRICE_ID.
  * Фоллбэк: FREE (не блокируем пользователя при неизвестном priceId).
  */
-function resolveTierByPriceId(priceId: string | undefined): "FREE" | "PRO" | "STUDIO" {
-  if (!priceId) return "FREE";
-  if (priceId === process.env.STRIPE_PRO_PRICE_ID)    return "PRO";
-  if (priceId === process.env.STRIPE_STUDIO_PRICE_ID) return "STUDIO";
+function resolveTierByPriceId(priceId: string | undefined): SubscriptionTier {
+  if (!priceId) return SubscriptionTier.FREE;
+  if (priceId === process.env.STRIPE_PRO_PRICE_ID)    return SubscriptionTier.PRO;
+  if (priceId === process.env.STRIPE_STUDIO_PRICE_ID) return SubscriptionTier.STUDIO;
 
   console.warn(`[Stripe Webhook] Неизвестный priceId: ${priceId}, фоллбэк на FREE`);
-  return "FREE";
+  return SubscriptionTier.FREE;
 }

@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { requireGalleryOwner } from "@/lib/guards";
 import { updateGallerySchema } from "@/lib/validations/gallery";
 import { deleteS3Object } from "@/lib/s3";
-import { decrementStorageUsed } from "@/lib/storage-quota";
+import { decrementStorageUsage } from "@/lib/storage-quota";
 import { handleApiError } from "@/lib/api-error";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -168,7 +168,7 @@ export async function DELETE(
 
       // Уменьшение счётчика использованного места
       totalBytes > 0
-        ? decrementStorageUsed(user.id, totalBytes).catch((err) => {
+        ? decrementStorageUsage(user.id, totalBytes).catch((err) => {
             console.error(
               `[StorageQuota] Не удалось уменьшить storageUsedBytes для user ${user.id}:`,
               err

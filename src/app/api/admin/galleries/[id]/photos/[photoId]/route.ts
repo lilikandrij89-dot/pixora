@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireGalleryOwner } from "@/lib/guards";
 import { deleteS3Object } from "@/lib/s3";
 import { prisma } from "@/lib/prisma";
-import { decrementStorageUsed } from "@/lib/storage-quota";
+import { decrementStorageUsage } from "@/lib/storage-quota";
 import { handleApiError, ApiError } from "@/lib/api-error";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -66,7 +66,7 @@ export async function DELETE(
     const [s3Results] = await Promise.all([
       Promise.allSettled(s3Keys.map(deleteS3Object)),
       // Атомарное уменьшение с защитой от отрицательных значений
-      decrementStorageUsed(user.id, photo.fileSize).catch((err) => {
+      decrementStorageUsage(user.id, photo.fileSize).catch((err) => {
         console.error(
           `[StorageQuota] Не удалось уменьшить storageUsedBytes для user ${user.id}:`,
           err

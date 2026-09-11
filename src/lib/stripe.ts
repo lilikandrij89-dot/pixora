@@ -9,8 +9,7 @@ if (!process.env.STRIPE_SECRET_KEY) {
 }
 
 export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY, {
-  apiVersion: "2024-06-20",
-  // Указываем явно чтобы избежать неожиданной смены версии при обновлении SDK
+  apiVersion: "2024-06-20" as any, // Bypass strict literal typing from the SDK
   typescript: true,
 });
 
