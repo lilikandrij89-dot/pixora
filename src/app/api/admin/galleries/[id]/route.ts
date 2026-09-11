@@ -118,6 +118,7 @@ export async function PATCH(
         ...(data.watermarkText !== undefined && { watermarkText: data.watermarkText }),
         ...(data.watermarkOpacity !== undefined && { watermarkOpacity: data.watermarkOpacity }),
         ...(data.watermarkPosition !== undefined && { watermarkPosition: data.watermarkPosition }),
+        ...(data.expiresAt !== undefined && { expiresAt: data.expiresAt }),
       },
     });
 

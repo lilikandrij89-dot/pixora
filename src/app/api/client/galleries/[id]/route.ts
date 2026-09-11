@@ -30,6 +30,7 @@ export async function GET(
         allowDownload: true,
         mode: true,
         pinHash: true,
+        expiresAt: true,
         photos: {
           orderBy: { sortOrder: "asc" },
           select: {
@@ -52,6 +53,23 @@ export async function GET(
 
     if (!gallery) {
       throw ApiError.notFound("Галерея не найдена или доступ ограничен");
+    }
+
+    const isExpired = gallery.expiresAt ? new Date() > new Date(gallery.expiresAt) : false;
+    const coverUrl = gallery.photos[0]
+      ? getPublicUrl(gallery.photos[0].previewKey) ??
+        (await getPresignedDownloadUrl(gallery.photos[0].previewKey, gallery.photos[0].originalName, 3600).catch(() => null))
+      : null;
+
+    if (isExpired) {
+      return NextResponse.json({
+        id: gallery.id,
+        title: gallery.title,
+        coverUrl,
+        isExpired: true,
+        expiresAt: gallery.expiresAt,
+        photos: [],
+      });
     }
 
     let isPinProtected = false;
@@ -81,6 +99,8 @@ export async function GET(
         shootDate: gallery.shootDate,
         coverUrl: null,
         isPinProtected: true,
+        isExpired: false,
+        expiresAt: gallery.expiresAt,
         photos: [],
         totalPhotos: 0,
         photographer: {

@@ -42,6 +42,7 @@ export const updateGallerySchema = createGallerySchema
     watermarkText: z.string().optional().nullable(),
     watermarkOpacity: z.number().min(0).max(100).optional(),
     watermarkPosition: z.enum(["CENTER", "BOTTOM_RIGHT", "REPEAT"]).optional(),
+    expiresAt: z.coerce.date().nullable().optional(),
   });
 
 // ─────────────────────────────────────────────────────────────────────────────

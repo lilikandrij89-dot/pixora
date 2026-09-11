@@ -177,6 +177,8 @@ function Lightbox({
   index,
   selectedIds,
   onToggleFavorite,
+  galleryToken,
+  allowDownload,
   onClose,
 }: {
   photos: Photo[];
@@ -184,6 +186,8 @@ function Lightbox({
   selectedIds: Set<string>;
   onToggleFavorite: (id: string) => void;
   onClose: () => void;
+  galleryToken: string;
+  allowDownload: boolean;
 }) {
   const [current, setCurrent] = useState(index);
 
@@ -247,6 +251,35 @@ function Lightbox({
         </span>
 
         <div style={{ display: "flex", gap: 8 }}>
+          {/* Download button */}
+          {allowDownload && (
+            <a
+              href={`/api/client/galleries/${galleryToken}/photos/${photo.id}/download`}
+              title="Скачать оригинал"
+              style={{
+                background: "rgba(255,255,255,0.1)",
+                border: "1px solid rgba(255,255,255,0.15)",
+                borderRadius: 8,
+                color: "#fff",
+                cursor: "pointer",
+                padding: "6px 10px",
+                display: "flex",
+                alignItems: "center",
+                gap: 6,
+                fontSize: 12,
+                textDecoration: "none",
+                transition: "background 0.2s",
+              }}
+            >
+              <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="7 10 12 15 17 10" />
+                <line x1="12" y1="15" x2="12" y2="3" />
+              </svg>
+              <span>Скачать</span>
+            </a>
+          )}
+
           {/* Heart button */}
           <button
             onClick={() => onToggleFavorite(photo.id)}
@@ -992,6 +1025,8 @@ export default function ClientGalleryPage() {
           selectedIds={selectedIds}
           onToggleFavorite={toggleFavorite}
           onClose={() => setLightboxIndex(null)}
+          galleryToken={token}
+          allowDownload={data.allowDownload}
         />
       )}
 
