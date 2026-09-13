@@ -706,12 +706,20 @@ export default function ClientGalleryPage() {
           {data.clientName && <p className="text-white/60 text-sm mb-5">Для: {data.clientName}</p>}
           <div className="flex flex-wrap items-center gap-3">
             <span className="bg-white/10 backdrop-blur-md text-white border border-white/20 px-3 py-1.5 rounded-full text-xs font-semibold">{data.totalPhotos} фото</span>
-            {data.maxSelectionCount && (
-              <span className="bg-white/10 backdrop-blur-md text-white border border-white/20 px-3 py-1.5 rounded-full text-xs font-semibold">
-                Ліміт: {selectedIds.size} / {data.maxSelectionCount}
-              </span>
-            )}
-          </div>
+              {data.maxSelectionCount && (
+                <span className="bg-white/10 backdrop-blur-md text-white border border-white/20 px-3 py-1.5 rounded-full text-xs font-semibold">
+                  Ліміт: {selectedIds.size} / {data.maxSelectionCount}
+                </span>
+              )}
+              {data.allowDownload && allTabs.length <= 1 && (
+                <button
+                  onClick={() => setShowDownloadModal(true)}
+                  className="bg-white text-[#5C2434] px-4 py-1.5 rounded-full text-xs font-bold hover:bg-white/90 transition shadow-sm flex items-center gap-1.5"
+                >
+                  <Download className="w-3.5 h-3.5"/> Завантажити (.ZIP)
+                </button>
+              )}
+            </div>
         </div>
       </div>
 
@@ -719,17 +727,30 @@ export default function ClientGalleryPage() {
       {allTabs.length > 1 && (
         <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-brand-border shadow-sm">
           <div className="max-w-7xl mx-auto px-4 overflow-x-auto">
-            <div className="flex gap-1 py-2 min-w-max">
-              {allTabs.map((s) => (
-                <button key={s.id} onClick={() => scrollToSection(s.id)}
-                  className={`px-5 py-2 rounded-full text-sm font-medium transition whitespace-nowrap ${
-                    activeSection === s.id
-                      ? "bg-brand-primary text-white shadow-sm"
-                      : "text-brand-muted hover:text-brand-text hover:bg-brand-bg"
-                  }`}>
-                  {s.label}
-                </button>
-              ))}
+            <div className="flex items-center justify-between min-w-max w-full">
+              <div className="flex gap-1 py-2">
+                {allTabs.map((s) => (
+                  <button key={s.id} onClick={() => scrollToSection(s.id)}
+                    className={`px-5 py-2 rounded-full text-sm font-medium transition whitespace-nowrap ${
+                      activeSection === s.id
+                        ? "bg-brand-primary text-white shadow-sm"
+                        : "text-brand-muted hover:text-brand-text hover:bg-brand-bg"
+                    }`}>
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+              {data.allowDownload && (
+                <div className="ml-4 flex-shrink-0">
+                  <button
+                    onClick={() => setShowDownloadModal(true)}
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-primary text-white text-sm font-medium hover:bg-brand-primary-hover transition shadow-sm"
+                  >
+                    <Download className="w-4 h-4"/>
+                    <span>Завантажити (.ZIP)</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </div>
