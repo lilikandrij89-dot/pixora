@@ -26,6 +26,7 @@ export type SafeUser = {
   email: string;
   name: string;
   studioName: string | null;
+  avatarUrl: string | null;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -121,11 +122,44 @@ export async function getCurrentUser(
         email: true,
         name: true,
         studioName: true,
+        avatarUrl: true,
         createdAt: true,
         updatedAt: true,
       },
     });
 
+    return user;
+  } catch {
+    return null;
+  }
+}
+
+import { cookies } from "next/headers";
+
+/**
+ * Version of getCurrentUser for Server Components using next/headers
+ */
+export async function getServerUser(): Promise<SafeUser | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(COOKIE_NAME)?.value;
+  if (!token) return null;
+
+  const payload = await verifyJwt(token);
+  if (!payload) return null;
+
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: payload.userId },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        studioName: true,
+        avatarUrl: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
     return user;
   } catch {
     return null;

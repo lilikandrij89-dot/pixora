@@ -14,7 +14,11 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  MessageCircle
+  MessageCircle,
+  Menu,
+  AtSign,
+  Phone,
+  Globe
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -46,7 +50,17 @@ interface GalleryData {
   allowDownload: boolean;
   mode: string;
   coverUrl: string | null;
-  photographer: { name: string; studioName: string | null; avatarUrl: string | null };
+  photographer: { 
+    name: string; 
+    studioName: string | null; 
+    avatarUrl: string | null;
+    logoUrl: string | null;
+    phone: string | null;
+    instagram: string | null;
+    telegram: string | null;
+    website: string | null;
+    customFooter: string | null;
+  };
   photos: Photo[];
   sections: Section[];
   totalPhotos: number;
@@ -57,7 +71,7 @@ interface GalleryData {
 }
 
 // ─── PIN Screen ───────────────────────────────────────────────────────────────
-function PinScreen({ galleryId, onVerified }: { galleryId: string; onVerified: () => void }) {
+function PinScreen({ galleryId, photographer, onVerified }: { galleryId: string; photographer?: GalleryData['photographer']; onVerified: () => void }) {
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -81,9 +95,15 @@ function PinScreen({ galleryId, onVerified }: { galleryId: string; onVerified: (
     <div className="min-h-screen flex items-center justify-center bg-brand-bg font-sans">
       <div className="bg-white border border-brand-border rounded-[20px] p-10 w-full max-w-[380px] text-center shadow-xl relative mt-8">
         <div className="absolute -top-10 left-1/2 -translate-x-1/2">
-          <img src="/logo.png" width={80} height={80} className="rounded-full shadow-md border-4 border-white" alt="Pixora" />
+          {photographer?.logoUrl ? (
+             <img src={photographer.logoUrl} className="h-20 object-contain shadow-md rounded-xl bg-white border-4 border-white" alt="Logo" />
+          ) : photographer?.avatarUrl ? (
+             <img src={photographer.avatarUrl} className="w-20 h-20 rounded-full shadow-md border-4 border-white object-cover" alt="Avatar" />
+          ) : (
+             <img src="/logo.png" width={80} height={80} className="rounded-full shadow-md border-4 border-white" alt="Pixora" />
+          )}
         </div>
-        <div className="mt-6 mb-4 flex justify-center text-[#5C2434]"><Lock className="w-10 h-10" /></div>
+        <div className="mt-8 mb-4 flex justify-center text-[#5C2434]"><Lock className="w-10 h-10" /></div>
         <h1 className="text-xl font-bold text-brand-text mb-2">Галерея захищена</h1>
         <p className="text-sm text-brand-muted mb-6">Введіть 4-значний PIN-код для перегляду фотографій.</p>
         <form onSubmit={handleSubmit}>
@@ -114,6 +134,64 @@ function ExpiredScreen({ dateString }: { dateString: string | null | undefined }
         <p className="text-brand-muted text-sm leading-relaxed">
           Термін доступу закінчився {d}.<br />Зверніться до фотографа для продовження.
         </p>
+      </div>
+    </div>
+  );
+}
+
+// ─── Contacts Modal ───────────────────────────────────────────────────────────
+function ContactsModal({ photographer, onClose }: { photographer: GalleryData['photographer']; onClose: () => void }) {
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
+  }, [onClose]);
+
+  return (
+    <div onClick={onClose} className="fixed inset-0 z-[2000] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl">
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="text-xl font-bold text-brand-text">Контакти</h2>
+          <button onClick={onClose} className="text-brand-muted hover:text-brand-text transition-colors"><X className="w-6 h-6" /></button>
+        </div>
+        
+        <div className="flex flex-col items-center mb-6">
+          {photographer.avatarUrl ? (
+            <img src={photographer.avatarUrl} className="w-20 h-20 rounded-full object-cover mb-4 ring-2 ring-brand-border" alt={photographer.name} />
+          ) : (
+            <div className="w-20 h-20 rounded-full bg-[#5C2434] text-white flex items-center justify-center text-3xl font-bold mb-4">
+              {(photographer.studioName || photographer.name || "?").charAt(0).toUpperCase()}
+            </div>
+          )}
+          <h3 className="text-lg font-bold text-brand-text">{photographer.studioName || photographer.name}</h3>
+        </div>
+
+        <div className="space-y-3">
+          {photographer.instagram && (
+            <a href={`https://instagram.com/${photographer.instagram.replace('@', '')}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 rounded-xl bg-brand-bg hover:bg-brand-border/50 transition-colors text-brand-text font-medium">
+              <AtSign className="w-5 h-5 text-brand-primary" /> {photographer.instagram}
+            </a>
+          )}
+          {photographer.telegram && (
+            <a href={`https://t.me/${photographer.telegram.replace('@', '')}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 rounded-xl bg-brand-bg hover:bg-brand-border/50 transition-colors text-brand-text font-medium">
+              <Send className="w-5 h-5 text-brand-primary" /> {photographer.telegram}
+            </a>
+          )}
+          {photographer.phone && (
+            <a href={`tel:${photographer.phone.replace(/[^0-9+]/g, '')}`} className="flex items-center gap-3 p-3 rounded-xl bg-brand-bg hover:bg-brand-border/50 transition-colors text-brand-text font-medium">
+              <Phone className="w-5 h-5 text-brand-primary" /> {photographer.phone}
+            </a>
+          )}
+          {photographer.website && (
+            <a href={photographer.website.startsWith('http') ? photographer.website : `https://${photographer.website}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 rounded-xl bg-brand-bg hover:bg-brand-border/50 transition-colors text-brand-text font-medium">
+              <Globe className="w-5 h-5 text-brand-primary" /> Вебсайт
+            </a>
+          )}
+          {!photographer.instagram && !photographer.telegram && !photographer.phone && !photographer.website && (
+            <p className="text-center text-brand-muted text-sm py-4">Контакти не вказано</p>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -194,13 +272,13 @@ function Lightbox({ photos, index, selectedIds, onToggleFavorite, galleryToken, 
             <a href={`/api/client/galleries/${galleryToken}/photos/${photo.id}/download`}
               style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 8, color: "#fff", padding: "6px 12px", display: "flex", alignItems: "center", gap: 6, fontSize: 12, textDecoration: "none" }}>
               <Download className="w-4 h-4" />
-              <span>Завантажити</span>
+              <span className="hidden sm:inline">Завантажити</span>
             </a>
           )}
           <button onClick={() => onToggleFavorite(photo.id)}
             style={{ background: isFav ? "rgba(239,68,68,0.2)" : "rgba(255,255,255,0.1)", border: `1px solid ${isFav ? "rgba(239,68,68,0.5)" : "rgba(255,255,255,0.15)"}`, borderRadius: 8, color: "#fff", cursor: "pointer", padding: "6px 12px", display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}>
             <Heart className={`w-4 h-4 ${isFav ? "fill-red-500 text-red-500" : ""}`} />
-            <span style={{ color: isFav ? "#ef4444" : "rgba(255,255,255,0.6)" }}>{isFav ? "Обране" : "Обрати"}</span>
+            <span className="hidden sm:inline" style={{ color: isFav ? "#ef4444" : "rgba(255,255,255,0.6)" }}>{isFav ? "Обране" : "Обрати"}</span>
           </button>
           <button onClick={onClose} style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 8, color: "#fff", cursor: "pointer", padding: "6px 6px", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <X className="w-5 h-5" />
@@ -448,12 +526,16 @@ function FavoritesSheet({ photos, selectedIds, maxSelectionCount, onToggle, onSu
 }
 
 // ─── Floating Action Bar ──────────────────────────────────────────────────────
-function FloatingBar({ selectedCount, allowDownload, onDownload, onShare, onSubmit, onFavorites }: {
+function FloatingBar({ selectedCount, allowDownload, onDownload, onShare, onSubmit, onFavorites, onContacts }: {
   selectedCount: number; allowDownload: boolean;
-  onDownload: () => void; onShare: () => void; onSubmit: () => void; onFavorites: () => void;
+  onDownload: () => void; onShare: () => void; onSubmit: () => void; onFavorites: () => void; onContacts: () => void;
 }) {
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 bg-white/95 backdrop-blur-md border border-[#EEDCD5]/60 rounded-full shadow-2xl px-6 py-2.5">
+      <button onClick={onContacts} className="flex flex-col items-center gap-1 px-4 rounded-full hover:opacity-80 transition-opacity group min-w-[60px]">
+        <Menu className="w-5 h-5 text-[#5C2434]" />
+        <span className="text-[11px] font-medium text-[#7A846A] tracking-tight">Контакти</span>
+      </button>
       {allowDownload && (
         <button onClick={onDownload} className="flex flex-col items-center gap-1 px-4 rounded-full hover:opacity-80 transition-opacity group min-w-[60px]">
           <Download className="w-5 h-5 text-[#5C2434]" />
@@ -497,6 +579,7 @@ export default function ClientGalleryPage() {
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [showFavoritesSheet, setShowFavoritesSheet] = useState(false);
+  const [showContactsModal, setShowContactsModal] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
   const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
@@ -566,7 +649,7 @@ export default function ClientGalleryPage() {
   );
 
   if (data.isExpired) return <ExpiredScreen dateString={data.expiresAt} />;
-  if (data.isPinProtected && data.photos.length === 0) return <PinScreen galleryId={data.id} onVerified={loadGallery} />;
+  if (data.isPinProtected && data.photos.length === 0) return <PinScreen galleryId={data.id} photographer={data.photographer} onVerified={loadGallery} />;
 
   const shootDateStr = data.shootDate
     ? new Date(data.shootDate).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })
@@ -576,20 +659,26 @@ export default function ClientGalleryPage() {
   const displayPhotos = activeSection === "all" ? data.photos : data.photos.filter((p) => p.sectionId === activeSection);
   const allTabs = [{ id: "all", label: "Всі фото" }, ...sections.map((s) => ({ id: s.id, label: s.title }))];
 
+  const photographerName = data.photographer.studioName || data.photographer.name;
+
   return (
     <div className="min-h-screen bg-brand-bg font-sans">
 
       {/* Hero */}
       <div className="relative h-[55vh] min-h-[320px] flex items-end overflow-hidden">
         <div className="absolute top-6 left-6 md:left-8 z-10 flex items-center gap-3">
-          {data.photographer.avatarUrl ? (
-            <img src={data.photographer.avatarUrl} className="w-10 h-10 rounded-full ring-2 ring-white/30 object-cover shadow-md" alt={data.photographer.studioName || data.photographer.name} />
+          {data.photographer.logoUrl ? (
+            <img src={data.photographer.logoUrl} className="h-10 object-contain drop-shadow-md" alt={photographerName} />
+          ) : data.photographer.avatarUrl ? (
+            <img src={data.photographer.avatarUrl} className="w-10 h-10 rounded-full ring-2 ring-white/30 object-cover shadow-md" alt={photographerName} />
           ) : (
             <div className="w-10 h-10 rounded-full bg-[#5C2434] text-white font-bold flex items-center justify-center ring-2 ring-white/30 shadow-md text-sm">
-              {(data.photographer.studioName || data.photographer.name).charAt(0).toUpperCase()}
+              {(photographerName || "?").charAt(0).toUpperCase()}
             </div>
           )}
-          <span className="text-white font-semibold text-sm drop-shadow-md">{data.photographer.studioName || data.photographer.name}</span>
+          {!data.photographer.logoUrl && (
+             <span className="text-white font-semibold text-sm drop-shadow-md">{photographerName}</span>
+          )}
         </div>
 
         {data.coverUrl && <img src={data.coverUrl} alt={data.title} className="absolute inset-0 w-full h-full object-cover" />}
@@ -670,16 +759,25 @@ export default function ClientGalleryPage() {
       {/* Footer */}
       <div className="border-t border-brand-border bg-white py-12 text-center px-6">
         <div className="max-w-lg mx-auto">
-          <p className="text-brand-muted text-xs uppercase tracking-widest font-semibold mb-4">ЗАЛИШІТЬ ВІДГУК</p>
-          <a href="https://t.me/" target="_blank" rel="noreferrer"
-            className="inline-flex items-center gap-2 bg-brand-primary hover:bg-brand-primary-hover text-white font-semibold px-8 py-3 rounded-full shadow-sm transition mb-8">
-            <MessageCircle className="w-4 h-4" /> Написати
-          </a>
-          <div className="flex flex-col items-center gap-2">
-            <img src="/logo.png" width={36} height={36} className="rounded-full shadow-sm opacity-60" alt="Pixora" />
-            <p className="text-brand-muted text-xs">© {data.photographer.studioName || data.photographer.name}</p>
+          <p className="text-brand-muted text-xs uppercase tracking-widest font-semibold mb-4">ЗАЛИШІТЬ ВІДГУК АБО НАПИШІТЬ НАМ</p>
+          <button onClick={() => setShowContactsModal(true)}
+            className="inline-flex items-center gap-2 bg-brand-primary hover:bg-brand-primary-hover text-white font-semibold px-8 py-3 rounded-full shadow-sm transition mb-12">
+            <MessageCircle className="w-4 h-4" /> Контакти
+          </button>
+          
+          <div className="flex flex-col items-center gap-3">
+            {data.photographer.logoUrl ? (
+              <img src={data.photographer.logoUrl} className="h-12 object-contain opacity-70" alt={photographerName} />
+            ) : data.photographer.avatarUrl ? (
+              <img src={data.photographer.avatarUrl} className="w-12 h-12 rounded-full opacity-80" alt={photographerName} />
+            ) : (
+              <img src="/logo.png" width={40} height={40} className="rounded-full shadow-sm opacity-60" alt="Pixora" />
+            )}
+            <p className="text-brand-muted text-xs font-medium">
+              {data.photographer.customFooter || `© ${new Date().getFullYear()} ${photographerName}. Всі права захищено.`}
+            </p>
             {data.expiresAt && (
-              <p className="text-brand-muted text-xs">
+              <p className="text-brand-muted/70 text-[10px] mt-1">
                 Фото зберігаються до {new Date(data.expiresAt).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })}
               </p>
             )}
@@ -697,7 +795,8 @@ export default function ClientGalleryPage() {
       {/* Floating Bar */}
       <FloatingBar selectedCount={selectedIds.size} allowDownload={data.allowDownload}
         onDownload={() => setShowDownloadModal(true)} onShare={handleShare}
-        onSubmit={() => setShowSubmitModal(true)} onFavorites={() => setShowFavoritesSheet(true)} />
+        onSubmit={() => setShowSubmitModal(true)} onFavorites={() => setShowFavoritesSheet(true)}
+        onContacts={() => setShowContactsModal(true)} />
 
       {/* Share toast */}
       {shareCopied && (
@@ -707,6 +806,9 @@ export default function ClientGalleryPage() {
       )}
 
       {/* Modals */}
+      {showContactsModal && (
+        <ContactsModal photographer={data.photographer} onClose={() => setShowContactsModal(false)} />
+      )}
       {showSubmitModal && (
         <SubmissionModal selectedCount={selectedIds.size} galleryId={data.id} selectedIds={selectedIds} onClose={() => setShowSubmitModal(false)} />
       )}
