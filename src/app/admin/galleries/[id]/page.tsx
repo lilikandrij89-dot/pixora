@@ -276,8 +276,7 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
               {gallery.clientName ? ` • Клиент: ${gallery.clientName}` : ""}
             </p>
             
-            {/* Налаштування відбору клієнтом прямо в шапці */}
-            <div className="bg-white border border-brand-border p-4 rounded-xl shadow-sm inline-block">
+            <div className="bg-white border border-brand-border p-4 rounded-xl shadow-sm inline-flex flex-col gap-4">
               <label className="flex items-start gap-3 cursor-pointer">
                 <input
                   type="checkbox"
@@ -288,6 +287,34 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
                 <div className="flex flex-col">
                   <span className="block text-sm font-semibold text-brand-text leading-tight">Дозволити клієнту надсилати список на ретуш</span>
                   <span className="block text-xs text-brand-muted mt-0.5">Якщо вимкнено, обране зберігається лише локально</span>
+                </div>
+              </label>
+
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={Boolean(gallery.allowDownload)}
+                  onChange={async (e) => {
+                    const val = e.target.checked;
+                    setGallery((prev: any) => prev ? { ...prev, allowDownload: val } : prev);
+                    try {
+                      const res = await fetch(`/api/admin/galleries/${gallery.id}`, {
+                        method: "PATCH",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ allowDownload: val }),
+                      });
+                      if (!res.ok) throw new Error();
+                      showToast("Налаштування завантаження оновлено");
+                    } catch {
+                      setGallery((prev: any) => prev ? { ...prev, allowDownload: !val } : prev);
+                      alert("Помилка збереження налаштувань");
+                    }
+                  }}
+                  className="mt-0.5 w-4 h-4 text-[#5C2434] rounded border-brand-border focus:ring-[#5C2434]"
+                />
+                <div className="flex flex-col">
+                  <span className="block text-sm font-semibold text-brand-text leading-tight">Дозволити клієнту завантажувати фото</span>
+                  <span className="block text-xs text-brand-muted mt-0.5">Якщо увімкнено, у галереї з'являється кнопка завантаження архіву (.ZIP)</span>
                 </div>
               </label>
             </div>
