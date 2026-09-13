@@ -211,3 +211,12 @@ export function getPublicUrl(key: string): string | null {
   if (!domain) return null;
   return `${domain}/${key}`;
 }
+
+export async function getPresignedViewUrl(key: string, expiresIn = 604800): Promise<string> {
+  const command = new GetObjectCommand({
+    Bucket: BUCKET(),
+    Key: key,
+    ResponseCacheControl: "public, max-age=31536000, immutable",
+  });
+  return getSignedUrl(s3Client, command, { expiresIn });
+}

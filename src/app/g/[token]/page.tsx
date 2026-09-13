@@ -203,39 +203,67 @@ function PhotoGrid({ photos, allPhotos, selectedIds, onToggle, onOpen }: {
   photos: Photo[]; allPhotos: Photo[]; selectedIds: Set<string>;
   onToggle: (id: string) => void; onOpen: (idx: number) => void;
 }) {
+  const [visibleCount, setVisibleCount] = useState(30);
+  const observerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        setVisibleCount((c) => Math.min(c + 30, photos.length));
+      }
+    }, { rootMargin: "500px" });
+    
+    const current = observerRef.current;
+    if (current) observer.observe(current);
+    return () => { if (current) observer.disconnect(); };
+  }, [photos.length]);
+
+  useEffect(() => {
+    setVisibleCount(30);
+  }, [photos]);
+
   return (
-    <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4 px-4 sm:px-8 py-6">
-      {photos.map((photo) => {
-        const globalIdx = allPhotos.findIndex((p) => p.id === photo.id);
-        const isFav = selectedIds.has(photo.id);
-        const srcUrl = photo.previewUrl || photo.thumbUrl || "";
-        
-        return (
-          <div key={photo.id} onClick={() => onOpen(globalIdx)}
-            className="break-inside-avoid relative rounded-xl overflow-hidden group bg-stone-100 shadow-sm hover:shadow-md transition-all duration-300 cursor-zoom-in">
-            {srcUrl ? (
-              <img src={srcUrl} alt={photo.originalName} loading="lazy"
-                className="w-full h-auto object-cover block transition-transform duration-500 group-hover:scale-[1.02]" />
-            ) : (
-              <div className="w-full aspect-[3/2] flex items-center justify-center text-brand-muted text-xs">
-                немає превью
-              </div>
-            )}
-            
-            <button
-              onClick={(e) => { e.stopPropagation(); onToggle(photo.id); }}
-              aria-label={isFav ? "Прибрати з обраних" : "Додати до обраних"}
-              className={`absolute top-3 right-3 p-2.5 rounded-full backdrop-blur-md transition-all shadow-sm ${
-                isFav
-                  ? "bg-white text-red-500"
-                  : "bg-black/40 hover:bg-black/60 text-white"
-              }`}>
-              <Heart className={`w-4 h-4 ${isFav ? "fill-red-500" : ""}`} />
-            </button>
-          </div>
-        );
-      })}
-    </div>
+    <>
+      <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4 px-4 sm:px-8 py-6">
+        {photos.slice(0, visibleCount).map((photo) => {
+          const globalIdx = allPhotos.findIndex((p) => p.id === photo.id);
+          const isFav = selectedIds.has(photo.id);
+          const srcUrl = photo.previewUrl || photo.thumbUrl || "";
+          
+          return (
+            <div key={photo.id} onClick={() => onOpen(globalIdx)}
+              className="break-inside-avoid relative rounded-xl overflow-hidden group bg-stone-100 shadow-sm hover:shadow-md transition-all duration-300 cursor-zoom-in">
+              {srcUrl ? (
+                <img src={srcUrl} alt={photo.originalName} loading="lazy" decoding="async"
+                  style={{ aspectRatio: photo.width && photo.height ? `${photo.width}/${photo.height}` : 'auto' }}
+                  className="w-full h-auto object-cover block transition-transform duration-500 group-hover:scale-[1.02]" />
+              ) : (
+                <div className="w-full aspect-[3/2] flex items-center justify-center text-brand-muted text-xs">
+                  Без фото
+                </div>
+              )}
+              
+              <button
+                onClick={(e) => { e.stopPropagation(); onToggle(photo.id); }}
+                aria-label={isFav ? "Видалити з обраних" : "Додати до обраних"}
+                className={`absolute top-3 right-3 p-2.5 rounded-full backdrop-blur-md transition-all duration-300 ${
+                  isFav 
+                    ? "bg-white/90 text-[#5C2434] shadow-sm scale-100 opacity-100" 
+                    : "bg-black/20 text-white opacity-0 group-hover:opacity-100 hover:bg-black/40 scale-95 hover:scale-100"
+                }`}
+              >
+                <Heart className={`w-4 h-4 ${isFav ? "fill-current" : ""}`} />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+      {visibleCount < photos.length && (
+        <div ref={observerRef} className="h-20 w-full flex items-center justify-center">
+          <div className="w-6 h-6 border-2 border-brand-primary border-t-transparent rounded-full animate-spin" />
+        </div>
+      )}
+    </>
   );
 }
 

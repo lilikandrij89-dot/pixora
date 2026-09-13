@@ -157,6 +157,7 @@ model Photo {
   section GallerySection? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
 
   @@index([galleryId, isSelected])
+  @@index([galleryId])
   @@index([galleryId, sortOrder])
   @@index([sectionId])
   @@map("photos")

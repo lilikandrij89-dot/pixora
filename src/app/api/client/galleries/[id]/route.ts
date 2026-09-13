@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { getPresignedDownloadUrl, getPublicUrl } from "@/lib/s3";
+import { getPresignedDownloadUrl, getPublicUrl, getPresignedViewUrl } from "@/lib/s3";
 import { handleApiError, ApiError } from "@/lib/api-error";
 import { logGalleryActivity } from "@/lib/analytics";
 
@@ -83,19 +83,21 @@ export async function GET(
     const isExpired = gallery.expiresAt ? new Date() > new Date(gallery.expiresAt) : false;
     const coverUrl = gallery.photos[0]
       ? getPublicUrl(gallery.photos[0].previewKey) ??
-        (await getPresignedDownloadUrl(gallery.photos[0].previewKey, gallery.photos[0].originalName, 3600).catch(() => null))
+        (await getPresignedViewUrl(gallery.photos[0].previewKey).catch(() => null))
       : null;
 
     if (isExpired) {
       return NextResponse.json({
-        id: gallery.id,
+      id: gallery.id,
         title: gallery.title,
         coverUrl,
         isExpired: true,
         expiresAt: gallery.expiresAt,
         photos: [],
         sections: [],
-      });
+    }, {
+      headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" }
+    });
     }
 
     let isPinProtected = false;
@@ -119,7 +121,7 @@ export async function GET(
 
     if (!isAuthorized) {
       return NextResponse.json({
-        id: gallery.id,
+      id: gallery.id,
         title: gallery.title,
         clientName: gallery.clientName,
         shootDate: gallery.shootDate,
@@ -141,7 +143,9 @@ export async function GET(
           website: gallery.user.website,
           customFooter: gallery.user.customFooter,
         },
-      });
+    }, {
+      headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" }
+    });
     }
 
     // 2. Для каждого фото генерируем URL для отображения (CDN или presigned)
@@ -150,11 +154,11 @@ export async function GET(
       gallery.photos.map(async (photo) => {
         const previewUrl =
           getPublicUrl(photo.previewKey) ??
-          (await getPresignedDownloadUrl(photo.previewKey, photo.originalName, 3600).catch(() => null));
+          (await getPresignedViewUrl(photo.previewKey).catch(() => null));
 
         const thumbUrl = photo.thumbKey
           ? getPublicUrl(photo.thumbKey) ??
-            (await getPresignedDownloadUrl(photo.thumbKey, photo.originalName, 3600).catch(() => null))
+            (await getPresignedViewUrl(photo.thumbKey).catch(() => null))
           : previewUrl;
 
         return {
@@ -198,6 +202,8 @@ export async function GET(
       sections: gallery.sections,
       photos: photosWithUrls,
       totalPhotos: photosWithUrls.length,
+    }, {
+      headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" }
     });
   } catch (error) {
     return handleApiError(error);
