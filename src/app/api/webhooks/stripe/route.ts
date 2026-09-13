@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import Stripe from "stripe";
-import { SubscriptionTier, SubscriptionStatus } from "@prisma/client";
+
 import { prisma } from "@/lib/prisma";
 import { stripe, mapStripeStatus } from "@/lib/stripe";
 
@@ -12,7 +12,7 @@ const STORAGE_LIMITS = {
   FREE:   BigInt(2    * 1024 * 1024 * 1024),        //   2 GB
   PRO:    BigInt(100  * 1024 * 1024 * 1024),        // 100 GB
   STUDIO: BigInt(1024 * 1024 * 1024 * 1024),        //   1 TB
-} as const satisfies Record<SubscriptionTier, bigint>;
+} as const satisfies Record<string, bigint>;
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Next.js config — отключаем bodyParser для raw body (обязательно для Stripe)
@@ -143,9 +143,9 @@ async function handleCheckoutCompleted(
     where: { id: userId },
     data: {
       subscriptionTier:     tier,
-      subscriptionStatus:   SubscriptionStatus.ACTIVE,
+      subscriptionStatus:   "ACTIVE",
       stripeSubscriptionId: subscriptionId,
-      storageLimitBytes:    STORAGE_LIMITS[tier],
+      storageLimitBytes:    STORAGE_LIMITS[tier as keyof typeof STORAGE_LIMITS],
     },
   });
 
@@ -171,18 +171,18 @@ async function handleSubscriptionUpdated(
   const priceId = subscription.items.data[0]?.price?.id;
   const stripeStatus = subscription.status;
 
-  const subscriptionStatus = mapStripeStatus(stripeStatus) as SubscriptionStatus;
+  const subscriptionStatus = mapStripeStatus(stripeStatus) as string;
 
-  let subscriptionTier: SubscriptionTier;
+  let subscriptionTier: string;
   let storageLimitBytes: bigint;
 
   if (stripeStatus === "active" || stripeStatus === "trialing") {
     subscriptionTier  = resolveTierByPriceId(priceId);
-    storageLimitBytes = STORAGE_LIMITS[subscriptionTier];
+    storageLimitBytes = STORAGE_LIMITS[subscriptionTier as keyof typeof STORAGE_LIMITS];
   } else {
     // past_due, unpaid, incomplete, paused, canceled →
     // понижаем до FREE, не удаляем данные, но ограничиваем квоту
-    subscriptionTier  = SubscriptionTier.FREE;
+    subscriptionTier  = "FREE";
     storageLimitBytes = STORAGE_LIMITS.FREE;
   }
 
@@ -224,8 +224,8 @@ async function handleSubscriptionDeleted(
   const updated = await prisma.user.updateMany({
     where: { stripeSubscriptionId: subscription.id },
     data: {
-      subscriptionTier:     SubscriptionTier.FREE,
-      subscriptionStatus:   SubscriptionStatus.CANCELED,
+      subscriptionTier:     "FREE",
+      subscriptionStatus:   "CANCELED",
       stripeSubscriptionId: null,
       storageLimitBytes:    STORAGE_LIMITS.FREE,
     },
@@ -252,11 +252,11 @@ async function handleSubscriptionDeleted(
  * Сравнивает с переменными окружения STRIPE_PRO_PRICE_ID и STRIPE_STUDIO_PRICE_ID.
  * Фоллбэк: FREE (не блокируем пользователя при неизвестном priceId).
  */
-function resolveTierByPriceId(priceId: string | undefined): SubscriptionTier {
-  if (!priceId) return SubscriptionTier.FREE;
-  if (priceId === process.env.STRIPE_PRO_PRICE_ID)    return SubscriptionTier.PRO;
-  if (priceId === process.env.STRIPE_STUDIO_PRICE_ID) return SubscriptionTier.STUDIO;
+function resolveTierByPriceId(priceId: string | undefined): string {
+  if (!priceId) return "FREE";
+  if (priceId === process.env.STRIPE_PRO_PRICE_ID)    return "PRO";
+  if (priceId === process.env.STRIPE_STUDIO_PRICE_ID) return "STUDIO";
 
   console.warn(`[Stripe Webhook] Неизвестный priceId: ${priceId}, фоллбэк на FREE`);
-  return SubscriptionTier.FREE;
+  return "FREE";
 }

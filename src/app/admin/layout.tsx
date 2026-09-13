@@ -49,9 +49,11 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 </div>
               )}
               
-              <Link href="/api/auth/logout" className="p-2 text-brand-muted hover:text-red-500 transition-colors" title="Вийти">
-                <LogOut className="w-5 h-5" />
-              </Link>
+              <form action="/api/auth/logout" method="POST">
+                <button type="submit" className="p-2 text-brand-muted hover:text-red-500 transition-colors" title="Вийти">
+                  <LogOut className="w-5 h-5" />
+                </button>
+              </form>
             </div>
           </div>
         </div>

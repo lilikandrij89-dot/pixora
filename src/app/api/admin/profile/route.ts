@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
         telegram: true,
         website: true,
         customFooter: true,
-        plan: true,
+        subscriptionTier: true,
         storageLimitBytes: true,
         storageUsedBytes: true,
       },

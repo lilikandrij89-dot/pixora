@@ -53,7 +53,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     if (!stripeCustomerId) {
       const customer = await stripe.customers.create({
         email: user.email,
-        name: user.name,
+        name: user.name || undefined,
         metadata: {
           userId: user.id,
           // Для быстрого поиска в Stripe Dashboard

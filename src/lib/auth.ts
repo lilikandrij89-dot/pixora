@@ -24,7 +24,7 @@ export interface JwtPayload {
 export type SafeUser = {
   id: string;
   email: string;
-  name: string;
+  name: string | null;
   studioName: string | null;
   avatarUrl: string | null;
   createdAt: Date;

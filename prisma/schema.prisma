@@ -26,20 +26,10 @@ enum GalleryStatus {
 }
 
 // Тариф фотографа
-enum SubscriptionTier {
-  FREE
-  PRO
-  STUDIO
-}
+
 
 // Статус подписки (Stripe lifecycle)
-enum SubscriptionStatus {
-  ACTIVE
-  PAST_DUE
-  CANCELED
-  TRIALING
-  INCOMPLETE
-}
+
 
 // Статус платёжного ордера клиента
 enum OrderStatus {
@@ -54,40 +44,32 @@ enum OrderStatus {
 // ────────────────────────────────────────────────────────────
 
 model User {
-  id             String    @id @default(uuid())
-  email          String    @unique
-  passwordHash   String
-  name           String
-  studioName     String?
-  avatarUrl      String?
-  logoUrl        String?
-  phone          String?
-  instagram      String?
-  telegram       String?
-  website        String?
-  customFooter   String?
-  
-  plan           String    @default("PRO") // FREE, PRO, STUDIO
+  id                 String    @id @default(uuid())
+  email              String    @unique
+  passwordHash       String
+  name               String?
+  studioName         String?
+  avatarUrl          String?
+  logoUrl            String?
+  phone              String?
+  instagram          String?
+  telegram           String?
+  website            String?
+  customFooter       String?
 
-  createdAt      DateTime  @default(now())
-  updatedAt      DateTime  @updatedAt
+  subscriptionTier   String    @default("FREE")
+  subscriptionStatus String    @default("ACTIVE")
+  storageUsedBytes   BigInt    @default(0)
+  storageLimitBytes  BigInt    @default(5368709120)
 
-  // ── Subscription (Stripe) ──────────────────────────────────
-  subscriptionTier   SubscriptionTier   @default(FREE)
-  subscriptionStatus SubscriptionStatus @default(ACTIVE)
-  /// Stripe Customer ID (cus_xxx) — создаётся при первом платеже
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
   stripeCustomerId     String?  @unique
-  /// Stripe Subscription ID (sub_xxx)
   stripeSubscriptionId String?  @unique
 
-  // ── Storage quota ──────────────────────────────────────────
-  /// Текущий объём занятого пространства в байтах (суммируется по fileSize Photo)
-  storageUsedBytes  BigInt @default(0)
-  /// Лимит хранилища: 15 GB
-  storageLimitBytes BigInt @default(16106127360)
-
-  galleries Gallery[]
-  orders    Order[]
+  galleries          Gallery[]
+  orders             Order[]
 
   @@map("users")
 }

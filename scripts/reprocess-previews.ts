@@ -49,7 +49,7 @@ async function main() {
   console.log(`Processing gallery: ${gallery.title} (${gallery.photos.length} photos)`);
   
   const watermarkOptions = gallery.watermarkEnabled ? {
-    text: gallery.watermarkText || gallery.user.studioName || gallery.user.name,
+    text: gallery.watermarkText || gallery.user.studioName || gallery.user.name || "Pixora",
     opacity: gallery.watermarkOpacity,
     position: gallery.watermarkPosition as "CENTER" | "BOTTOM_RIGHT" | "REPEAT"
   } : undefined;

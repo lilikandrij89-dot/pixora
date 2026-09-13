@@ -1,4 +1,4 @@
-import { SubscriptionStatus } from "@prisma/client";
+
 import { prisma } from "@/lib/prisma";
 import { ApiError } from "@/lib/api-error";
 
@@ -67,8 +67,8 @@ export async function assertStorageQuota(
   }
 
   const isSubscriptionActive =
-    user.subscriptionStatus === SubscriptionStatus.ACTIVE ||
-    user.subscriptionStatus === SubscriptionStatus.TRIALING;
+    user.subscriptionStatus === "ACTIVE" ||
+    user.subscriptionStatus === "TRIALING";
 
   // Для FREE или истёкшей подписки — не выше FREE-лимита (защита от stale данных)
   const effectiveLimit = isSubscriptionActive

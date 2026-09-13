@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import { Camera, Image as ImageIcon, Save, CheckCircle2, User, Globe, Phone, AtSign, Send, Link } from "lucide-react";
+import { Camera, Image as ImageIcon, Save, CheckCircle2, User, Globe, Phone, AtSign, Send, Link, Star, Crown, Zap } from "lucide-react";
 
 interface ProfileData {
   name: string;
@@ -13,7 +13,7 @@ interface ProfileData {
   telegram: string | null;
   website: string | null;
   customFooter: string | null;
-  plan: string;
+  subscriptionTier: string;
   storageLimitBytes: string;
   storageUsedBytes: string;
 }
@@ -25,6 +25,7 @@ export default function SettingsPage() {
   const [saved, setSaved] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [upgradingPlan, setUpgradingPlan] = useState<string | null>(null);
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const logoInputRef = useRef<HTMLInputElement>(null);
@@ -105,6 +106,34 @@ export default function SettingsPage() {
       if (type === "avatar") setUploadingAvatar(false);
       else setUploadingLogo(false);
       if (e.target) e.target.value = "";
+    }
+  };
+
+  const handlePlanUpgrade = async (plan: string) => {
+    if (!data) return;
+    setUpgradingPlan(plan);
+    try {
+      const res = await fetch("/api/admin/subscription/upgrade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan }),
+      });
+      
+      if (res.ok) {
+        const json = await res.json();
+        setData({
+          ...data,
+          subscriptionTier: json.subscriptionTier,
+          storageLimitBytes: json.storageLimitBytes,
+          storageUsedBytes: json.storageUsedBytes,
+        });
+      } else {
+        alert("Помилка зміни тарифу");
+      }
+    } catch (err) {
+      alert("Помилка зміни тарифу");
+    } finally {
+      setUpgradingPlan(null);
     }
   };
 
@@ -242,7 +271,7 @@ export default function SettingsPage() {
       <section className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-brand-border">
         <div className="flex items-center justify-between mb-6">
           <h2 className="text-xl font-bold text-brand-text">Тарифний план та сховище</h2>
-          <span className="bg-brand-bg border border-brand-primary/20 text-brand-primary text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">{data.plan} PLAN</span>
+          <span className="bg-brand-bg border border-brand-primary/20 text-brand-primary text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">{data.subscriptionTier} PLAN</span>
         </div>
         
         <div className="mb-2 flex justify-between text-sm">
@@ -253,9 +282,53 @@ export default function SettingsPage() {
           <div className="h-full bg-brand-primary rounded-full transition-all duration-1000" style={{ width: `${Math.min(percent, 100)}%` }} />
         </div>
         
-        <button className="w-full sm:w-auto bg-brand-bg border border-brand-border hover:border-brand-primary text-brand-text font-semibold px-6 py-3 rounded-xl transition-all">
-          ⚡ Збільшити обсяг пам&apos;яті
-        </button>
+        {/* Карточки Тарифов */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
+          {/* FREE */}
+          <div className={`p-6 rounded-2xl border-2 transition-all ${data.subscriptionTier === "FREE" ? "border-brand-primary bg-brand-primary/5" : "border-brand-border bg-white"}`}>
+            <h3 className="font-bold text-lg mb-1 flex items-center gap-2"><Star className="w-5 h-5" /> Базовий (FREE)</h3>
+            <p className="text-brand-muted text-sm mb-4">5 GB, базова якість, до 3 активних галерей.</p>
+            <p className="text-2xl font-bold mb-6">0 ₴<span className="text-sm font-normal text-brand-muted">/міс</span></p>
+            <button 
+              onClick={() => handlePlanUpgrade("FREE")}
+              disabled={data.subscriptionTier === "FREE" || upgradingPlan === "FREE"}
+              className={`w-full py-2.5 rounded-xl font-semibold transition-all ${data.subscriptionTier === "FREE" ? "bg-brand-bg text-brand-muted cursor-default" : "bg-brand-primary text-white hover:bg-brand-primary-hover"}`}
+            >
+              {upgradingPlan === "FREE" ? "Оновлення..." : data.subscriptionTier === "FREE" ? "Поточний план" : "Обрати тариф"}
+            </button>
+          </div>
+
+          {/* PRO */}
+          <div className={`p-6 rounded-2xl border-2 transition-all ${data.subscriptionTier === "PRO" ? "border-brand-primary bg-brand-primary/5 shadow-md scale-[1.02]" : "border-brand-border bg-white"}`}>
+            <div className="flex justify-between items-start mb-1">
+              <h3 className="font-bold text-lg flex items-center gap-2"><Crown className="w-5 h-5 text-brand-primary" /> Професійний</h3>
+              {data.subscriptionTier === "PRO" && <span className="bg-brand-primary text-white text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Поточний</span>}
+            </div>
+            <p className="text-brand-muted text-sm mb-4">50 GB, персональний логотип, без обмежень.</p>
+            <p className="text-2xl font-bold mb-6">390 ₴<span className="text-sm font-normal text-brand-muted">/міс</span></p>
+            <button 
+              onClick={() => handlePlanUpgrade("PRO")}
+              disabled={data.subscriptionTier === "PRO" || upgradingPlan === "PRO"}
+              className={`w-full py-2.5 rounded-xl font-semibold transition-all ${data.subscriptionTier === "PRO" ? "bg-brand-primary/20 text-brand-primary cursor-default" : "bg-brand-primary text-white hover:bg-brand-primary-hover shadow-sm"}`}
+            >
+              {upgradingPlan === "PRO" ? "Оновлення..." : data.subscriptionTier === "PRO" ? "Поточний план" : "Обрати тариф"}
+            </button>
+          </div>
+
+          {/* STUDIO */}
+          <div className={`p-6 rounded-2xl border-2 transition-all ${data.subscriptionTier === "STUDIO" ? "border-brand-primary bg-brand-primary/5" : "border-brand-border bg-white"}`}>
+            <h3 className="font-bold text-lg mb-1 flex items-center gap-2"><Zap className="w-5 h-5 text-blue-500" /> Студія</h3>
+            <p className="text-brand-muted text-sm mb-4">500 GB, максимальна швидкість R2, пріоритет.</p>
+            <p className="text-2xl font-bold mb-6">990 ₴<span className="text-sm font-normal text-brand-muted">/міс</span></p>
+            <button 
+              onClick={() => handlePlanUpgrade("STUDIO")}
+              disabled={data.subscriptionTier === "STUDIO" || upgradingPlan === "STUDIO"}
+              className={`w-full py-2.5 rounded-xl font-semibold transition-all ${data.subscriptionTier === "STUDIO" ? "bg-brand-bg text-brand-muted cursor-default" : "bg-[#2B181E] text-white hover:bg-black"}`}
+            >
+              {upgradingPlan === "STUDIO" ? "Оновлення..." : data.subscriptionTier === "STUDIO" ? "Поточний план" : "Обрати тариф"}
+            </button>
+          </div>
+        </div>
       </section>
     </div>
   );
