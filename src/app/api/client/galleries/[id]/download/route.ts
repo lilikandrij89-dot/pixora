@@ -1,15 +1,15 @@
-import { NextRequest } from "next/server";
-import { PassThrough, Readable } from "node:stream";
+import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+// @ts-ignore
+import archiver from "archiver";
+import { PassThrough, Readable } from "stream";
 import { getS3ObjectNodeStream } from "@/lib/s3";
-import { handleApiError, ApiError } from "@/lib/api-error";
-import type { Archiver } from "archiver";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Утилита для безопасной инициализации архиватора (Webpack ESM-обёртка)
-async function createZipArchive(options = { zlib: { level: 0 } }): Promise<Archiver> {
+// Safe archiver initialization for Next.js Webpack environment
+async function createZipArchive(options = { zlib: { level: 0 } }): Promise<any> {
   const mod = await import("archiver");
   
   const Zip = (mod as any).ZipArchive || (mod as any).default?.ZipArchive;
@@ -21,128 +21,127 @@ async function createZipArchive(options = { zlib: { level: 0 } }): Promise<Archi
   const fn = typeof mod === "function" ? mod : (mod as any).default;
   if (typeof fn === "function") return fn("zip", options);
 
-  throw new Error(`Cannot instantiate archiver from keys: ${Object.keys(mod)}`);
+  // Fallback
+  return archiver("zip", options);
 }
 
-/**
- * GET /api/client/galleries/[id]/download?token=...
- *
- * Публичный потоковый скачиватель архива по защищённому токену.
- * Не требует авторизации (токен служит пропуском).
- */
 export async function GET(
-  request: NextRequest,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
-): Promise<Response> {
+) {
   try {
     const { id } = await params;
-    // 1. Ищем галерею по ID из параметров запроса (params.id мог быть accessToken)
+    const { searchParams } = new URL(request.url);
+    const sectionId = searchParams.get("sectionId");
+    const photoIdsParam = searchParams.get("photoIds");
+
+    // Check if id is a valid UUID, otherwise it's an accessToken
+    const isUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(id);
+
+    // 1. Знаходимо галерею
     const gallery = await prisma.gallery.findFirst({
-      where: {
-        OR: [{ id: id }, { accessToken: id }],
-      },
-      select: { id: true, title: true, status: true, allowDownload: true },
+      where: isUuid ? { id } : { accessToken: id },
+      select: {
+        id: true,
+        title: true,
+        allowDownload: true,
+      }
     });
 
-    if (!gallery || gallery.status !== "ACTIVE") {
-      throw ApiError.notFound("Галерея не найдена или недоступна");
+    if (!gallery) {
+      return NextResponse.json({ error: "Галерею не знайдено" }, { status: 404 });
     }
 
     if (!gallery.allowDownload) {
-      throw ApiError.forbidden("Скачивание запрещено");
+      return NextResponse.json({ error: "Завантаження заборонено" }, { status: 403 });
     }
 
-    const sectionId = request.nextUrl.searchParams.get("sectionId");
+    // 2. Фільтруємо фотографії
+    let photoFilter: any = { galleryId: gallery.id };
+    
+    if (photoIdsParam) {
+      const ids = photoIdsParam.split(",").filter(Boolean);
+      photoFilter.id = { in: ids };
+    } else if (sectionId) {
+      photoFilter.sectionId = sectionId;
+    }
 
-    // 2. Выборка запрошенных фото
     const photos = await prisma.photo.findMany({
-      where: {
-        galleryId: gallery.id,
-        ...(sectionId ? { sectionId } : {}),
-      },
+      where: photoFilter,
       select: {
         id: true,
-        originalName: true,
         masterKey: true,
-        fileSize: true,
-      },
-      orderBy: { sortOrder: "asc" },
+        originalName: true,
+      }
     });
 
     if (photos.length === 0) {
-      throw ApiError.notFound("Нет фотографий для скачивания");
+      return NextResponse.json({ error: "Немає фото для завантаження" }, { status: 404 });
     }
 
-    // 4. Подготовка потоков (streaming)
-    const passThrough = new PassThrough();
+    // 3. Формуємо ZIP стрім
     const archive = await createZipArchive({ zlib: { level: 0 } });
-
+    const passthrough = new PassThrough();
+    
     archive.on("error", (err: Error) => {
       console.error("[CLIENT_ARCHIVE_ERROR]:", err);
-      passThrough.destroy(err);
+      passthrough.destroy(err);
     });
 
-    archive.pipe(passThrough);
+    archive.pipe(passthrough);
 
-    // Асинхронно стягиваем файлы и пакуем на лету
+    // Додаємо фото в архів (асинхронно)
     (async () => {
       try {
-        const usedNames = new Set<string>();
         let addedCount = 0;
+        const usedNames = new Set<string>();
 
         for (const photo of photos) {
-          // Уникальность имени файла
-          let finalName = photo.originalName || `${photo.id}.jpg`;
-          let counter = 1;
-          while (usedNames.has(finalName)) {
-            const parts = (photo.originalName || "").split(".");
-            const ext = parts.length > 1 ? parts.pop() : "";
-            const base = parts.join(".");
-            finalName = ext ? `${base}-${counter}.${ext}` : `${base}-${counter}`;
-            counter++;
-          }
-          usedNames.add(finalName);
-
           try {
+            let finalName = photo.originalName || `${photo.id}.jpg`;
+            let counter = 1;
+            while (usedNames.has(finalName)) {
+              const parts = finalName.split(".");
+              const ext = parts.length > 1 ? parts.pop() : "";
+              const base = parts.join(".");
+              finalName = ext ? `${base}-${counter}.${ext}` : `${base}-${counter}`;
+              counter++;
+            }
+            usedNames.add(finalName);
+
             const stream = await getS3ObjectNodeStream(photo.masterKey);
             archive.append(stream, { name: finalName });
             addedCount++;
-          } catch (fileErr: any) {
-            console.warn(`[CLIENT_ZIP_STREAM] Пропущен файл ${photo.masterKey}:`, fileErr?.message);
+          } catch (e) {
+            console.error(`Не вдалося додати фото ${photo.id}:`, e);
           }
         }
-
+        
         if (addedCount === 0) {
-          const noFilesErr = new Error("Файлы для скачивания не найдены в хранилище");
           archive.abort();
-          passThrough.destroy(noFilesErr);
+          passthrough.destroy(new Error("Файли не знайдено"));
           return;
         }
 
         await archive.finalize();
-        
-        // TODO: Инкрементировать downloadCount в модели Gallery (пока отсутствует в Prisma Schema)
-        
       } catch (err: any) {
-        console.error("[CLIENT_ZIP_STREAM] Обрыв генерации архива:", err);
         archive.abort();
-        passThrough.destroy(err);
+        passthrough.destroy(err);
       }
     })();
 
-    const safeTitle = gallery.title.replace(/[^a-zA-Z0-9а-яА-ЯёЁ_-]/g, "_");
-    const filename = `${safeTitle || gallery.id.slice(0, 8)}.zip`;
-
-    // Возврат Web ReadableStream
-    return new Response(Readable.toWeb(passThrough) as ReadableStream, {
+    // 4. Повертаємо повноцінний файл-архів
+    const safeTitle = encodeURIComponent(gallery.title.replace(/[/\\?%*:|"<>]/g, "_"));
+    return new Response(Readable.toWeb(passthrough) as any, {
       headers: {
         "Content-Type": "application/zip",
-        "Content-Disposition": `attachment; filename="${filename}"`,
+        "Content-Disposition": `attachment; filename="${safeTitle}.zip"`,
         "X-Accel-Buffering": "no",
-      },
+      }
     });
+
   } catch (error) {
-    console.error("[CLIENT_ZIP_DOWNLOAD_ERROR]:", error);
-    return handleApiError(error);
+    console.error("Помилка при створенні ZIP:", error);
+    return NextResponse.json({ error: "Внутрішня помилка сервера" }, { status: 500 });
   }
 }

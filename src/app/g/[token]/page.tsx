@@ -18,7 +18,10 @@ import {
   Menu,
   AtSign,
   Phone,
-  Globe
+  Globe,
+  Monitor,
+  Mail,
+  Cloud
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -365,11 +368,12 @@ function SubmissionModal({ selectedCount, galleryId, selectedIds, onClose }: {
   );
 }
 
-// ─── Download Modal ───────────────────────────────────────────────────────────
-function DownloadModal({ photos, sections, galleryId, onClose }: {
-  photos: Photo[]; sections: Section[]; galleryId: string; onClose: () => void;
+// ─── Download Modal (Bottom Sheet) ──────────────────────────────────────────────
+function DownloadModal({ photos, sections, galleryId, favIds, onClose }: {
+  photos: Photo[]; sections: Section[]; galleryId: string; favIds: Set<string>; onClose: () => void;
 }) {
-  const [selected, setSelected] = useState<Set<string>>(new Set(["all"]));
+  const [selectedOpt, setSelectedOpt] = useState<string>("all");
+  const [targetOpt, setTargetOpt] = useState<string>("device");
   const [isDownloading, setIsDownloading] = useState(false);
 
   useEffect(() => {
@@ -379,75 +383,105 @@ function DownloadModal({ photos, sections, galleryId, onClose }: {
     return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
   }, [onClose]);
 
-  const toggle = (key: string) => setSelected((prev) => {
-    const next = new Set(prev);
-    if (key === "all") return next.has("all") ? new Set<string>() : new Set(["all"]);
-    next.delete("all");
-    if (next.has(key)) next.delete(key); else next.add(key);
-    return next;
-  });
-
-  const fmt = (bytes: number) => {
-    const mb = bytes / 1024 / 1024;
-    return mb >= 1000 ? `${(mb / 1024).toFixed(1)} GB` : `${mb.toFixed(0)} MB`;
+  const formatBytes = (bytes: number | bigint): string => {
+    const num = Number(bytes);
+    if (!num || num === 0) return "0 MB";
+    const k = 1024;
+    const sizes = ["B", "KB", "MB", "GB"];
+    const i = Math.floor(Math.log(num) / Math.log(k));
+    return `${(num / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`;
   };
 
   const totalSize = photos.reduce((acc, p) => acc + (p.fileSize || 0), 0);
+  const favPhotos = photos.filter(p => favIds.has(p.id));
+  const favSize = favPhotos.reduce((acc, p) => acc + (p.fileSize || 0), 0);
 
-  const handleDownload = async () => {
+  const handleDownload = () => {
     setIsDownloading(true);
-    try {
-      const photoIds = selected.has("all")
-        ? undefined
-        : Array.from(selected).flatMap((k) => photos.filter((p) => p.sectionId === k).map((p) => p.id));
-      const res = await fetch(`/api/client/galleries/${galleryId}/download-token`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(photoIds ? { photoIds } : {}),
-      });
-      if (!res.ok) throw new Error();
-      const json = await res.json();
-      if (json.downloadUrl) window.location.href = json.downloadUrl;
-    } catch { alert("Помилка при підготовці архіву. Спробуйте пізніше."); }
-    finally { setIsDownloading(false); onClose(); }
+    let url = `/api/client/galleries/${galleryId}/download`;
+
+    if (selectedOpt === "favorites" && favPhotos.length > 0) {
+      url += `?photoIds=${favPhotos.map(p => p.id).join(",")}`;
+    } else if (selectedOpt !== "all") {
+      // It's a section ID
+      url += `?sectionId=${selectedOpt}`;
+    }
+
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "archive.zip";
+    a.click();
+
+    setTimeout(() => {
+      setIsDownloading(false);
+      onClose();
+    }, 1000);
   };
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-[2000] bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl">
+    <div onClick={onClose} className="fixed inset-0 z-[2000] bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
+      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-md shadow-2xl animate-in slide-in-from-bottom-10 sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200">
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-xl font-bold text-brand-text">Завантажити фотографії</h2>
-          <button onClick={onClose} className="text-brand-muted hover:text-brand-text transition-colors"><X className="w-6 h-6" /></button>
+          <h2 className="text-xl font-bold text-stone-900">Завантажити фотографії</h2>
+          <button onClick={onClose} className="text-stone-400 hover:text-stone-700 transition-colors p-1"><X className="w-6 h-6" /></button>
         </div>
-        <div className="space-y-1 mb-6">
-          <label className="flex items-center gap-3 p-3 rounded-2xl hover:bg-brand-bg cursor-pointer transition-colors">
-            <input type="checkbox" checked={selected.has("all")} onChange={() => toggle("all")} className="w-5 h-5 rounded-md border-brand-border text-brand-primary focus:ring-brand-primary" />
-            <div>
-              <p className="font-semibold text-brand-text text-sm">Всі файли</p>
-              <p className="text-xs text-brand-muted">{photos.length} фото · {fmt(totalSize)}</p>
+
+        <div className="space-y-1 mb-6 max-h-[40vh] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-stone-200">
+          <label className="flex items-center justify-between p-3 rounded-2xl hover:bg-stone-50 cursor-pointer transition-colors border border-transparent has-[:checked]:bg-stone-50 has-[:checked]:border-stone-200">
+            <div className="flex items-center gap-3">
+              <input type="radio" name="downloadOption" checked={selectedOpt === "all"} onChange={() => setSelectedOpt("all")} className="w-5 h-5 text-stone-900 focus:ring-stone-900" />
+              <span className="font-semibold text-stone-900 text-sm">Всі файли</span>
             </div>
+            <span className="text-xs text-stone-500 font-medium">{photos.length} шт, {formatBytes(totalSize)}</span>
           </label>
-          {sections.length > 0 && (
-            <>
-              <div className="h-px bg-brand-border my-2" />
-              {sections.map((section) => {
-                const sp = photos.filter((p) => p.sectionId === section.id);
-                if (sp.length === 0) return null;
-                return (
-                  <label key={section.id} className="flex items-center gap-3 p-3 rounded-2xl hover:bg-brand-bg cursor-pointer transition-colors">
-                    <input type="checkbox" checked={selected.has(section.id)} onChange={() => toggle(section.id)} className="w-5 h-5 rounded-md border-brand-border text-brand-primary focus:ring-brand-primary" />
-                    <div>
-                      <p className="font-medium text-brand-text text-sm">{section.title}</p>
-                      <p className="text-xs text-brand-muted">{sp.length} фото · {fmt(sp.reduce((a, p) => a + (p.fileSize || 0), 0))}</p>
-                    </div>
-                  </label>
-                );
-              })}
-            </>
+
+          {favPhotos.length > 0 && (
+            <label className="flex items-center justify-between p-3 rounded-2xl hover:bg-stone-50 cursor-pointer transition-colors border border-transparent has-[:checked]:bg-stone-50 has-[:checked]:border-stone-200">
+              <div className="flex items-center gap-3">
+                <input type="radio" name="downloadOption" checked={selectedOpt === "favorites"} onChange={() => setSelectedOpt("favorites")} className="w-5 h-5 text-stone-900 focus:ring-stone-900" />
+                <span className="font-semibold text-stone-900 text-sm flex items-center gap-1.5"><Heart className="w-3.5 h-3.5 fill-current" /> Обрані фото</span>
+              </div>
+              <span className="text-xs text-stone-500 font-medium">{favPhotos.length} шт, {formatBytes(favSize)}</span>
+            </label>
           )}
+
+          {sections.map(sec => {
+            const secPhotos = photos.filter(p => p.sectionId === sec.id);
+            if (secPhotos.length === 0) return null;
+            const secSize = secPhotos.reduce((acc, p) => acc + (p.fileSize || 0), 0);
+            
+            return (
+              <label key={sec.id} className="flex items-center justify-between p-3 rounded-2xl hover:bg-stone-50 cursor-pointer transition-colors border border-transparent has-[:checked]:bg-stone-50 has-[:checked]:border-stone-200">
+                <div className="flex items-center gap-3">
+                  <input type="radio" name="downloadOption" checked={selectedOpt === sec.id} onChange={() => setSelectedOpt(sec.id)} className="w-5 h-5 text-stone-900 focus:ring-stone-900" />
+                  <span className="font-semibold text-stone-900 text-sm truncate max-w-[150px]">{sec.title}</span>
+                </div>
+                <span className="text-xs text-stone-500 font-medium">{secPhotos.length} шт, {formatBytes(secSize)}</span>
+              </label>
+            );
+          })}
         </div>
-        <button onClick={handleDownload} disabled={isDownloading || selected.size === 0}
-          className="w-full flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-primary-hover text-white font-semibold py-3.5 rounded-2xl shadow-sm transition disabled:opacity-50">
-          {isDownloading ? "Підготовка архіву..." : <><Download className="w-4 h-4" /> Завантажити вибране</>}
+
+        <div className="mb-6">
+          <p className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-3">Завантажити куди:</p>
+          <div className="flex items-center gap-3">
+            <button onClick={() => setTargetOpt("device")} className={`flex-1 flex flex-col items-center gap-2 py-3 px-2 rounded-2xl border-2 transition-all ${targetOpt === "device" ? "border-stone-900 bg-stone-50" : "border-stone-100 bg-white hover:border-stone-200"}`}>
+              <Monitor className={`w-6 h-6 ${targetOpt === "device" ? "text-stone-900" : "text-stone-400"}`} />
+              <span className={`text-[11px] font-bold ${targetOpt === "device" ? "text-stone-900" : "text-stone-500"}`}>На пристрій</span>
+            </button>
+            <button disabled className="flex-1 flex flex-col items-center gap-2 py-3 px-2 rounded-2xl border-2 border-stone-50 bg-stone-50/50 opacity-60 cursor-not-allowed">
+              <Mail className="w-6 h-6 text-stone-400" />
+              <span className="text-[11px] font-bold text-stone-500">На пошту</span>
+            </button>
+            <button disabled className="flex-1 flex flex-col items-center gap-2 py-3 px-2 rounded-2xl border-2 border-stone-50 bg-stone-50/50 opacity-60 cursor-not-allowed">
+              <Cloud className="w-6 h-6 text-stone-400" />
+              <span className="text-[11px] font-bold text-stone-500">На хмару</span>
+            </button>
+          </div>
+        </div>
+
+        <button onClick={handleDownload} disabled={isDownloading} className="w-full bg-stone-900 hover:bg-stone-800 text-white font-semibold py-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-wait">
+          {isDownloading ? <span className="animate-pulse">Підготовка...</span> : "ЗАВАНТАЖИТИ"}
         </button>
       </div>
     </div>
@@ -467,23 +501,16 @@ function FavoritesSheet({ galleryId, photos, selectedIds, maxSelectionCount, all
     return () => { document.body.style.overflow = ""; };
   }, []);
 
-  const handleDownload = async () => {
+  const handleDownload = () => {
     if (selectedIds.size === 0) return;
     setIsDownloading(true);
-    try {
-      const res = await fetch(`/api/client/galleries/${galleryId}/download-token`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ photoIds: Array.from(selectedIds) }),
-      });
-      if (!res.ok) throw new Error();
-      const json = await res.json();
-      if (json.downloadUrl) window.location.href = json.downloadUrl;
-    } catch { 
-      alert("Помилка при створенні архіву. Спробуйте пізніше."); 
-    } finally { 
-      setIsDownloading(false); 
-      onClose(); 
-    }
+    const photoIds = Array.from(selectedIds).join(",");
+    const a = document.createElement("a");
+    a.href = `/api/client/galleries/${galleryId}/download?photoIds=${photoIds}`;
+    a.download = "selected.zip";
+    a.click();
+    setIsDownloading(false);
+    onClose();
   };
 
   return (
@@ -541,9 +568,9 @@ function FavoritesSheet({ galleryId, photos, selectedIds, maxSelectionCount, all
 }
 
 // ─── Floating Action Bar ──────────────────────────────────────────────────────
-function FloatingBar({ selectedCount, allowDownload, galleryId, activeSectionId, onShare, onFavorites, onContacts }: {
+function FloatingBar({ selectedCount, allowDownload, onShare, onFavorites, onContacts, onDownload }: {
   selectedCount: number; allowDownload: boolean; galleryId: string; activeSectionId: string;
-  onShare: () => void; onFavorites: () => void; onContacts: () => void;
+  onShare: () => void; onFavorites: () => void; onContacts: () => void; onDownload: () => void;
 }) {
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 bg-white/95 backdrop-blur-md border border-[#EEDCD5]/60 rounded-full shadow-2xl px-6 py-2.5">
@@ -552,16 +579,15 @@ function FloatingBar({ selectedCount, allowDownload, galleryId, activeSectionId,
         <span className="text-[11px] font-medium text-[#7A846A] tracking-tight">Контакти</span>
       </button>
       {(allowDownload ?? true) && (
-        <a
-          href={`/api/client/galleries/${galleryId}/download${activeSectionId ? `?sectionId=${activeSectionId}` : ""}`}
-          download
+        <button
+          onClick={onDownload}
           className="flex flex-col items-center justify-center text-xs text-stone-700 hover:text-stone-900 transition px-3 py-1 font-medium group min-w-[60px]"
         >
           <svg className="w-5 h-5 mb-0.5 text-[#5C2434]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
           <span className="text-[11px] font-medium text-[#7A846A] tracking-tight">Завантажити</span>
-        </a>
+        </button>
       )}
       <button onClick={onShare} className="flex flex-col items-center gap-1 px-4 rounded-full hover:opacity-80 transition-opacity group min-w-[60px]">
         <Share2 className="w-5 h-5 text-[#5C2434]" />
@@ -718,25 +744,6 @@ export default function ClientGalleryPage() {
                   Ліміт: {selectedIds.size} / {data.maxSelectionCount}
                 </span>
               )}
-              {(data.allowDownload ?? true) && allTabs.length <= 1 && (
-                <div className="flex items-center gap-2">
-                  <a
-                    href={`/api/client/galleries/${data.id}/download`}
-                    download
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 text-white hover:bg-stone-800 text-sm font-medium transition-all shadow-sm cursor-pointer"
-                  >
-                    <svg 
-                      className="w-4 h-4" 
-                      fill="none" 
-                      stroke="currentColor" 
-                      viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                    <span>Завантажити всі фото (.ZIP)</span>
-                  </a>
-                </div>
-              )}
             </div>
         </div>
       </div>
@@ -758,29 +765,6 @@ export default function ClientGalleryPage() {
                   </button>
                 ))}
               </div>
-              {(data.allowDownload ?? true) && (
-                <div className="flex items-center gap-2 ml-4 flex-shrink-0">
-                  <a
-                    href={`/api/client/galleries/${data.id}/download${activeSection !== "all" ? `?sectionId=${activeSection}` : ""}`}
-                    download
-                    className="inline-flex items-center gap-2 bg-[#5C2434] hover:bg-[#451A26] text-white text-xs md:text-sm font-medium px-4 py-2 rounded-xl transition shadow-sm cursor-pointer"
-                  >
-                    <svg 
-                      className="w-4 h-4" 
-                      fill="none" 
-                      stroke="currentColor" 
-                      viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                    <span>
-                      {activeSection !== "all" && sections.find(s => s.id === activeSection)
-                        ? `Завантажити «${sections.find(s => s.id === activeSection)?.title}» (.ZIP)`
-                        : "Завантажити всі фото (.ZIP)"}
-                    </span>
-                  </a>
-                </div>
-              )}
             </div>
           </div>
         </div>
@@ -855,7 +839,7 @@ export default function ClientGalleryPage() {
       )}
 
       {/* Floating Bar */}
-      <FloatingBar selectedCount={selectedIds.size} allowDownload={data.allowDownload} galleryId={data.id} activeSectionId={activeSection === "all" ? "" : activeSection} onShare={handleShare} onFavorites={() => setShowFavoritesSheet(true)} onContacts={() => setShowContactsModal(true)} />
+      <FloatingBar selectedCount={selectedIds.size} allowDownload={data.allowDownload} galleryId={data.id} activeSectionId={activeSection === "all" ? "" : activeSection} onShare={handleShare} onFavorites={() => setShowFavoritesSheet(true)} onContacts={() => setShowContactsModal(true)} onDownload={() => setShowDownloadModal(true)} />
 
       {/* Share toast */}
       {shareCopied && (
@@ -872,7 +856,7 @@ export default function ClientGalleryPage() {
         <SubmissionModal selectedCount={selectedIds.size} galleryId={data.id} selectedIds={selectedIds} onClose={() => setShowSubmitModal(false)} />
       )}
       {showDownloadModal && (
-        <DownloadModal photos={data.photos} sections={sections} galleryId={data.id} onClose={() => setShowDownloadModal(false)} />
+        <DownloadModal photos={data.photos} sections={sections} galleryId={data.id} favIds={selectedIds} onClose={() => setShowDownloadModal(false)} />
       )}
       {showFavoritesSheet && (
         <FavoritesSheet galleryId={data.id} photos={data.photos} selectedIds={selectedIds} maxSelectionCount={data.maxSelectionCount} allowSelectionSubmission={data.allowSelection && !data.isSelectionLocked} onToggle={toggleFavorite} onSubmit={() => { setShowFavoritesSheet(false); setShowSubmitModal(true); }} onClear={() => { setSelectedIds(new Set()); setShowFavoritesSheet(false); }} onClose={() => setShowFavoritesSheet(false)} />

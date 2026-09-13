@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getPresignedDownloadUrl } from "@/lib/s3";
 import { handleApiError, ApiError } from "@/lib/api-error";
-import jwt from "jsonwebtoken";
 import { logGalleryActivity } from "@/lib/analytics";
 
 export async function GET(
@@ -12,12 +11,11 @@ export async function GET(
   try {
     const { id: tokenOrId, photoId } = await params;
 
+    const isUuid = /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(tokenOrId);
+
     // 1. Поиск галереи
     const gallery = await prisma.gallery.findFirst({
-      where: {
-        OR: [{ accessToken: tokenOrId }, { id: tokenOrId }],
-        status: "ACTIVE",
-      },
+      where: isUuid ? { id: tokenOrId, status: "ACTIVE" } : { accessToken: tokenOrId, status: "ACTIVE" },
       select: {
         id: true,
         allowDownload: true,
@@ -30,7 +28,6 @@ export async function GET(
     }
 
     if (gallery.expiresAt && new Date() > new Date(gallery.expiresAt)) {
-      // Использовать ручной ответ, так как gone 410 нет в фабриках
       return NextResponse.json(
         { error: "Срок действия галереи истёк. Скачивание недоступно." },
         { status: 410 }
@@ -41,7 +38,7 @@ export async function GET(
       throw ApiError.forbidden("Скачивание отключено фотографом");
     }
 
-    // 3. Поиск фото
+    // 2. Поиск фото
     const photo = await prisma.photo.findFirst({
       where: {
         id: photoId,
@@ -58,8 +55,7 @@ export async function GET(
       throw ApiError.notFound("Фото не найдено");
     }
 
-    // 4. Отдача оригинального файла
-    // Генерируем URL на S3 с Content-Disposition
+    // 3. Отдача оригинального файла через presigned URL
     const downloadUrl = await getPresignedDownloadUrl(photo.masterKey, photo.originalName);
 
     await logGalleryActivity({
@@ -69,7 +65,6 @@ export async function GET(
       metadata: { photoId, originalName: photo.originalName },
     });
 
-    // Выполняем редирект
     return NextResponse.redirect(downloadUrl, 307);
   } catch (error) {
     return handleApiError(error);
