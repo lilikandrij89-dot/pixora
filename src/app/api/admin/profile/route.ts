@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
     const user = await getCurrentUser(req);
     if (!user) throw ApiError.unauthorized();
 
-    const dbUser = await prisma.user.findUnique({
+    let dbUser = await prisma.user.findUnique({
       where: { id: user.id },
       select: {
         id: true,
@@ -24,6 +24,8 @@ export async function GET(req: NextRequest) {
         customFooter: true,
         subscriptionTier: true,
         subscriptionStatus: true,
+        subscriptionPeriodEnd: true,
+        cancelAtPeriodEnd: true,
         stripeCustomerId: true,
         storageLimitBytes: true,
         storageUsedBytes: true,
@@ -31,6 +33,15 @@ export async function GET(req: NextRequest) {
     });
 
     if (!dbUser) throw ApiError.notFound("Користувача не знайдено");
+
+    // Auto-correction for STUDIO plan limit
+    if (dbUser.subscriptionTier === 'STUDIO' && dbUser.storageLimitBytes < BigInt(1099511627776)) {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { storageLimitBytes: BigInt(1099511627776) }
+      });
+      dbUser.storageLimitBytes = BigInt(1099511627776);
+    }
 
     // Convert BigInt to string for JSON serialization
     return NextResponse.json({
