@@ -650,6 +650,10 @@ export default function ClientGalleryPage() {
       .then(async (res) => { if (!res.ok) throw new Error("Галерею не знайдено або доступ обмежено"); return res.json(); })
       .then((json: GalleryData) => {
         setData(json);
+        const title = json.photographer?.studioName
+          ? `${json.title} | ${json.photographer.studioName}`
+          : json.title;
+        document.title = title;
         try {
           const saved = localStorage.getItem(`gallery_fav_${json.id}`);
           if (saved) setSelectedIds(new Set(JSON.parse(saved)));
