@@ -95,6 +95,7 @@ model Gallery {
   maxSelectionCount  Int?
   isSelectionLocked  Boolean       @default(false)
   allowDownload      Boolean       @default(false)
+    allowSelection     Boolean       @default(true)
   expiresAt          DateTime?
   createdAt          DateTime      @default(now())
   updatedAt          DateTime      @updatedAt
