@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, use } from "react";
+import React, { useEffect, useState, use , useRef } from "react";
 import { ArrowLeft, Link as LinkIcon, Eye, Trash2, Download, Settings, Loader2, Image as ImageIcon, Lock, Droplets, Clock, Plus, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -22,6 +22,56 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
   const [expiresDays, setExpiresDays] = useState("");
   const [maxSelectionCount, setMaxSelectionCount] = useState("");
   const [savingSettings, setSavingSettings] = useState(false);
+  
+  const uploadInputRef = useRef<HTMLInputElement>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
+
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) return;
+
+    setIsUploading(true);
+    setUploadProgress(0);
+
+    try {
+      const totalFiles = files.length;
+      let uploadedCount = 0;
+
+      for (let i = 0; i < totalFiles; i++) {
+        const file = files[i];
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const res = await fetch(`/api/admin/galleries/${id}/photos`, {
+          method: "POST",
+          body: formData,
+        });
+
+        if (!res.ok) {
+          const errorData = await res.json().catch(() => ({}));
+          if (res.status === 413 || errorData.error === "QUOTA_EXCEEDED") {
+            alert("Ліміт пам'яті тарифу вичерпано! Частину фото не вдалося завантажити.");
+            break;
+          }
+          console.error(`Помилка завантаження ${file.name}`);
+        }
+
+        uploadedCount++;
+        setUploadProgress(Math.round((uploadedCount / totalFiles) * 100));
+      }
+
+      await fetchGallery();
+    } catch (err) {
+      console.error("Upload error:", err);
+    } finally {
+      setIsUploading(false);
+      setUploadProgress(0);
+      if (uploadInputRef.current) {
+        uploadInputRef.current.value = "";
+      }
+    }
+  };
 
   const fetchGallery = async () => {
     try {
@@ -173,10 +223,35 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
               {gallery.title}
               {gallery.pinHash && <Lock size={20} className="text-brand-muted" />}
             </h1>
-            <p className="text-brand-muted">
+            <p className="text-brand-muted mb-4">
               Создано: {new Date(gallery.createdAt).toLocaleDateString("ru-RU")} 
               {gallery.clientName ? ` • Клиент: ${gallery.clientName}` : ""}
             </p>
+            
+            {/* Налаштування відбору клієнтом прямо в шапці */}
+            <div className="bg-white border border-brand-border p-4 rounded-xl shadow-sm inline-block">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={gallery?.allowSelection ?? true}
+                  onChange={async (e) => {
+                    const val = e.target.checked;
+                    setGallery({ ...gallery, allowSelection: val });
+                    await fetch(`/api/admin/galleries/${gallery?.id}`, {
+                      method: "PATCH",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ allowSelection: val }),
+                    });
+                    showToast("Налаштування відбору оновлено");
+                  }}
+                  className="mt-0.5 w-4 h-4 text-[#5C2434] border-brand-border rounded focus:ring-[#5C2434]"
+                />
+                <div className="flex flex-col">
+                  <span className="block text-sm font-semibold text-brand-text leading-tight">Дозволити клієнту надсилати список на ретуш</span>
+                  <span className="block text-xs text-brand-muted mt-0.5">Якщо вимкнено, обране зберігається лише локально</span>
+                </div>
+              </label>
+            </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <button onClick={handleCopyLink} className="bg-white border border-brand-border hover:bg-brand-bg px-4 py-2 rounded-xl text-sm font-medium transition-colors flex items-center gap-2 text-brand-text shadow-sm">
@@ -224,8 +299,31 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
             <div className="bg-white border border-brand-border rounded-2xl p-6 shadow-sm">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-xl font-semibold text-brand-text">Фотографии</h2>
-                <button className="bg-brand-primary hover:bg-brand-primary-hover text-white px-4 py-2 rounded-xl text-sm font-medium shadow-sm transition flex items-center gap-2">
-                  <Plus size={16} /> Догрузить фото
+                <input
+                  ref={uploadInputRef}
+                  type="file"
+                  multiple
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={handleFileUpload}
+                />
+                <button
+                  type="button"
+                  disabled={isUploading}
+                  onClick={() => uploadInputRef.current?.click()}
+                  className="bg-[#5C2434] hover:bg-[#451A26] text-white px-5 py-2.5 rounded-xl font-medium flex items-center gap-2 transition disabled:opacity-50"
+                >
+                  {isUploading ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin"/>
+                      <span>Завантаження... {uploadProgress}%</span>
+                    </>
+                  ) : (
+                    <>
+                      <Plus className="w-4 h-4"/>
+                      <span>Довантажити фото</span>
+                    </>
+                  )}
                 </button>
               </div>
               
@@ -309,7 +407,7 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
                   />
                 </div>
 
-                <div className="border-t border-brand-border pt-6">
+<div className="border-t border-brand-border pt-6">
                   <label className="flex items-center gap-3 cursor-pointer mb-4">
                     <input
                       type="checkbox"
