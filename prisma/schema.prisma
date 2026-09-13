@@ -84,7 +84,6 @@ model Gallery {
   shootDate          DateTime?
   /// Криптостойкий токен для клиентского доступа (nanoid)
   accessToken        String        @unique
-  pinHash            String?
   watermarkEnabled   Boolean       @default(false)
   watermarkText      String?
   watermarkOpacity   Int           @default(35)

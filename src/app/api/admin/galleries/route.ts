@@ -32,7 +32,6 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         accessToken: true,
         mode: true,
         status: true,
-        pinHash: true,
         expiresAt: true,
         watermarkEnabled: true,
         maxSelectionCount: true,
@@ -102,12 +101,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     // БД бросит Prisma P2002 (unique constraint) — это приемлемо.
     const accessToken = nanoid(12);
 
-    let pinHash = null;
-    if (data.pin && data.pin.trim() !== "") {
-      const bcrypt = await import("bcryptjs");
-      pinHash = await bcrypt.hash(data.pin.trim(), 10);
-    }
-
     const gallery = await prisma.gallery.create({
       data: {
         userId: user.id,
@@ -121,7 +114,6 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         allowDownload: data.allowDownload,
         watermarkEnabled: data.watermarkEnabled ?? false,
         expiresAt: data.expiresAt ?? null,
-        pinHash,
       },
     });
 

@@ -20,8 +20,10 @@ export async function GET(
     // 1. Ищем активную галерею по accessToken ИЛИ UUID
     const gallery = await prisma.gallery.findFirst({
       where: {
-        OR: [{ accessToken: tokenOrId }, { id: tokenOrId }],
-        status: "ACTIVE",
+        OR: [
+          { accessToken: tokenOrId },
+          { id: tokenOrId }
+        ]
       },
       select: {
         id: true,
@@ -29,6 +31,7 @@ export async function GET(
         clientName: true,
         shootDate: true,
         allowDownload: true,
+        allowSelection: true,
         isSelectionLocked: true,
         mode: true,
         pinHash: true,
@@ -182,6 +185,7 @@ export async function GET(
       clientName: gallery.clientName,
       shootDate: gallery.shootDate,
       allowDownload: gallery.allowDownload,
+      allowSelection: gallery.allowSelection,
       isSelectionLocked: gallery.isSelectionLocked,
       mode: gallery.mode,
       coverUrl: finalCoverUrl,

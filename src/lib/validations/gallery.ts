@@ -32,7 +32,6 @@ export const createGallerySchema = z.object({
   allowDownload: z.boolean().default(false),
   watermarkEnabled: z.boolean().default(true).optional(),
   expiresAt: z.coerce.date().nullable().optional(),
-  pin: z.string().optional().nullable(),
 });
 
 export const updateGallerySchema = createGallerySchema
@@ -40,7 +39,6 @@ export const updateGallerySchema = createGallerySchema
   .extend({
     status: z.enum(["DRAFT", "ACTIVE", "ARCHIVED"]).optional(),
     isSelectionLocked: z.boolean().optional(),
-    pin: z.string().optional().nullable(),
     watermarkEnabled: z.boolean().optional(),
     watermarkText: z.string().optional().nullable(),
     watermarkOpacity: z.number().min(0).max(100).optional(),
