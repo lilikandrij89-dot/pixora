@@ -15,7 +15,7 @@ export async function GET(
 
     // 1. Поиск галереи
     const gallery = await prisma.gallery.findFirst({
-      where: isUuid ? { id: tokenOrId, status: "ACTIVE" } : { accessToken: tokenOrId, status: "ACTIVE" },
+      where: isUuid ? { id: tokenOrId } : { accessToken: tokenOrId },
       select: {
         id: true,
         allowDownload: true,
@@ -65,7 +65,7 @@ export async function GET(
       metadata: { photoId, originalName: photo.originalName },
     });
 
-    return NextResponse.redirect(downloadUrl, 307);
+    return NextResponse.redirect(downloadUrl);
   } catch (error) {
     return handleApiError(error);
   }
