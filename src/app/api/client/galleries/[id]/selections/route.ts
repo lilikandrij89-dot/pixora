@@ -35,6 +35,7 @@ export async function POST(
       },
       select: {
         id: true,
+        allowSelection: true,
         isSelectionLocked: true,
         title: true,
         maxSelectionCount: true,
@@ -50,6 +51,10 @@ export async function POST(
 
     if (!gallery) {
       throw ApiError.notFound("Галерея не найдена или недоступна");
+    }
+
+    if (!gallery.allowSelection) {
+      throw ApiError.forbidden("Відбір фотографій не увімкнено для цієї галереї");
     }
 
     if (gallery.isSelectionLocked) {

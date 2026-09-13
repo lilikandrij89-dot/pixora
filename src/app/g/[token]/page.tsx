@@ -48,6 +48,7 @@ interface GalleryData {
   clientName: string | null;
   shootDate: string | null;
   allowDownload: boolean;
+  allowSelection: boolean;
   isSelectionLocked: boolean;
   mode: string;
   coverUrl: string | null;
@@ -845,7 +846,7 @@ export default function ClientGalleryPage() {
         <DownloadModal photos={data.photos} sections={sections} galleryId={data.id} onClose={() => setShowDownloadModal(false)} />
       )}
       {showFavoritesSheet && (
-        <FavoritesSheet galleryId={data.id} photos={data.photos} selectedIds={selectedIds} maxSelectionCount={data.maxSelectionCount} allowSelectionSubmission={!data.isSelectionLocked} onToggle={toggleFavorite} onSubmit={() => { setShowFavoritesSheet(false); setShowSubmitModal(true); }} onClear={() => { setSelectedIds(new Set()); setShowFavoritesSheet(false); }} onClose={() => setShowFavoritesSheet(false)} />
+        <FavoritesSheet galleryId={data.id} photos={data.photos} selectedIds={selectedIds} maxSelectionCount={data.maxSelectionCount} allowSelectionSubmission={data.allowSelection && !data.isSelectionLocked} onToggle={toggleFavorite} onSubmit={() => { setShowFavoritesSheet(false); setShowSubmitModal(true); }} onClear={() => { setSelectedIds(new Set()); setShowFavoritesSheet(false); }} onClose={() => setShowFavoritesSheet(false)} />
       )}
     </div>
   );
