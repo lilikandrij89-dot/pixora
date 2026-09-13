@@ -1,0 +1,97 @@
+import { NextRequest, NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
+import { handleApiError, ApiError } from "@/lib/api-error";
+import { uploadBufferToS3, getPublicUrl } from "@/lib/s3";
+import { processAndSavePreview, processAndSaveThumbnail } from "@/lib/image-processing";
+import { assertStorageQuota, incrementStorageUsage } from "@/lib/storage-quota";
+import { v4 as uuidv4 } from "uuid";
+
+export async function POST(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id: galleryId } = await params;
+    const user = await getCurrentUser(req);
+    if (!user) throw ApiError.unauthorized();
+
+    // Verify gallery owner
+    const gallery = await prisma.gallery.findUnique({
+      where: { id: galleryId },
+      select: { title: true, userId: true, watermarkEnabled: true, watermarkText: true, watermarkOpacity: true, watermarkPosition: true }
+    });
+    if (!gallery || gallery.userId !== user.id) throw ApiError.notFound("Галерея не знайдена");
+
+    const formData = await req.formData();
+    const file = formData.get("file") as File | null;
+    const sectionId = formData.get("sectionId") as string | null;
+
+    if (!file) {
+      throw ApiError.badRequest("Файл не знайдено");
+    }
+
+    const fileSize = file.size;
+    const originalName = file.name;
+    const mimeType = file.type;
+    const photoId = uuidv4();
+
+    // Check quota
+    try {
+      await assertStorageQuota(user.id, fileSize);
+    } catch (e: any) {
+      return NextResponse.json({ error: "QUOTA_EXCEEDED" }, { status: 413 });
+    }
+
+    const arrayBuffer = await file.arrayBuffer();
+    const buffer = Buffer.from(arrayBuffer);
+
+    const masterKey = `users/${user.id}/galleries/${galleryId}/photos/${photoId}/master`;
+
+    // 1. Upload original to S3
+    await uploadBufferToS3(buffer, masterKey, mimeType);
+
+    // 2. Generate previews
+    let watermarkOptions = undefined;
+    if (gallery.watermarkEnabled) {
+      watermarkOptions = {
+        text: gallery.watermarkText || gallery.title || "pixora",
+        opacity: gallery.watermarkOpacity ?? 1,
+        position: (gallery.watermarkPosition as "CENTER" | "BOTTOM_RIGHT" | "REPEAT") || "CENTER",
+      };
+    }
+
+    const [previewRes, thumbRes] = await Promise.all([
+      processAndSavePreview(buffer, galleryId, photoId, watermarkOptions),
+      processAndSaveThumbnail(buffer, galleryId, photoId),
+    ]);
+
+    // 3. Save to Prisma
+    const photo = await prisma.photo.create({
+      data: {
+        id: photoId,
+        galleryId,
+        sectionId: sectionId || null,
+        originalName,
+        masterKey,
+        previewKey: previewRes.previewKey,
+        thumbKey: thumbRes.thumbKey,
+        fileSize,
+        width: previewRes.width,
+        height: previewRes.height,
+      },
+    });
+
+    // 4. Update usage
+    await incrementStorageUsage(user.id, fileSize);
+
+    return NextResponse.json({
+      ...photo,
+      previewUrl: getPublicUrl(previewRes.previewKey),
+      thumbUrl: getPublicUrl(thumbRes.thumbKey),
+    }, { status: 201 });
+
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
