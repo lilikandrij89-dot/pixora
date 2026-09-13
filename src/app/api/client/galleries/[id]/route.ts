@@ -34,7 +34,6 @@ export async function GET(
         allowSelection: true,
         isSelectionLocked: true,
         mode: true,
-        pinHash: true,
         expiresAt: true,
         photos: {
           orderBy: { sortOrder: "asc" },
@@ -103,53 +102,6 @@ export async function GET(
     });
     }
 
-    let isPinProtected = false;
-    let isAuthorized = true;
-
-    if (gallery.pinHash) {
-      isPinProtected = true;
-      isAuthorized = false;
-      const cookieStore = await _request.cookies;
-      const token = cookieStore.get(`gallery_session_${gallery.id}`)?.value;
-      if (token) {
-        try {
-          const jwt = await import("jsonwebtoken");
-          jwt.verify(token, process.env.JWT_SECRET || "pixora-secret-key");
-          isAuthorized = true;
-        } catch {
-          // ignore
-        }
-      }
-    }
-
-    if (!isAuthorized) {
-      return NextResponse.json({
-      id: gallery.id,
-        title: gallery.title,
-        clientName: gallery.clientName,
-        shootDate: gallery.shootDate,
-        coverUrl: null,
-        isPinProtected: true,
-        isExpired: false,
-        expiresAt: gallery.expiresAt,
-        photos: [],
-        sections: [],
-        totalPhotos: 0,
-        photographer: {
-          name: gallery.user.name,
-          studioName: gallery.user.studioName,
-          avatarUrl: gallery.user.avatarUrl,
-          logoUrl: gallery.user.logoUrl,
-          phone: gallery.user.phone,
-          instagram: gallery.user.instagram,
-          telegram: gallery.user.telegram,
-          website: gallery.user.website,
-          customFooter: gallery.user.customFooter,
-        },
-    }, {
-      headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" }
-    });
-    }
 
     // 2. Для каждого фото генерируем URL для отображения (CDN или presigned)
     //    masterKey НИКОГДА не отдаётся клиенту
@@ -189,7 +141,6 @@ export async function GET(
       isSelectionLocked: gallery.isSelectionLocked,
       mode: gallery.mode,
       coverUrl: finalCoverUrl,
-      isPinProtected,
       isExpired: false,
       expiresAt: gallery.expiresAt,
       photographer: {

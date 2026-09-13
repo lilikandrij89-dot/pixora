@@ -14,7 +14,6 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
   const [toast, setToast] = useState<{ show: boolean; message: string }>({ show: false, message: "" });
   
   // Settings Form State
-  const [pin, setPin] = useState("");
   const [watermarkEnabled, setWatermarkEnabled] = useState(false);
   const [watermarkText, setWatermarkText] = useState("");
   const [watermarkOpacity, setWatermarkOpacity] = useState(35);
@@ -26,6 +25,30 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
   const uploadInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState(0);
+
+  const [activeSection, setActiveSection] = useState<string>("all");
+  const [isAddingSection, setIsAddingSection] = useState(false);
+  const [newSectionTitle, setNewSectionTitle] = useState("");
+
+  const handleCreateSection = async () => {
+    if (!newSectionTitle.trim()) return;
+    try {
+      const res = await fetch(`/api/admin/galleries/${id}/sections`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: newSectionTitle.trim() }),
+      });
+      if (res.ok) {
+        setNewSectionTitle("");
+        setIsAddingSection(false);
+        fetchGallery();
+      } else {
+        alert("Помилка створення секції");
+      }
+    } catch (err) {
+      console.error(err);
+    }
+  };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
@@ -42,6 +65,9 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
         const file = files[i];
         const formData = new FormData();
         formData.append("file", file);
+        if (activeSection !== "all") {
+          formData.append("sectionId", activeSection);
+        }
 
         const res = await fetch(`/api/admin/galleries/${id}/photos`, {
           method: "POST",
@@ -150,7 +176,6 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          pin: pin || null,
           maxSelectionCount: selectionLimit,
           watermarkEnabled,
           watermarkText: watermarkText || null,
@@ -162,7 +187,6 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
 
       if (res.ok) {
         showToast("Настройки успешно сохранены");
-        setPin(""); // clear input for security, we only send it, not show it
         fetchGallery();
       } else {
         alert("Ошибка сохранения настроек");
@@ -189,6 +213,31 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
       }
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const handleToggleSelection = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const nextValue = e.target.checked;
+    
+    // Оптимистичное обновление
+    setGallery((prev: any) => prev ? { ...prev, allowSelection: nextValue } : prev);
+  
+    try {
+      const res = await fetch(`/api/admin/galleries/${gallery.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ allowSelection: nextValue }),
+      });
+  
+      if (!res.ok) {
+        throw new Error("Не вдалося зберегти налаштування");
+      }
+      showToast("Налаштування відбору оновлено");
+    } catch (error) {
+      console.error(error);
+      // Откат при ошибке
+      setGallery((prev: any) => prev ? { ...prev, allowSelection: !nextValue } : prev);
+      alert("Помилка збереження налаштувань");
     }
   };
 
@@ -221,7 +270,6 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
             </div>
             <h1 className="text-3xl font-bold tracking-tight mb-2 flex items-center gap-3 text-brand-text">
               {gallery.title}
-              {gallery.pinHash && <Lock size={20} className="text-brand-muted" />}
             </h1>
             <p className="text-brand-muted mb-4">
               Создано: {new Date(gallery.createdAt).toLocaleDateString("ru-RU")} 
@@ -233,17 +281,8 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
               <label className="flex items-start gap-3 cursor-pointer">
                 <input
                   type="checkbox"
-                  checked={gallery?.allowSelection ?? true}
-                  onChange={async (e) => {
-                    const val = e.target.checked;
-                    setGallery({ ...gallery, allowSelection: val });
-                    await fetch(`/api/admin/galleries/${gallery?.id}`, {
-                      method: "PATCH",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ allowSelection: val }),
-                    });
-                    showToast("Налаштування відбору оновлено");
-                  }}
+                  checked={Boolean(gallery?.allowSelection)}
+                  onChange={handleToggleSelection}
                   className="mt-0.5 w-4 h-4 text-[#5C2434] border-brand-border rounded focus:ring-[#5C2434]"
                 />
                 <div className="flex flex-col">
@@ -327,32 +366,84 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
                 </button>
               </div>
               
-              {gallery.photos.length === 0 ? (
-                <div className="py-12 flex flex-col items-center justify-center text-center border border-dashed border-brand-border rounded-xl bg-brand-bg">
-                  <ImageIcon size={32} className="text-brand-muted mb-4" />
-                  <p className="text-brand-muted mb-2">Здесь пока нет фотографий</p>
-                  <p className="text-sm text-brand-muted/60">Нажмите «Догрузить фото» для добавления</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
-                  {gallery.photos.map((photo: any) => (
-                    <div key={photo.id} className="group relative aspect-square bg-brand-bg rounded-xl overflow-hidden border border-brand-border">
-                      <img src={photo.thumbUrl || photo.previewUrl} alt={photo.originalName} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-                      
-                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
-                        <button onClick={() => handleDeletePhoto(photo.id)} className="bg-red-500 hover:bg-red-600 text-white p-2.5 rounded-xl shadow-lg transition-colors" title="Удалить">
-                          <Trash2 size={16} />
-                        </button>
+              {/* Sections Tabs */}
+              <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-2 scrollbar-none">
+                <button
+                  onClick={() => setActiveSection("all")}
+                  className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
+                    activeSection === "all" ? "bg-brand-primary text-white" : "bg-white border border-brand-border text-brand-text hover:bg-brand-bg"
+                  }`}
+                >
+                  Всі фото
+                </button>
+                {gallery.sections?.map((s: any) => (
+                  <button
+                    key={s.id}
+                    onClick={() => setActiveSection(s.id)}
+                    className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${
+                      activeSection === s.id ? "bg-brand-primary text-white" : "bg-white border border-brand-border text-brand-text hover:bg-brand-bg"
+                    }`}
+                  >
+                    {s.title}
+                  </button>
+                ))}
+                
+                {isAddingSection ? (
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={newSectionTitle}
+                      onChange={e => setNewSectionTitle(e.target.value)}
+                      placeholder="Назва..."
+                      className="px-3 py-2 rounded-xl text-sm border border-brand-border focus:outline-none focus:border-brand-primary"
+                      autoFocus
+                      onKeyDown={e => e.key === "Enter" && handleCreateSection()}
+                    />
+                    <button onClick={handleCreateSection} className="text-brand-primary font-medium text-sm">Зберегти</button>
+                    <button onClick={() => setIsAddingSection(false)} className="text-brand-muted"><X size={16}/></button>
+                  </div>
+                ) : (
+                  <button
+                    onClick={() => setIsAddingSection(true)}
+                    className="px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap bg-white border border-dashed border-brand-border text-brand-muted hover:text-brand-text transition-colors flex items-center gap-1"
+                  >
+                    <Plus size={16} /> Додати категорію
+                  </button>
+                )}
+              </div>
+
+              {(() => {
+                const filteredPhotos = activeSection === "all" 
+                  ? gallery.photos 
+                  : gallery.photos.filter((p: any) => p.sectionId === activeSection);
+
+                return filteredPhotos.length === 0 ? (
+                  <div className="py-12 flex flex-col items-center justify-center text-center border border-dashed border-brand-border rounded-xl bg-brand-bg">
+                    <ImageIcon size={32} className="text-brand-muted mb-4" />
+                    <p className="text-brand-muted mb-2">Здесь пока нет фотографий</p>
+                    <p className="text-sm text-brand-muted/60">Нажмите «Догрузить фото» для добавления</p>
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                    {filteredPhotos.map((photo: any) => (
+                      <div key={photo.id} className="group relative aspect-square bg-brand-bg rounded-xl overflow-hidden border border-brand-border">
+                        <img src={photo.thumbUrl || photo.previewUrl} alt={photo.originalName} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                        
+                        <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                          <button onClick={() => handleDeletePhoto(photo.id)} className="bg-red-500 hover:bg-red-600 text-white p-2.5 rounded-xl shadow-lg transition-colors" title="Удалить">
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                        
+                        {/* Name pill */}
+                        <div className="absolute bottom-2 left-2 right-2 bg-black/60 backdrop-blur text-[10px] text-white/90 px-2 py-1 rounded truncate text-center">
+                          {photo.originalName}
+                        </div>
                       </div>
-                      
-                      {/* Name pill */}
-                      <div className="absolute bottom-2 left-2 right-2 bg-black/60 backdrop-blur text-[10px] text-white/90 px-2 py-1 rounded truncate text-center">
-                        {photo.originalName}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
+                    ))}
+                  </div>
+                );
+              })()}
             </div>
           </div>
 
@@ -365,20 +456,6 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
               </h2>
 
               <form onSubmit={handleSaveSettings} className="space-y-6">
-                <div>
-                  <label className="block text-sm font-medium text-brand-muted mb-2 flex items-center gap-2">
-                    <Lock size={16} /> Изменить PIN-код
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={4}
-                    value={pin}
-                    onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-                    className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all"
-                    placeholder={gallery.pinHash ? "Задан (введите новый для смены)" : "1234"}
-                  />
-                  <p className="text-xs text-brand-muted mt-1.5">Оставьте пустым для сброса (или если не хотите менять)</p>
-                </div>
 
                 <div>
                   <label className="block text-sm font-medium text-brand-muted mb-2 flex items-center gap-2">

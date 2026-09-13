@@ -30,6 +30,7 @@ export const createGallerySchema = z.object({
     .optional(),
 
   allowDownload: z.boolean().default(false),
+  allowSelection: z.boolean().default(true).optional(),
   watermarkEnabled: z.boolean().default(true).optional(),
   expiresAt: z.coerce.date().nullable().optional(),
 });

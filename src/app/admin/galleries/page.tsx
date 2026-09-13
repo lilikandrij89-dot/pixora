@@ -37,7 +37,6 @@ export default function GalleriesDashboard() {
 
   // Modal State
   const [title, setTitle] = useState("");
-  const [pin, setPin] = useState("");
   const [expiresDays, setExpiresDays] = useState("30");
   const [maxSelectionCount, setMaxSelectionCount] = useState("");
   const [watermark, setWatermark] = useState(true);
@@ -102,7 +101,6 @@ export default function GalleriesDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title,
-          pin: pin || null,
           maxSelectionCount: selectionLimit,
           expiresAt,
           watermarkEnabled: watermark,
@@ -112,7 +110,6 @@ export default function GalleriesDashboard() {
       if (res.ok) {
         setIsModalOpen(false);
         setTitle("");
-        setPin("");
         setExpiresDays("30");
         setMaxSelectionCount("");
         fetchData();
@@ -207,11 +204,7 @@ export default function GalleriesDashboard() {
                     
                     {/* Badges */}
                     <div className="absolute top-3 left-3 flex flex-col gap-2 items-start">
-                      {g.pinHash && (
-                        <div className="bg-black/70 backdrop-blur-md px-2 py-1 rounded-md flex items-center gap-1.5 text-[11px] font-medium text-white/90">
-                          <Lock size={12} /> PIN
-                        </div>
-                      )}
+
                       {g.watermarkEnabled && (
                         <div className="bg-black/70 backdrop-blur-md px-2 py-1 rounded-md flex items-center gap-1.5 text-[11px] font-medium text-white/90">
                           <Droplets size={12} /> Ватермарк
@@ -295,17 +288,6 @@ export default function GalleriesDashboard() {
               
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm text-brand-muted mb-1.5 font-medium">PIN-код (опционально)</label>
-                  <input
-                    type="text"
-                    maxLength={4}
-                    value={pin}
-                    onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))}
-                    className="w-full bg-brand-bg/50 border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all"
-                    placeholder="1234"
-                  />
-                </div>
-                <div>
                   <label className="block text-sm text-brand-muted mb-1.5 font-medium">Срок (дней)</label>
                   <input
                     type="number"
@@ -315,18 +297,17 @@ export default function GalleriesDashboard() {
                     placeholder="30"
                   />
                 </div>
-              </div>
-              
-              <div>
-                <label className="block text-sm text-brand-muted mb-1.5 font-medium">Лимит на выборку (шт.)</label>
-                <input
-                  type="number"
-                  min="1"
-                  value={maxSelectionCount}
-                  onChange={(e) => setMaxSelectionCount(e.target.value)}
-                  className="w-full bg-brand-bg/50 border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all"
+                <div>
+                  <label className="block text-sm text-brand-muted mb-1.5 font-medium">Лимит на выборку (шт.)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    value={maxSelectionCount}
+                    onChange={(e) => setMaxSelectionCount(e.target.value)}
+                    className="w-full bg-brand-bg/50 border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all"
                   placeholder="Оставьте пустым, если без лимита"
                 />
+                </div>
               </div>
 
               <div className="pt-2">

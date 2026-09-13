@@ -6,7 +6,6 @@ import { z } from "zod";
 import { logGalleryActivity } from "@/lib/analytics";
 
 const requestBodySchema = z.object({
-  pin: z.string().optional(),
   photoIds: z.array(z.string().uuid()).optional(),
 });
 
@@ -23,7 +22,7 @@ export async function POST(
   try {
     const { id } = await params;
     const bodyRaw = await request.json().catch(() => ({}));
-    const { pin, photoIds } = requestBodySchema.parse(bodyRaw);
+    const { photoIds } = requestBodySchema.parse(bodyRaw);
 
     // 1. Ищем галерею (по UUID или публичному токену доступа)
     const gallery = await prisma.gallery.findFirst({
@@ -34,7 +33,6 @@ export async function POST(
         id: true,
         status: true,
         allowDownload: true,
-        pinHash: true,
         expiresAt: true,
       },
     });
@@ -53,21 +51,6 @@ export async function POST(
 
     if (!gallery.allowDownload) {
       throw ApiError.forbidden("Скачивание файлов для этой галереи запрещено фотографом");
-    }
-
-    // 3. Проверка PIN-кода (защита через сессионную куку)
-    if (gallery.pinHash) {
-      const cookieStore = await request.cookies;
-      const sessionToken = cookieStore.get(`gallery_session_${gallery.id}`)?.value;
-      if (!sessionToken) {
-        throw ApiError.forbidden("Требуется ввод PIN-кода");
-      }
-      try {
-        const jwt = await import("jsonwebtoken");
-        jwt.verify(sessionToken, process.env.JWT_SECRET || "pixora-secret-key");
-      } catch {
-        throw ApiError.forbidden("Требуется ввод PIN-кода");
-      }
     }
 
     // 4. Генерируем токен (действует 2 часа = 7200 секунд)

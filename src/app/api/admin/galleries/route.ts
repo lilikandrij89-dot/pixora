@@ -37,6 +37,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         maxSelectionCount: true,
         isSelectionLocked: true,
         allowDownload: true,
+        allowSelection: true,
         createdAt: true,
         updatedAt: true,
         _count: {

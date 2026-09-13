@@ -66,60 +66,8 @@ interface GalleryData {
   sections: Section[];
   totalPhotos: number;
   maxSelectionCount: number | null;
-  isPinProtected?: boolean;
   isExpired?: boolean;
   expiresAt?: string | null;
-}
-
-// ─── PIN Screen ───────────────────────────────────────────────────────────────
-function PinScreen({ galleryId, photographer, onVerified }: { galleryId: string; photographer?: GalleryData['photographer']; onVerified: () => void }) {
-  const [pin, setPin] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!pin.trim()) { setError("Введіть PIN-код"); return; }
-    setError(null); setIsLoading(true);
-    try {
-      const res = await fetch(`/api/client/galleries/${galleryId}/verify-pin`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pin: pin.trim() }), credentials: "include",
-      });
-      if (res.ok) { onVerified(); }
-      else { const d = await res.json().catch(() => ({})); setError(d?.error || "Невірний PIN-код"); }
-    } catch { setError("Помилка підключення"); }
-    finally { setIsLoading(false); }
-  };
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-brand-bg font-sans">
-      <div className="bg-white border border-brand-border rounded-[20px] p-10 w-full max-w-[380px] text-center shadow-xl relative mt-8">
-        <div className="absolute -top-10 left-1/2 -translate-x-1/2">
-          {photographer?.logoUrl ? (
-             <img src={photographer.logoUrl} className="h-20 object-contain shadow-md rounded-xl bg-white border-4 border-white" alt="Logo" />
-          ) : photographer?.avatarUrl ? (
-             <img src={photographer.avatarUrl} className="w-20 h-20 rounded-full shadow-md border-4 border-white object-cover" alt="Avatar" />
-          ) : (
-             <img src="/logo.png" width={80} height={80} className="rounded-full shadow-md border-4 border-white" alt="Pixora" />
-          )}
-        </div>
-        <div className="mt-8 mb-4 flex justify-center text-[#5C2434]"><Lock className="w-10 h-10" /></div>
-        <h1 className="text-xl font-bold text-brand-text mb-2">Галерея захищена</h1>
-        <p className="text-sm text-brand-muted mb-6">Введіть 4-значний PIN-код для перегляду фотографій.</p>
-        <form >
-          <input type="password" value={pin} onChange={(e) => setPin(e.target.value)}
-            placeholder="••••" maxLength={4} autoFocus
-            className="w-32 text-center tracking-[0.5em] text-2xl font-bold bg-brand-bg border-2 border-brand-border rounded-2xl py-3 px-4 text-brand-text focus:outline-none focus:border-brand-primary mx-auto block mb-3" />
-          {error && <p className="text-red-500 text-sm mb-3">{error}</p>}
-          <button type="submit" disabled={isLoading}
-            className="w-full bg-brand-primary hover:bg-brand-primary-hover text-white font-semibold py-3 rounded-2xl shadow-sm transition disabled:opacity-50">
-            {isLoading ? "Перевірка..." : "Відкрити галерею"}
-          </button>
-        </form>
-      </div>
-    </div>
-  );
 }
 
 // ─── Expired Screen ───────────────────────────────────────────────────────────
@@ -713,7 +661,6 @@ export default function ClientGalleryPage() {
   );
 
   if (data.isExpired) return <ExpiredScreen dateString={data.expiresAt} />;
-  if (data.isPinProtected && data.photos.length === 0) return <PinScreen galleryId={data.id} photographer={data.photographer} onVerified={loadGallery} />;
 
   const shootDateStr = data.shootDate
     ? new Date(data.shootDate).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })

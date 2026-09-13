@@ -21,7 +21,6 @@ export async function GET(
       select: {
         id: true,
         allowDownload: true,
-        pinHash: true,
         expiresAt: true,
       },
     });
@@ -40,22 +39,6 @@ export async function GET(
 
     if (!gallery.allowDownload) {
       throw ApiError.forbidden("Скачивание отключено фотографом");
-    }
-
-    // 2. Проверка PIN-кода (если защищено)
-    if (gallery.pinHash) {
-      const cookieStore = await request.cookies;
-      const sessionToken = cookieStore.get(`gallery_session_${gallery.id}`)?.value;
-
-      if (!sessionToken) {
-        throw ApiError.unauthorized("Требуется PIN-код");
-      }
-
-      try {
-        jwt.verify(sessionToken, process.env.JWT_SECRET || "pixora-secret-key");
-      } catch {
-        throw ApiError.unauthorized("Требуется PIN-код");
-      }
     }
 
     // 3. Поиск фото
