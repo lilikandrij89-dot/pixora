@@ -219,3 +219,41 @@ export async function recalculateUserStorage(userId: string): Promise<bigint> {
 
   return actualUsedBytes;
 }
+
+export async function getUserStorageStats(userId: string): Promise<{ usedBytes: bigint; limitBytes: bigint; freeBytes: bigint }> {
+  // Aggregate real used size
+  const agg = await prisma.photo.aggregate({
+    where: { gallery: { userId } },
+    _sum: { fileSize: true }
+  });
+  const actualUsed = agg._sum.fileSize ? BigInt(agg._sum.fileSize) : BigInt(0);
+
+  const user = await prisma.user.findUniqueOrThrow({
+    where: { id: userId },
+    select: { storageLimitBytes: true }
+  });
+
+  const limitBytes = user.storageLimitBytes;
+  
+  // Sync if needed
+  await prisma.user.update({
+    where: { id: userId },
+    data: { storageUsedBytes: actualUsed }
+  });
+
+  const freeBytes = limitBytes - actualUsed;
+  return {
+    usedBytes: actualUsed,
+    limitBytes,
+    freeBytes: freeBytes < BigInt(0) ? BigInt(0) : freeBytes,
+  };
+}
+
+export async function canUploadFile(userId: string, incomingSizeBytes: number): Promise<boolean> {
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { storageUsedBytes: true, storageLimitBytes: true }
+  });
+  if (!user) return false;
+  return user.storageUsedBytes + BigInt(incomingSizeBytes) <= user.storageLimitBytes;
+}

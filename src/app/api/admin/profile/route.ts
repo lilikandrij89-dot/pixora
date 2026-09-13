@@ -1,3 +1,4 @@
+import { getUserStorageStats } from "@/lib/storage-quota";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
@@ -43,11 +44,14 @@ export async function GET(req: NextRequest) {
       dbUser.storageLimitBytes = BigInt(1099511627776);
     }
 
+    // Get accurate storage stats
+    const stats = await getUserStorageStats(user.id);
+
     // Convert BigInt to string for JSON serialization
     return NextResponse.json({
       ...dbUser,
-      storageLimitBytes: dbUser.storageLimitBytes.toString(),
-      storageUsedBytes: dbUser.storageUsedBytes.toString(),
+      storageLimitBytes: stats.limitBytes.toString(),
+      storageUsedBytes: stats.usedBytes.toString(),
     });
   } catch (error) {
     return handleApiError(error);

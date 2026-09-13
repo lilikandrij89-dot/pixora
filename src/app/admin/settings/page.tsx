@@ -158,7 +158,11 @@ export default function SettingsPage() {
   const usedBytes = BigInt(data.storageUsedBytes || "0");
   const limitNum = Number(limitBytes);
   const percent = limitNum > 0 ? Number((usedBytes * BigInt(100)) / limitBytes) : 0;
-  const usedGB = (Number(usedBytes) / 1024 / 1024 / 1024).toFixed(2);
+  const usedNum = Number(usedBytes);
+  const isMb = usedNum < 1024 * 1024 * 1024;
+  const usedText = isMb 
+    ? `${(usedNum / 1024 / 1024).toFixed(0)} MB` 
+    : `${(usedNum / 1024 / 1024 / 1024).toFixed(2)} GB`;
   const limitGB = (limitNum / 1024 / 1024 / 1024).toFixed(0);
 
   return (
@@ -318,7 +322,7 @@ export default function SettingsPage() {
           </div>
           
           <div className="mb-2 flex justify-between text-sm">
-            <span className="font-semibold text-brand-text">Використано {usedGB} GB</span>
+            <span className="font-semibold text-brand-text">Використано {usedText}</span>
             <span className="text-brand-muted">з {limitNum >= 1099511627776 ? "1 TB" : `${limitGB} GB`} ({percent}%)</span>
           </div>
           <div className="bg-stone-200/80 h-3 w-full rounded-full overflow-hidden p-0.5 mb-8">

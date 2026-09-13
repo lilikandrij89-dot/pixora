@@ -3,7 +3,7 @@ import { z } from "zod";
 import { v4 as uuid } from "uuid";
 import { requireGalleryOwner } from "@/lib/guards";
 import { getPresignedUploadUrl } from "@/lib/s3";
-import { assertStorageQuota } from "@/lib/storage-quota";
+import { assertStorageQuota, canUploadFile } from "@/lib/storage-quota";
 import { handleApiError } from "@/lib/api-error";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -57,7 +57,13 @@ export async function POST(
 
     // 3. Проверка квоты хранилища ДО генерации URL
     //    Бросает ApiError(402) если места недостаточно
-    await assertStorageQuota(user.id, fileSize);
+    const hasSpace = await canUploadFile(user.id, fileSize);
+    if (!hasSpace) {
+      return NextResponse.json(
+        { error: 'QUOTA_EXCEEDED', message: 'Ліміт сховища вичерпано. Оновіть тариф, щоб завантажити решту фото.' },
+        { status: 413 }
+      );
+    }
 
     // 4. Санитизация имени файла — оставляем только безопасные символы
     const sanitizedFilename = sanitizeFilename(filename);
