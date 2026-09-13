@@ -699,7 +699,7 @@ export default function ClientGalleryPage() {
         <div className="relative w-full px-6 md:px-10 py-10 max-w-7xl mx-auto">
           {data.expiresAt && (
             <div className="inline-flex items-center gap-2 bg-black/30 backdrop-blur-md text-white/80 text-xs px-3 py-1 rounded-full mb-4">
-              <Clock className="w-3 h-3" /> Доступ активний до {new Date(data.expiresAt).toLocaleDateString("uk-UA", { day: "numeric", month: "long" })}
+              <Clock className="w-3 h-3" /> Доступ активний до {new Date(data.expiresAt).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })}
             </div>
           )}
           <p className="text-white/60 text-xs uppercase tracking-widest font-semibold mb-2">{shootDateStr || "Фотогалерея"}</p>
