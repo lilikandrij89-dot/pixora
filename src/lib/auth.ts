@@ -1,5 +1,5 @@
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
+import { SignJWT, jwtVerify } from "jose";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
 
@@ -52,10 +52,6 @@ export async function comparePassword(
   return bcrypt.compare(password, hash);
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// JWT Utilities
-// ─────────────────────────────────────────────────────────────────────────────
-
 function getJwtSecret(): string {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
@@ -64,25 +60,20 @@ function getJwtSecret(): string {
   return secret;
 }
 
-/**
- * Создаёт подписанный JWT с полезной нагрузкой { userId, email }.
- * Срок жизни — 7 дней.
- */
-export function signJwt(payload: JwtPayload): string {
-  return jwt.sign(payload, getJwtSecret(), { expiresIn: JWT_EXPIRES_IN });
+const getEncodedSecret = () => new TextEncoder().encode(getJwtSecret());
+
+export async function signJwt(payload: JwtPayload): Promise<string> {
+  return new SignJWT({ ...payload })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime(JWT_EXPIRES_IN)
+    .sign(getEncodedSecret());
 }
 
-/**
- * Верифицирует JWT и возвращает расшифрованный payload.
- * При любой ошибке (истёк, невалидная подпись) возвращает null.
- */
-export function verifyJwt(token: string): JwtPayload | null {
+export async function verifyJwt(token: string): Promise<JwtPayload | null> {
   try {
-    const decoded = jwt.verify(token, getJwtSecret()) as JwtPayload & {
-      iat: number;
-      exp: number;
-    };
-    return { userId: decoded.userId, email: decoded.email };
+    const { payload } = await jwtVerify(token, getEncodedSecret());
+    return { userId: payload.userId as string, email: payload.email as string };
   } catch {
     return null;
   }
@@ -118,7 +109,7 @@ export async function getCurrentUser(
   if (!token) return null;
 
   // Верифицируем токен
-  const payload = verifyJwt(token);
+  const payload = await verifyJwt(token);
   if (!payload) return null;
 
   // Загружаем пользователя из БД (актуальные данные + исключаем passwordHash)

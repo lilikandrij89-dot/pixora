@@ -16,7 +16,10 @@ import { handleApiError, ApiError } from "@/lib/api-error";
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
     const user = await getCurrentUser(request);
-    if (!user) throw new ApiError(401, "Не авторизован");
+    
+    if (!user) {
+      throw ApiError.unauthorized("Пожалуйста, войдите в систему");
+    }
 
     const galleries = await prisma.gallery.findMany({
       where: { userId: user.id },
@@ -29,18 +32,47 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         accessToken: true,
         mode: true,
         status: true,
+        pinHash: true,
+        expiresAt: true,
+        watermarkEnabled: true,
         maxSelectionCount: true,
         isSelectionLocked: true,
         allowDownload: true,
         createdAt: true,
         updatedAt: true,
         _count: {
-          select: { photos: true },
+          select: { photos: true, selections: true, activities: true },
         },
+        photos: {
+          orderBy: { sortOrder: "asc" },
+          take: 1,
+          select: {
+            previewKey: true,
+          }
+        },
+        selections: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: {
+            clientName: true,
+            photoIds: true,
+          }
+        }
       },
     });
 
-    return NextResponse.json(galleries);
+    const galleriesWithCovers = await Promise.all(galleries.map(async (g) => {
+      let coverUrl = null;
+      if (g.photos.length > 0) {
+        const { getPublicUrl, getPresignedDownloadUrl } = await import("@/lib/s3");
+        coverUrl = getPublicUrl(g.photos[0].previewKey) ?? 
+          (await getPresignedDownloadUrl(g.photos[0].previewKey, "cover.jpg", 3600).catch(() => null));
+      }
+      const { photos, ...rest } = g;
+      return { ...rest, coverUrl };
+    }));
+
+    return NextResponse.json(galleriesWithCovers);
   } catch (error) {
     return handleApiError(error);
   }
@@ -59,7 +91,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     const user = await getCurrentUser(request);
-    if (!user) throw new ApiError(401, "Не авторизован");
+    if (!user) {
+      throw ApiError.unauthorized("Пожалуйста, войдите в систему");
+    }
 
     const body: unknown = await request.json();
     const data = createGallerySchema.parse(body);
@@ -67,6 +101,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     // Генерируем уникальный токен. В крайне редком случае коллизии
     // БД бросит Prisma P2002 (unique constraint) — это приемлемо.
     const accessToken = nanoid(12);
+
+    let pinHash = null;
+    if (data.pin && data.pin.trim() !== "") {
+      const bcrypt = await import("bcryptjs");
+      pinHash = await bcrypt.hash(data.pin.trim(), 10);
+    }
 
     const gallery = await prisma.gallery.create({
       data: {
@@ -79,6 +119,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         status: "DRAFT",
         maxSelectionCount: data.maxSelectionCount ?? null,
         allowDownload: data.allowDownload,
+        watermarkEnabled: data.watermarkEnabled ?? false,
+        expiresAt: data.expiresAt ?? null,
+        pinHash,
       },
     });
 

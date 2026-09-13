@@ -4,7 +4,7 @@ import { requireGalleryOwner } from "@/lib/guards";
 import { updateGallerySchema } from "@/lib/validations/gallery";
 import { deleteS3Object } from "@/lib/s3";
 import { decrementStorageUsage } from "@/lib/storage-quota";
-import { handleApiError } from "@/lib/api-error";
+import { handleApiError, ApiError } from "@/lib/api-error";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // GET /api/admin/galleries/[id]
@@ -45,10 +45,35 @@ export async function GET(
           },
         },
         _count: {
-          select: { photos: true },
+          select: { photos: true, activities: true, selections: true },
         },
+        selections: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+        }
       },
     });
+
+    if (!gallery) throw new ApiError(404, "Галерея не найдена");
+
+    // Заменим ключи S3 на presigned URLs для отображения
+    const { getPublicUrl, getPresignedDownloadUrl } = await import("@/lib/s3");
+    
+    const photosWithUrls = await Promise.all(
+      gallery.photos.map(async (photo) => {
+        const previewUrl = photo.previewKey ? (
+          getPublicUrl(photo.previewKey) ??
+          (await getPresignedDownloadUrl(photo.previewKey, "preview.jpg", 3600).catch(() => null))
+        ) : null;
+        
+        const thumbUrl = photo.thumbKey ? (
+          getPublicUrl(photo.thumbKey) ??
+          (await getPresignedDownloadUrl(photo.thumbKey, "thumb.jpg", 3600).catch(() => null))
+        ) : null;
+
+        return { ...photo, previewUrl, thumbUrl };
+      })
+    );
 
     // Статистика отбора
     const selectedCount = await prisma.photo.count({
@@ -57,6 +82,7 @@ export async function GET(
 
     return NextResponse.json({
       ...gallery,
+      photos: photosWithUrls,
       stats: {
         totalPhotos: gallery?._count.photos ?? 0,
         selectedCount,

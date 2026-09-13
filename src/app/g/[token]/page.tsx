@@ -1,7 +1,21 @@
 "use client";
 
-import React, { useEffect, useState, useCallback } from "react";
+import React, { useEffect, useState, useCallback, useRef } from "react";
 import { useParams } from "next/navigation";
+import { 
+  Download, 
+  Share2, 
+  Heart, 
+  Send, 
+  Lock, 
+  Clock, 
+  CheckCircle2, 
+  Camera,
+  X,
+  ChevronLeft,
+  ChevronRight,
+  MessageCircle
+} from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Types
@@ -14,6 +28,14 @@ interface Photo {
   thumbUrl: string | null;
   width: number | null;
   height: number | null;
+  fileSize: number;
+  sectionId: string | null;
+}
+
+interface Section {
+  id: string;
+  title: string;
+  position: number;
 }
 
 interface GalleryData {
@@ -24,16 +46,17 @@ interface GalleryData {
   allowDownload: boolean;
   mode: string;
   coverUrl: string | null;
-  photographer: { name: string; studioName: string | null };
+  photographer: { name: string; studioName: string | null; avatarUrl: string | null };
   photos: Photo[];
+  sections: Section[];
   totalPhotos: number;
+  maxSelectionCount: number | null;
   isPinProtected?: boolean;
+  isExpired?: boolean;
+  expiresAt?: string | null;
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// PIN Lock Screen
-// ─────────────────────────────────────────────────────────────────────────────
-
+// ─── PIN Screen ───────────────────────────────────────────────────────────────
 function PinScreen({ galleryId, onVerified }: { galleryId: string; onVerified: () => void }) {
   const [pin, setPin] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -41,105 +64,36 @@ function PinScreen({ galleryId, onVerified }: { galleryId: string; onVerified: (
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!pin.trim()) {
-      setError("Введите PIN-код");
-      return;
-    }
-    setError(null);
-    setIsLoading(true);
-
+    if (!pin.trim()) { setError("Введіть PIN-код"); return; }
+    setError(null); setIsLoading(true);
     try {
       const res = await fetch(`/api/client/galleries/${galleryId}/verify-pin`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ pin: pin.trim() }),
-        credentials: "include", // ❗️ важно для установки HTTP-only cookie
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: pin.trim() }), credentials: "include",
       });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.error || "Неверный PIN-код");
-      }
-      onVerified();
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setIsLoading(false);
-    }
+      if (res.ok) { onVerified(); }
+      else { const d = await res.json().catch(() => ({})); setError(d?.error || "Невірний PIN-код"); }
+    } catch { setError("Помилка підключення"); }
+    finally { setIsLoading(false); }
   };
 
   return (
-    <div
-      style={{
-        minHeight: "100vh",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        background: "#0a0a0a",
-        fontFamily: "system-ui, sans-serif",
-      }}
-    >
-      <div
-        style={{
-          background: "#141414",
-          border: "1px solid rgba(255,255,255,0.08)",
-          borderRadius: 20,
-          padding: "40px 30px",
-          width: "100%",
-          maxWidth: 380,
-          textAlign: "center",
-          boxShadow: "0 12px 40px rgba(0,0,0,0.5)",
-        }}
-      >
-        <div style={{ fontSize: 40, marginBottom: 16 }}>🔒</div>
-        <h1 style={{ fontSize: 20, fontWeight: 700, color: "#fff", margin: "0 0 8px" }}>
-          Галерея защищена паролем
-        </h1>
-        <p style={{ fontSize: 14, color: "rgba(255,255,255,0.5)", margin: "0 0 24px" }}>
-          Введите 4-значный PIN-код для просмотра фотографий.
-        </p>
-
+    <div className="min-h-screen flex items-center justify-center bg-brand-bg font-sans">
+      <div className="bg-white border border-brand-border rounded-[20px] p-10 w-full max-w-[380px] text-center shadow-xl relative mt-8">
+        <div className="absolute -top-10 left-1/2 -translate-x-1/2">
+          <img src="/logo.png" width={80} height={80} className="rounded-full shadow-md border-4 border-white" alt="Pixora" />
+        </div>
+        <div className="mt-6 mb-4 flex justify-center text-[#5C2434]"><Lock className="w-10 h-10" /></div>
+        <h1 className="text-xl font-bold text-brand-text mb-2">Галерея захищена</h1>
+        <p className="text-sm text-brand-muted mb-6">Введіть 4-значний PIN-код для перегляду фотографій.</p>
         <form onSubmit={handleSubmit}>
-          <input
-            type="password"
-            value={pin}
-            onChange={(e) => setPin(e.target.value)}
-            placeholder="••••"
-            maxLength={4}
-            autoFocus
-            style={{
-              width: 120,
-              textAlign: "center",
-              letterSpacing: "0.5em",
-              fontSize: 24,
-              padding: "10px",
-              background: "rgba(255,255,255,0.05)",
-              border: "1px solid rgba(255,255,255,0.1)",
-              borderRadius: 12,
-              color: "#fff",
-              outline: "none",
-              marginBottom: 16,
-            }}
-          />
-          
-          {error && <p style={{ color: "#ef4444", fontSize: 13, margin: "0 0 16px" }}>{error}</p>}
-
-          <button
-            type="submit"
-            disabled={isLoading || pin.length < 1}
-            style={{
-              width: "100%",
-              padding: "12px",
-              background: isLoading ? "rgba(255,255,255,0.1)" : "#fff",
-              color: isLoading ? "rgba(255,255,255,0.4)" : "#000",
-              border: "none",
-              borderRadius: 10,
-              fontSize: 15,
-              fontWeight: 600,
-              cursor: isLoading ? "not-allowed" : "pointer",
-              transition: "background 0.2s",
-            }}
-          >
-            {isLoading ? "Проверка..." : "Открыть галерею"}
+          <input type="password" value={pin} onChange={(e) => setPin(e.target.value)}
+            placeholder="••••" maxLength={4} autoFocus
+            className="w-32 text-center tracking-[0.5em] text-2xl font-bold bg-brand-bg border-2 border-brand-border rounded-2xl py-3 px-4 text-brand-text focus:outline-none focus:border-brand-primary mx-auto block mb-3" />
+          {error && <p className="text-red-500 text-sm mb-3">{error}</p>}
+          <button type="submit" disabled={isLoading}
+            className="w-full bg-brand-primary hover:bg-brand-primary-hover text-white font-semibold py-3 rounded-2xl shadow-sm transition disabled:opacity-50">
+            {isLoading ? "Перевірка..." : "Відкрити галерею"}
           </button>
         </form>
       </div>
@@ -147,58 +101,74 @@ function PinScreen({ galleryId, onVerified }: { galleryId: string; onVerified: (
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Heart SVG icon
-// ─────────────────────────────────────────────────────────────────────────────
-
-function HeartIcon({ filled, size = 18 }: { filled: boolean; size?: number }) {
+// ─── Expired Screen ───────────────────────────────────────────────────────────
+function ExpiredScreen({ dateString }: { dateString: string | null | undefined }) {
+  const d = dateString
+    ? new Date(dateString).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })
+    : "невідомо";
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill={filled ? "#ef4444" : "none"}
-      stroke={filled ? "#ef4444" : "rgba(255,255,255,0.85)"}
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-    </svg>
+    <div className="min-h-screen flex items-center justify-center bg-brand-bg font-sans">
+      <div className="bg-white border border-brand-border rounded-2xl p-10 w-full max-w-sm text-center shadow-xl">
+        <div className="mb-4 flex justify-center text-[#5C2434]"><Clock className="w-12 h-12" /></div>
+        <h1 className="text-xl font-bold text-brand-text mb-2">Доступ до галереї закрито</h1>
+        <p className="text-brand-muted text-sm leading-relaxed">
+          Термін доступу закінчився {d}.<br />Зверніться до фотографа для продовження.
+        </p>
+      </div>
+    </div>
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Lightbox
-// ─────────────────────────────────────────────────────────────────────────────
+// ─── Photo Grid ───────────────────────────────────────────────────────────────
+function PhotoGrid({ photos, allPhotos, selectedIds, onToggle, onOpen }: {
+  photos: Photo[]; allPhotos: Photo[]; selectedIds: Set<string>;
+  onToggle: (id: string) => void; onOpen: (idx: number) => void;
+}) {
+  return (
+    <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4 px-4 sm:px-8 py-6">
+      {photos.map((photo) => {
+        const globalIdx = allPhotos.findIndex((p) => p.id === photo.id);
+        const isFav = selectedIds.has(photo.id);
+        const srcUrl = photo.previewUrl || photo.thumbUrl || "";
+        
+        return (
+          <div key={photo.id} onClick={() => onOpen(globalIdx)}
+            className="break-inside-avoid relative rounded-xl overflow-hidden group bg-stone-100 shadow-sm hover:shadow-md transition-all duration-300 cursor-zoom-in">
+            {srcUrl ? (
+              <img src={srcUrl} alt={photo.originalName} loading="lazy"
+                className="w-full h-auto object-cover block transition-transform duration-500 group-hover:scale-[1.02]" />
+            ) : (
+              <div className="w-full aspect-[3/2] flex items-center justify-center text-brand-muted text-xs">
+                немає превью
+              </div>
+            )}
+            
+            <button
+              onClick={(e) => { e.stopPropagation(); onToggle(photo.id); }}
+              aria-label={isFav ? "Прибрати з обраних" : "Додати до обраних"}
+              className={`absolute top-3 right-3 p-2.5 rounded-full backdrop-blur-md transition-all shadow-sm ${
+                isFav
+                  ? "bg-white text-red-500"
+                  : "bg-black/40 hover:bg-black/60 text-white"
+              }`}>
+              <Heart className={`w-4 h-4 ${isFav ? "fill-red-500" : ""}`} />
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
 
-function Lightbox({
-  photos,
-  index,
-  selectedIds,
-  onToggleFavorite,
-  galleryToken,
-  allowDownload,
-  onClose,
-}: {
-  photos: Photo[];
-  index: number;
-  selectedIds: Set<string>;
-  onToggleFavorite: (id: string) => void;
-  onClose: () => void;
-  galleryToken: string;
-  allowDownload: boolean;
+// ─── Lightbox ─────────────────────────────────────────────────────────────────
+function Lightbox({ photos, index, selectedIds, onToggleFavorite, galleryToken, allowDownload, onClose }: {
+  photos: Photo[]; index: number; selectedIds: Set<string>;
+  onToggleFavorite: (id: string) => void; onClose: () => void;
+  galleryToken: string; allowDownload: boolean;
 }) {
   const [current, setCurrent] = useState(index);
-
-  const prev = useCallback(
-    () => setCurrent((i) => (i > 0 ? i - 1 : photos.length - 1)),
-    [photos.length]
-  );
-  const next = useCallback(
-    () => setCurrent((i) => (i < photos.length - 1 ? i + 1 : 0)),
-    [photos.length]
-  );
+  const prev = useCallback(() => setCurrent((i) => (i > 0 ? i - 1 : photos.length - 1)), [photos.length]);
+  const next = useCallback(() => setCurrent((i) => (i < photos.length - 1 ? i + 1 : 0)), [photos.length]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -209,194 +179,59 @@ function Lightbox({
     };
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = "";
-    };
+    return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
   }, [onClose, prev, next, onToggleFavorite, photos, current]);
 
   const photo = photos[current];
   const isFav = selectedIds.has(photo.id);
 
   return (
-    <div
-      onClick={onClose}
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 1000,
-        background: "rgba(0,0,0,0.93)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      {/* Top bar */}
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 0,
-          right: 0,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "16px 20px",
-        }}
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Counter */}
-        <span style={{ color: "rgba(255,255,255,0.5)", fontSize: 13, fontFamily: "system-ui,sans-serif" }}>
-          {current + 1} / {photos.length}
-        </span>
-
+    <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.95)", display: "flex", alignItems: "center", justifyItems: "center", justifyContent: "center" }}>
+      <div style={{ position: "absolute", top: 0, left: 0, right: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px" }} onClick={(e) => e.stopPropagation()}>
+        <span style={{ color: "rgba(255,255,255,0.5)", fontSize: 13 }}>{current + 1} / {photos.length}</span>
         <div style={{ display: "flex", gap: 8 }}>
-          {/* Download button */}
           {allowDownload && (
-            <a
-              href={`/api/client/galleries/${galleryToken}/photos/${photo.id}/download`}
-              title="Скачать оригинал"
-              style={{
-                background: "rgba(255,255,255,0.1)",
-                border: "1px solid rgba(255,255,255,0.15)",
-                borderRadius: 8,
-                color: "#fff",
-                cursor: "pointer",
-                padding: "6px 10px",
-                display: "flex",
-                alignItems: "center",
-                gap: 6,
-                fontSize: 12,
-                textDecoration: "none",
-                transition: "background 0.2s",
-              }}
-            >
-              <svg width={15} height={15} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-                <polyline points="7 10 12 15 17 10" />
-                <line x1="12" y1="15" x2="12" y2="3" />
-              </svg>
-              <span>Скачать</span>
+            <a href={`/api/client/galleries/${galleryToken}/photos/${photo.id}/download`}
+              style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 8, color: "#fff", padding: "6px 12px", display: "flex", alignItems: "center", gap: 6, fontSize: 12, textDecoration: "none" }}>
+              <Download className="w-4 h-4" />
+              <span>Завантажити</span>
             </a>
           )}
-
-          {/* Heart button */}
-          <button
-            onClick={() => onToggleFavorite(photo.id)}
-            title="Добавить в избранное (F)"
-            style={{
-              background: isFav ? "rgba(239,68,68,0.15)" : "rgba(255,255,255,0.1)",
-              border: `1px solid ${isFav ? "rgba(239,68,68,0.5)" : "rgba(255,255,255,0.15)"}`,
-              borderRadius: 8,
-              color: "#fff",
-              cursor: "pointer",
-              padding: "6px 10px",
-              display: "flex",
-              alignItems: "center",
-              gap: 6,
-              fontSize: 12,
-              transition: "background 0.2s",
-            }}
-          >
-            <HeartIcon filled={isFav} size={15} />
-            <span style={{ color: isFav ? "#ef4444" : "rgba(255,255,255,0.6)" }}>
-              {isFav ? "В избранном" : "В избранное"}
-            </span>
+          <button onClick={() => onToggleFavorite(photo.id)}
+            style={{ background: isFav ? "rgba(239,68,68,0.2)" : "rgba(255,255,255,0.1)", border: `1px solid ${isFav ? "rgba(239,68,68,0.5)" : "rgba(255,255,255,0.15)"}`, borderRadius: 8, color: "#fff", cursor: "pointer", padding: "6px 12px", display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}>
+            <Heart className={`w-4 h-4 ${isFav ? "fill-red-500 text-red-500" : ""}`} />
+            <span style={{ color: isFav ? "#ef4444" : "rgba(255,255,255,0.6)" }}>{isFav ? "Обране" : "Обрати"}</span>
           </button>
-
-          {/* Close button */}
-          <button
-            onClick={onClose}
-            aria-label="Закрыть"
-            style={{
-              background: "rgba(255,255,255,0.1)",
-              border: "1px solid rgba(255,255,255,0.15)",
-              borderRadius: 8,
-              color: "#fff",
-              fontSize: 20,
-              cursor: "pointer",
-              padding: "4px 10px",
-              lineHeight: 1,
-            }}
-          >
-            ×
+          <button onClick={onClose} style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 8, color: "#fff", cursor: "pointer", padding: "6px 6px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <X className="w-5 h-5" />
           </button>
         </div>
       </div>
-
-      {/* Prev */}
-      <button
-        onClick={(e) => { e.stopPropagation(); prev(); }}
-        aria-label="Предыдущее"
-        style={{
-          position: "absolute",
-          left: 16,
-          background: "rgba(255,255,255,0.1)",
-          border: "1px solid rgba(255,255,255,0.1)",
-          borderRadius: 8,
-          color: "#fff",
-          fontSize: 28,
-          padding: "10px 16px",
-          cursor: "pointer",
-        }}
-      >
-        ‹
+      
+      <button onClick={(e) => { e.stopPropagation(); prev(); }}
+        style={{ position: "absolute", left: 16, background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, color: "#fff", padding: "10px", cursor: "pointer" }}>
+        <ChevronLeft className="w-6 h-6" />
       </button>
-
-      {/* Photo */}
+      
       <div onClick={(e) => e.stopPropagation()} style={{ marginTop: 56 }}>
-        {photo.previewUrl ? (
-          <img
-            src={photo.previewUrl}
-            alt={photo.originalName}
-            style={{ maxWidth: "90vw", maxHeight: "82vh", objectFit: "contain", borderRadius: 4, display: "block" }}
-          />
-        ) : (
-          <div style={{ width: 400, height: 280, background: "#1a1a1a", borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", color: "#555" }}>
-            Нет превью
-          </div>
-        )}
-        <p style={{ textAlign: "center", color: "rgba(255,255,255,0.3)", fontSize: 11, marginTop: 8, fontFamily: "system-ui,sans-serif" }}>
-          {photo.originalName}
-        </p>
+        {photo.previewUrl
+          ? <img src={photo.previewUrl} alt={photo.originalName} style={{ maxWidth: "90vw", maxHeight: "82vh", objectFit: "contain", borderRadius: 4, display: "block" }} />
+          : <div style={{ width: 400, height: 280, background: "#1a1a1a", borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", color: "#555" }}>Немає превью</div>
+        }
+        <p style={{ textAlign: "center", color: "rgba(255,255,255,0.3)", fontSize: 11, marginTop: 8 }}>{photo.originalName}</p>
       </div>
-
-      {/* Next */}
-      <button
-        onClick={(e) => { e.stopPropagation(); next(); }}
-        aria-label="Следующее"
-        style={{
-          position: "absolute",
-          right: 16,
-          background: "rgba(255,255,255,0.1)",
-          border: "1px solid rgba(255,255,255,0.1)",
-          borderRadius: 8,
-          color: "#fff",
-          fontSize: 28,
-          padding: "10px 16px",
-          cursor: "pointer",
-        }}
-      >
-        ›
+      
+      <button onClick={(e) => { e.stopPropagation(); next(); }}
+        style={{ position: "absolute", right: 16, background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, color: "#fff", padding: "10px", cursor: "pointer" }}>
+        <ChevronRight className="w-6 h-6" />
       </button>
     </div>
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Submission Modal
-// ─────────────────────────────────────────────────────────────────────────────
-
-function SubmissionModal({
-  selectedCount,
-  galleryId,
-  selectedIds,
-  onClose,
-}: {
-  selectedCount: number;
-  galleryId: string;
-  selectedIds: Set<string>;
-  onClose: () => void;
+// ─── Submission Modal ─────────────────────────────────────────────────────────
+function SubmissionModal({ selectedCount, galleryId, selectedIds, onClose }: {
+  selectedCount: number; galleryId: string; selectedIds: Set<string>; onClose: () => void;
 }) {
   const [clientName, setClientName] = useState("");
   const [clientEmail, setClientEmail] = useState("");
@@ -409,193 +244,63 @@ function SubmissionModal({
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
     window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
   }, [onClose]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!clientName.trim()) { setError("Введите ваше имя"); return; }
-    setError(null);
-    setIsSubmitting(true);
+    if (!clientName.trim()) { setError("Введіть ваше ім'я"); return; }
+    setError(null); setIsSubmitting(true);
     try {
       const res = await fetch(`/api/client/galleries/${galleryId}/selections`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          clientName: clientName.trim(),
-          clientEmail: clientEmail.trim() || null,
-          comment: comment.trim() || null,
-          photoIds: Array.from(selectedIds),
-        }),
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ clientName: clientName.trim(), clientEmail: clientEmail.trim() || null, comment: comment.trim() || null, photoIds: Array.from(selectedIds) }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json?.error || "Ошибка при отправке");
+      if (!res.ok) throw new Error(json?.error || "Помилка при відправці");
       setSuccess(true);
-    } catch (err: any) {
-      setError(err.message);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const inputStyle: React.CSSProperties = {
-    width: "100%",
-    padding: "10px 12px",
-    background: "rgba(255,255,255,0.05)",
-    border: "1px solid rgba(255,255,255,0.12)",
-    borderRadius: 8,
-    color: "#fff",
-    fontSize: 14,
-    fontFamily: "system-ui,sans-serif",
-    outline: "none",
-    boxSizing: "border-box",
+    } catch (err: any) { setError(err.message); }
+    finally { setIsSubmitting(false); }
   };
 
   return (
-    <div
-      onClick={onClose}
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 2000,
-        background: "rgba(0,0,0,0.75)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: 16,
-      }}
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          background: "#141414",
-          border: "1px solid rgba(255,255,255,0.1)",
-          borderRadius: 16,
-          padding: 28,
-          width: "100%",
-          maxWidth: 460,
-          fontFamily: "system-ui,sans-serif",
-          boxShadow: "0 24px 80px rgba(0,0,0,0.7)",
-        }}
-      >
+    <div onClick={onClose} className="fixed inset-0 z-[2000] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl">
         {success ? (
-          /* Success screen */
-          <div style={{ textAlign: "center", padding: "16px 0" }}>
-            <div style={{ fontSize: 52, marginBottom: 16 }}>✅</div>
-            <h2 style={{ margin: "0 0 10px", fontSize: 20, fontWeight: 700 }}>
-              Подборка отправлена!
-            </h2>
-            <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 14, margin: "0 0 24px" }}>
-              Спасибо! Фотограф получит ваш выбор и свяжется с вами.
-            </p>
-            <button
-              onClick={onClose}
-              style={{
-                padding: "10px 28px",
-                background: "#fff",
-                color: "#000",
-                border: "none",
-                borderRadius: 8,
-                fontSize: 14,
-                fontWeight: 600,
-                cursor: "pointer",
-              }}
-            >
-              Закрыть
-            </button>
+          <div className="text-center py-6">
+            <div className="mb-4 flex justify-center text-green-500"><CheckCircle2 className="w-12 h-12" /></div>
+            <h2 className="text-xl font-bold text-brand-text mb-2">Підбірку надіслано!</h2>
+            <p className="text-brand-muted text-sm mb-6">Дякуємо! Фотограф отримає ваш вибір та зв&apos;яжеться з вами.</p>
+            <button onClick={onClose} className="bg-brand-primary text-white font-semibold px-8 py-3 rounded-2xl shadow-sm hover:bg-brand-primary-hover transition">Закрити</button>
           </div>
         ) : (
-          /* Form */
           <form onSubmit={handleSubmit}>
-            <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 20 }}>
+            <div className="flex items-start justify-between mb-5">
               <div>
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>
-                  Отправить подборку
-                </h2>
-                <p style={{ margin: "4px 0 0", color: "rgba(255,255,255,0.4)", fontSize: 13 }}>
-                  Выбрано: <strong style={{ color: "#ef4444" }}>{selectedCount}</strong> фото
-                </p>
+                <h2 className="text-xl font-bold text-brand-text">Надіслати підбірку</h2>
+                <p className="text-brand-muted text-sm mt-1">Обрано: <strong className="text-brand-primary">{selectedCount}</strong> фото</p>
               </div>
-              <button
-                type="button"
-                onClick={onClose}
-                style={{ background: "none", border: "none", color: "rgba(255,255,255,0.4)", fontSize: 22, cursor: "pointer", lineHeight: 1, padding: 4 }}
-              >
-                ×
+              <button type="button" onClick={onClose} className="text-brand-muted hover:text-brand-text transition-colors">
+                <X className="w-6 h-6" />
               </button>
             </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+            <div className="space-y-4">
               <div>
-                <label style={{ display: "block", fontSize: 12, color: "rgba(255,255,255,0.5)", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                  Ваше имя *
-                </label>
-                <input
-                  type="text"
-                  value={clientName}
-                  onChange={(e) => setClientName(e.target.value)}
-                  placeholder="Как к вам обращаться?"
-                  required
-                  style={inputStyle}
-                />
+                <label className="block text-xs font-semibold text-brand-muted uppercase tracking-wider mb-1.5">Ваше ім&apos;я *</label>
+                <input type="text" value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Як до вас звертатися?" required className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all" />
               </div>
-
               <div>
-                <label style={{ display: "block", fontSize: 12, color: "rgba(255,255,255,0.5)", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                  Email или Telegram для связи
-                </label>
-                <input
-                  type="text"
-                  value={clientEmail}
-                  onChange={(e) => setClientEmail(e.target.value)}
-                  placeholder="email@example.com или @username"
-                  style={inputStyle}
-                />
+                <label className="block text-xs font-semibold text-brand-muted uppercase tracking-wider mb-1.5">Email або Telegram</label>
+                <input type="text" value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} placeholder="email@example.com або @username" className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all" />
               </div>
-
               <div>
-                <label style={{ display: "block", fontSize: 12, color: "rgba(255,255,255,0.5)", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.06em" }}>
-                  Пожелания к кадрам
-                </label>
-                <textarea
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  placeholder="Опишите, что хотите выделить, убрать или подчеркнуть при ретуши..."
-                  rows={3}
-                  style={{ ...inputStyle, resize: "vertical", minHeight: 80 }}
-                />
+                <label className="block text-xs font-semibold text-brand-muted uppercase tracking-wider mb-1.5">Побажання</label>
+                <textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Що хочете виділити або підкреслити при ретуші..." rows={3} className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all resize-none" />
               </div>
             </div>
-
-            {error && (
-              <p style={{ margin: "12px 0 0", color: "#ef4444", fontSize: 13 }}>{error}</p>
-            )}
-
-            <button
-              type="submit"
-              disabled={isSubmitting}
-              style={{
-                marginTop: 20,
-                width: "100%",
-                padding: "12px",
-                background: isSubmitting ? "rgba(255,255,255,0.06)" : "#fff",
-                color: isSubmitting ? "rgba(255,255,255,0.3)" : "#000",
-                border: "none",
-                borderRadius: 10,
-                fontSize: 15,
-                fontWeight: 700,
-                cursor: isSubmitting ? "not-allowed" : "pointer",
-                transition: "background 0.2s",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                gap: 8,
-              }}
-            >
-              {isSubmitting ? "Отправка..." : "📨 Отправить фотографу"}
+            {error && <p className="mt-3 text-red-500 text-sm">{error}</p>}
+            <button type="submit" disabled={isSubmitting} className="mt-5 w-full flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-primary-hover text-white font-semibold py-3.5 rounded-2xl shadow-sm transition disabled:opacity-50">
+              {isSubmitting ? "Відправка..." : <><Send className="w-4 h-4" /> Надіслати фотографу</>}
             </button>
           </form>
         )}
@@ -604,143 +309,181 @@ function SubmissionModal({
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Bottom Action Bar
-// ─────────────────────────────────────────────────────────────────────────────
-
-function ActionBar({
-  selectedCount,
-  totalCount,
-  allowDownload,
-  showOnlySelected,
-  onToggleFilter,
-  onClear,
-  onDownload,
-  onSubmit,
-  isDownloading,
-}: {
-  selectedCount: number;
-  totalCount: number;
-  allowDownload: boolean;
-  showOnlySelected: boolean;
-  onToggleFilter: () => void;
-  onClear: () => void;
-  onDownload: () => void;
-  onSubmit: () => void;
-  isDownloading: boolean;
+// ─── Download Modal ───────────────────────────────────────────────────────────
+function DownloadModal({ photos, sections, galleryId, onClose }: {
+  photos: Photo[]; sections: Section[]; galleryId: string; onClose: () => void;
 }) {
-  if (selectedCount === 0) return null;
+  const [selected, setSelected] = useState<Set<string>>(new Set(["all"]));
+  const [isDownloading, setIsDownloading] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
+  }, [onClose]);
+
+  const toggle = (key: string) => setSelected((prev) => {
+    const next = new Set(prev);
+    if (key === "all") return next.has("all") ? new Set<string>() : new Set(["all"]);
+    next.delete("all");
+    if (next.has(key)) next.delete(key); else next.add(key);
+    return next;
+  });
+
+  const fmt = (bytes: number) => {
+    const mb = bytes / 1024 / 1024;
+    return mb >= 1000 ? `${(mb / 1024).toFixed(1)} GB` : `${mb.toFixed(0)} MB`;
+  };
+
+  const totalSize = photos.reduce((acc, p) => acc + (p.fileSize || 0), 0);
+
+  const handleDownload = async () => {
+    setIsDownloading(true);
+    try {
+      const photoIds = selected.has("all")
+        ? undefined
+        : Array.from(selected).flatMap((k) => photos.filter((p) => p.sectionId === k).map((p) => p.id));
+      const res = await fetch(`/api/client/galleries/${galleryId}/download-token`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(photoIds ? { photoIds } : {}),
+      });
+      if (!res.ok) throw new Error();
+      const json = await res.json();
+      if (json.downloadUrl) window.location.href = json.downloadUrl;
+    } catch { alert("Помилка при підготовці архіву. Спробуйте пізніше."); }
+    finally { setIsDownloading(false); onClose(); }
+  };
 
   return (
-    <div
-      style={{
-        position: "fixed",
-        bottom: 24,
-        left: "50%",
-        transform: "translateX(-50%)",
-        zIndex: 500,
-        background: "rgba(20,20,20,0.96)",
-        backdropFilter: "blur(16px)",
-        border: "1px solid rgba(255,255,255,0.1)",
-        borderRadius: 14,
-        padding: "12px 16px",
-        display: "flex",
-        alignItems: "center",
-        gap: 10,
-        flexWrap: "wrap",
-        boxShadow: "0 8px 40px rgba(0,0,0,0.6)",
-        maxWidth: "calc(100vw - 32px)",
-      }}
-    >
-      {/* Count */}
-      <span style={{ color: "rgba(255,255,255,0.85)", fontSize: 13, fontFamily: "system-ui,sans-serif", whiteSpace: "nowrap" }}>
-        ❤️ Выбрано: <strong>{selectedCount}</strong> из {totalCount}
-      </span>
+    <div onClick={onClose} className="fixed inset-0 z-[2000] bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
+      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl">
+        <div className="flex items-center justify-between mb-5">
+          <h2 className="text-xl font-bold text-brand-text">Завантажити фотографії</h2>
+          <button onClick={onClose} className="text-brand-muted hover:text-brand-text transition-colors"><X className="w-6 h-6" /></button>
+        </div>
+        <div className="space-y-1 mb-6">
+          <label className="flex items-center gap-3 p-3 rounded-2xl hover:bg-brand-bg cursor-pointer transition-colors">
+            <input type="checkbox" checked={selected.has("all")} onChange={() => toggle("all")} className="w-5 h-5 rounded-md border-brand-border text-brand-primary focus:ring-brand-primary" />
+            <div>
+              <p className="font-semibold text-brand-text text-sm">Всі файли</p>
+              <p className="text-xs text-brand-muted">{photos.length} фото · {fmt(totalSize)}</p>
+            </div>
+          </label>
+          {sections.length > 0 && (
+            <>
+              <div className="h-px bg-brand-border my-2" />
+              {sections.map((section) => {
+                const sp = photos.filter((p) => p.sectionId === section.id);
+                if (sp.length === 0) return null;
+                return (
+                  <label key={section.id} className="flex items-center gap-3 p-3 rounded-2xl hover:bg-brand-bg cursor-pointer transition-colors">
+                    <input type="checkbox" checked={selected.has(section.id)} onChange={() => toggle(section.id)} className="w-5 h-5 rounded-md border-brand-border text-brand-primary focus:ring-brand-primary" />
+                    <div>
+                      <p className="font-medium text-brand-text text-sm">{section.title}</p>
+                      <p className="text-xs text-brand-muted">{sp.length} фото · {fmt(sp.reduce((a, p) => a + (p.fileSize || 0), 0))}</p>
+                    </div>
+                  </label>
+                );
+              })}
+            </>
+          )}
+        </div>
+        <button onClick={handleDownload} disabled={isDownloading || selected.size === 0}
+          className="w-full flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-primary-hover text-white font-semibold py-3.5 rounded-2xl shadow-sm transition disabled:opacity-50">
+          {isDownloading ? "Підготовка архіву..." : <><Download className="w-4 h-4" /> Завантажити вибране</>}
+        </button>
+      </div>
+    </div>
+  );
+}
 
-      <div style={{ width: 1, height: 20, background: "rgba(255,255,255,0.1)" }} />
+// ─── Favorites Sheet ──────────────────────────────────────────────────────────
+function FavoritesSheet({ photos, selectedIds, maxSelectionCount, onToggle, onSubmit, onClear, onClose }: {
+  photos: Photo[]; selectedIds: Set<string>; maxSelectionCount: number | null;
+  onToggle: (id: string) => void; onSubmit: () => void; onClear: () => void; onClose: () => void;
+}) {
+  const favPhotos = photos.filter((p) => selectedIds.has(p.id));
+  useEffect(() => {
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = ""; };
+  }, []);
 
-      {/* Show only selected toggle */}
-      <button
-        onClick={onToggleFilter}
-        style={{
-          padding: "6px 12px",
-          background: showOnlySelected ? "rgba(255,255,255,0.15)" : "transparent",
-          border: "1px solid rgba(255,255,255,0.15)",
-          borderRadius: 8,
-          color: "rgba(255,255,255,0.8)",
-          fontSize: 12,
-          cursor: "pointer",
-          whiteSpace: "nowrap",
-        }}
-      >
-        {showOnlySelected ? "Все фото" : "Только выбранные"}
-      </button>
+  return (
+    <div onClick={onClose} className="fixed inset-0 z-[2000] bg-black/40 backdrop-blur-sm flex items-end justify-center">
+      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-t-3xl w-full max-w-lg p-6 shadow-2xl max-h-[80vh] flex flex-col">
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h2 className="text-xl font-bold text-brand-text">Обрані фото</h2>
+            <p className="text-brand-muted text-sm">{selectedIds.size} / {maxSelectionCount ?? "∞"}</p>
+          </div>
+          <button onClick={onClose} className="text-brand-muted hover:text-brand-text transition-colors"><X className="w-6 h-6" /></button>
+        </div>
+        {favPhotos.length === 0 ? (
+          <div className="flex-1 flex flex-col items-center justify-center text-brand-muted py-12 gap-3">
+            <Heart className="w-12 h-12 text-brand-border" />
+            <p className="text-sm text-center">Натисніть на іконку серця, щоб додати фото до підбірки</p>
+          </div>
+        ) : (
+          <div className="flex-1 overflow-y-auto grid grid-cols-3 gap-2 mb-4">
+            {favPhotos.map((photo) => (
+              <div key={photo.id} className="relative rounded-xl overflow-hidden group bg-stone-100">
+                <img src={photo.thumbUrl || photo.previewUrl || ""} alt={photo.originalName} className="w-full h-full object-cover" />
+                <button onClick={() => onToggle(photo.id)} className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-bold">
+                  <X className="w-6 h-6" />
+                </button>
+              </div>
+            ))}
+          </div>
+        )}
+        <div className="flex gap-3 pt-4 border-t border-brand-border">
+          <button onClick={onClear} className="flex-1 border border-brand-border text-brand-muted hover:bg-brand-bg py-3 rounded-2xl font-medium transition">Очистити</button>
+          <button onClick={onSubmit} disabled={favPhotos.length === 0} className="flex-1 flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-primary-hover text-white py-3 rounded-2xl font-semibold shadow-sm transition disabled:opacity-50">
+            <Send className="w-4 h-4" /> Надіслати фотографу
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-      {/* Clear */}
-      <button
-        onClick={onClear}
-        style={{
-          padding: "6px 12px",
-          background: "transparent",
-          border: "1px solid rgba(255,255,255,0.12)",
-          borderRadius: 8,
-          color: "rgba(255,255,255,0.5)",
-          fontSize: 12,
-          cursor: "pointer",
-          whiteSpace: "nowrap",
-        }}
-      >
-        Очистить
-      </button>
-
-      {/* Send to photographer */}
-      <button
-        onClick={onSubmit}
-        style={{
-          padding: "7px 14px",
-          background: "rgba(255,255,255,0.12)",
-          border: "1px solid rgba(255,255,255,0.2)",
-          borderRadius: 8,
-          color: "#fff",
-          fontSize: 12,
-          fontWeight: 600,
-          cursor: "pointer",
-          whiteSpace: "nowrap",
-          transition: "background 0.2s",
-        }}
-      >
-        📨 Отправить фотографу
-      </button>
-
-      {/* Download selected */}
+// ─── Floating Action Bar ──────────────────────────────────────────────────────
+function FloatingBar({ selectedCount, allowDownload, onDownload, onShare, onSubmit, onFavorites }: {
+  selectedCount: number; allowDownload: boolean;
+  onDownload: () => void; onShare: () => void; onSubmit: () => void; onFavorites: () => void;
+}) {
+  return (
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 bg-white/95 backdrop-blur-md border border-[#EEDCD5]/60 rounded-full shadow-2xl px-6 py-2.5">
       {allowDownload && (
-        <button
-          onClick={onDownload}
-          disabled={isDownloading}
-          style={{
-            padding: "7px 14px",
-            background: isDownloading ? "rgba(255,255,255,0.05)" : "#ef4444",
-            border: "none",
-            borderRadius: 8,
-            color: isDownloading ? "rgba(255,255,255,0.3)" : "#fff",
-            fontSize: 12,
-            fontWeight: 600,
-            cursor: isDownloading ? "not-allowed" : "pointer",
-            whiteSpace: "nowrap",
-            transition: "background 0.2s",
-          }}
-        >
-          {isDownloading ? "Подготовка..." : `↓ Скачать (ZIP)`}
+        <button onClick={onDownload} className="flex flex-col items-center gap-1 px-4 rounded-full hover:opacity-80 transition-opacity group min-w-[60px]">
+          <Download className="w-5 h-5 text-[#5C2434]" />
+          <span className="text-[11px] font-medium text-[#7A846A] tracking-tight">Завантажити</span>
+        </button>
+      )}
+      <button onClick={onShare} className="flex flex-col items-center gap-1 px-4 rounded-full hover:opacity-80 transition-opacity group min-w-[60px]">
+        <Share2 className="w-5 h-5 text-[#5C2434]" />
+        <span className="text-[11px] font-medium text-[#7A846A] tracking-tight">Поділитися</span>
+      </button>
+      <button onClick={onFavorites} className="flex flex-col items-center gap-1 px-4 rounded-full hover:opacity-80 transition-opacity group min-w-[60px] relative">
+        <Heart className={`w-5 h-5 transition-colors ${selectedCount > 0 ? "fill-[#5C2434] text-[#5C2434]" : "text-[#5C2434]"}`} />
+        <span className="text-[11px] font-medium text-[#7A846A] tracking-tight">Обране</span>
+        {selectedCount > 0 && (
+          <span className="absolute -top-1.5 right-2 bg-[#5C2434] text-white text-[9px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
+            {selectedCount}
+          </span>
+        )}
+      </button>
+      {selectedCount > 0 && (
+        <button onClick={onSubmit} className="flex flex-col items-center gap-1 px-4 rounded-full hover:opacity-80 transition-opacity min-w-[60px]">
+          <Send className="w-5 h-5 text-[#5C2434]" />
+          <span className="text-[11px] font-medium text-[#7A846A] tracking-tight">Надіслати</span>
         </button>
       )}
     </div>
   );
 }
 
-// ─────────────────────────────────────────────────────────────────────────────
-// Main Page
-// ─────────────────────────────────────────────────────────────────────────────
-
+// ─── Main Page ────────────────────────────────────────────────────────────────
 export default function ClientGalleryPage() {
   const params = useParams();
   const token = params?.token as string;
@@ -749,53 +492,35 @@ export default function ClientGalleryPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-
-  // Favorites state
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
-  const [showOnlySelected, setShowOnlySelected] = useState(false);
-
-  // Download states
-  const [isDownloadingAll, setIsDownloadingAll] = useState(false);
-  const [isDownloadingSelected, setIsDownloadingSelected] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("all");
   const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [showDownloadModal, setShowDownloadModal] = useState(false);
+  const [showFavoritesSheet, setShowFavoritesSheet] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
+  const sectionRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  // Fetch gallery
   const loadGallery = useCallback(() => {
     if (!token) return;
     setLoading(true);
     fetch(`/api/client/galleries/${token}`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error("Галерея не найдена или доступ ограничен");
-        return res.json();
-      })
+      .then(async (res) => { if (!res.ok) throw new Error("Галерею не знайдено або доступ обмежено"); return res.json(); })
       .then((json: GalleryData) => {
         setData(json);
-        // Restore favorites from localStorage
         try {
           const saved = localStorage.getItem(`gallery_fav_${json.id}`);
-          if (saved) {
-            setSelectedIds(new Set(JSON.parse(saved)));
-          }
-        } catch {
-          // ignore
-        }
+          if (saved) setSelectedIds(new Set(JSON.parse(saved)));
+        } catch { /* ok */ }
       })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
   }, [token]);
 
-  useEffect(() => {
-    loadGallery();
-  }, [loadGallery]);
+  useEffect(() => { loadGallery(); }, [loadGallery]);
 
-  // Sync favorites to localStorage
   useEffect(() => {
     if (!data) return;
-    try {
-      localStorage.setItem(`gallery_fav_${data.id}`, JSON.stringify(Array.from(selectedIds)));
-    } catch {
-      // ignore
-    }
+    try { localStorage.setItem(`gallery_fav_${data.id}`, JSON.stringify(Array.from(selectedIds))); } catch { /* ok */ }
   }, [selectedIds, data]);
 
   const toggleFavorite = useCallback((photoId: string) => {
@@ -804,256 +529,197 @@ export default function ClientGalleryPage() {
       if (next.has(photoId)) {
         next.delete(photoId);
       } else {
+        if (data?.maxSelectionCount && next.size >= data.maxSelectionCount) {
+          alert(`Досягнуто ліміт відбору (${data.maxSelectionCount} шт.)`);
+          return prev;
+        }
         next.add(photoId);
       }
       return next;
     });
-  }, []);
+  }, [data?.maxSelectionCount]);
 
-  const clearFavorites = useCallback(() => {
-    setSelectedIds(new Set());
-    setShowOnlySelected(false);
-  }, []);
-
-  const triggerDownload = async (photoIds?: string[]) => {
-    if (!data) return;
-    const body = photoIds ? { photoIds } : {};
-    const res = await fetch(`/api/client/galleries/${data.id}/download-token`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    if (!res.ok) throw new Error("Не удалось получить ссылку");
-    const json = await res.json();
-    if (json.downloadUrl) {
-      window.location.href = json.downloadUrl;
-    }
+  const handleShare = () => {
+    navigator.clipboard.writeText(window.location.href);
+    setShareCopied(true);
+    setTimeout(() => setShareCopied(false), 2000);
   };
 
-  const handleDownloadAll = async () => {
-    if (isDownloadingAll) return;
-    setIsDownloadingAll(true);
-    try {
-      await triggerDownload();
-    } catch {
-      alert("Ошибка при подготовке архива. Попробуйте позже.");
-    } finally {
-      setIsDownloadingAll(false);
-    }
+  const scrollToSection = (sectionId: string) => {
+    setActiveSection(sectionId);
+    if (sectionId === "all") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+    sectionRefs.current[sectionId]?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const handleDownloadSelected = async () => {
-    if (isDownloadingSelected || selectedIds.size === 0) return;
-    setIsDownloadingSelected(true);
-    try {
-      await triggerDownload(Array.from(selectedIds));
-    } catch {
-      alert("Ошибка при подготовке архива. Попробуйте позже.");
-    } finally {
-      setIsDownloadingSelected(false);
-    }
-  };
+  if (loading) return (
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-brand-bg font-sans">
+      <div className="w-9 h-9 border-4 border-brand-border border-t-brand-primary rounded-full animate-spin" />
+      <span className="text-brand-muted text-sm">Завантаження галереї...</span>
+    </div>
+  );
 
-  // ── States ──────────────────────────────────────────────────────────────────
+  if (error || !data) return (
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-brand-bg font-sans text-center px-6">
+      <Camera className="w-16 h-16 text-brand-muted mb-2" />
+      <p className="text-brand-muted text-lg max-w-sm">{error || "Галерею не знайдено"}</p>
+    </div>
+  );
 
-  if (loading) {
-    return (
-      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#0a0a0a", color: "#fff", fontFamily: "system-ui,sans-serif", flexDirection: "column", gap: 16 }}>
-        <div style={{ width: 36, height: 36, border: "3px solid #222", borderTop: "3px solid #fff", borderRadius: "50%", animation: "spin 0.8s linear infinite" }} />
-        <span style={{ color: "rgba(255,255,255,0.4)", fontSize: 14 }}>Загрузка галереи...</span>
-        <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
-      </div>
-    );
-  }
-
-  if (error || !data) {
-    return (
-      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#0a0a0a", color: "#fff", fontFamily: "system-ui,sans-serif", textAlign: "center", flexDirection: "column", gap: 12 }}>
-        <div style={{ fontSize: 52 }}>📷</div>
-        <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 16, maxWidth: 340 }}>{error || "Галерея не найдена"}</p>
-      </div>
-    );
-  }
+  if (data.isExpired) return <ExpiredScreen dateString={data.expiresAt} />;
+  if (data.isPinProtected && data.photos.length === 0) return <PinScreen galleryId={data.id} onVerified={loadGallery} />;
 
   const shootDateStr = data.shootDate
-    ? new Date(data.shootDate).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" })
+    ? new Date(data.shootDate).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })
     : null;
 
-  const displayPhotos = showOnlySelected
-    ? data.photos.filter((p) => selectedIds.has(p.id))
-    : data.photos;
-
-  // ── Render ───────────────────────────────────────────────────────────────────
-
-  if (data.isPinProtected && data.photos.length === 0) {
-    return <PinScreen galleryId={data.id} onVerified={loadGallery} />;
-  }
+  const sections = data.sections || [];
+  const displayPhotos = activeSection === "all" ? data.photos : data.photos.filter((p) => p.sectionId === activeSection);
+  const allTabs = [{ id: "all", label: "Всі фото" }, ...sections.map((s) => ({ id: s.id, label: s.title }))];
 
   return (
-    <div style={{ minHeight: "100vh", background: "#0a0a0a", color: "#fff", fontFamily: "system-ui,-apple-system,sans-serif" }}>
+    <div className="min-h-screen bg-brand-bg font-sans">
 
-      {/* ── Hero ── */}
-      <div style={{ position: "relative", height: "52vh", minHeight: 300, overflow: "hidden", display: "flex", alignItems: "flex-end" }}>
-        {data.coverUrl && (
-          <img
-            src={data.coverUrl}
-            alt={data.title}
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", filter: "brightness(0.38)" }}
-          />
-        )}
-        <div style={{ position: "absolute", inset: 0, background: "linear-gradient(to top, rgba(10,10,10,1) 0%, rgba(10,10,10,0.25) 60%, transparent 100%)" }} />
-
-        <div style={{ position: "relative", width: "100%", padding: "36px 28px", maxWidth: 1200, margin: "0 auto", boxSizing: "border-box" }}>
-          <p style={{ fontSize: 12, color: "rgba(255,255,255,0.45)", marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.1em" }}>
-            {data.photographer.studioName || data.photographer.name}
-            {shootDateStr ? ` · ${shootDateStr}` : ""}
-          </p>
-          <h1 style={{ fontSize: "clamp(24px,5vw,48px)", fontWeight: 700, margin: "0 0 6px" }}>{data.title}</h1>
-          {data.clientName && (
-            <p style={{ margin: "0 0 14px", color: "rgba(255,255,255,0.5)", fontSize: 14 }}>Для: {data.clientName}</p>
+      {/* Hero */}
+      <div className="relative h-[55vh] min-h-[320px] flex items-end overflow-hidden">
+        <div className="absolute top-6 left-6 md:left-8 z-10 flex items-center gap-3">
+          {data.photographer.avatarUrl ? (
+            <img src={data.photographer.avatarUrl} className="w-10 h-10 rounded-full ring-2 ring-white/30 object-cover shadow-md" alt={data.photographer.studioName || data.photographer.name} />
+          ) : (
+            <div className="w-10 h-10 rounded-full bg-[#5C2434] text-white font-bold flex items-center justify-center ring-2 ring-white/30 shadow-md text-sm">
+              {(data.photographer.studioName || data.photographer.name).charAt(0).toUpperCase()}
+            </div>
           )}
+          <span className="text-white font-semibold text-sm drop-shadow-md">{data.photographer.studioName || data.photographer.name}</span>
+        </div>
 
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-            <span style={{ fontSize: 12, background: "rgba(255,255,255,0.09)", padding: "4px 12px", borderRadius: 20, color: "rgba(255,255,255,0.6)" }}>
-              {data.totalPhotos} фото
-            </span>
-            {data.allowDownload && (
-              <button
-                onClick={handleDownloadAll}
-                disabled={isDownloadingAll}
-                style={{
-                  padding: "8px 18px",
-                  background: isDownloadingAll ? "rgba(255,255,255,0.07)" : "#fff",
-                  color: isDownloadingAll ? "rgba(255,255,255,0.3)" : "#000",
-                  border: "none",
-                  borderRadius: 8,
-                  fontSize: 13,
-                  fontWeight: 600,
-                  cursor: isDownloadingAll ? "not-allowed" : "pointer",
-                  transition: "background 0.2s",
-                }}
-              >
-                {isDownloadingAll ? "Загрузка..." : "↓ Скачать всё"}
-              </button>
+        {data.coverUrl && <img src={data.coverUrl} alt={data.title} className="absolute inset-0 w-full h-full object-cover" />}
+        <div className="absolute inset-0 bg-gradient-to-t from-[#181113] via-[#181113]/60 to-black/30" />
+
+        <div className="relative w-full px-6 md:px-10 py-10 max-w-7xl mx-auto">
+          {data.expiresAt && (
+            <div className="inline-flex items-center gap-2 bg-black/30 backdrop-blur-md text-white/80 text-xs px-3 py-1 rounded-full mb-4">
+              <Clock className="w-3 h-3" /> Доступ активний до {new Date(data.expiresAt).toLocaleDateString("uk-UA", { day: "numeric", month: "long" })}
+            </div>
+          )}
+          <p className="text-white/60 text-xs uppercase tracking-widest font-semibold mb-2">{shootDateStr || "Фотогалерея"}</p>
+          <h1 className="text-white text-4xl md:text-5xl font-bold mb-3 drop-shadow-md leading-tight">{data.title}</h1>
+          {data.clientName && <p className="text-white/60 text-sm mb-5">Для: {data.clientName}</p>}
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="bg-white/10 backdrop-blur-md text-white border border-white/20 px-3 py-1.5 rounded-full text-xs font-semibold">{data.totalPhotos} фото</span>
+            {data.maxSelectionCount && (
+              <span className="bg-white/10 backdrop-blur-md text-white border border-white/20 px-3 py-1.5 rounded-full text-xs font-semibold">
+                Ліміт: {selectedIds.size} / {data.maxSelectionCount}
+              </span>
             )}
           </div>
         </div>
       </div>
 
-      {/* ── Photo grid ── */}
-      <div style={{ maxWidth: 1400, margin: "0 auto", padding: "24px 10px 120px", boxSizing: "border-box" }}>
-        {displayPhotos.length === 0 ? (
-          <p style={{ textAlign: "center", color: "rgba(255,255,255,0.2)", paddingTop: 80 }}>
-            {showOnlySelected ? "Нет выбранных фотографий" : "В этой галерее пока нет фотографий"}
-          </p>
-        ) : (
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: 6 }}>
-            {displayPhotos.map((photo, idx) => {
-              // Find real index in full array for lightbox navigation
-              const realIdx = data.photos.indexOf(photo);
-              const isFav = selectedIds.has(photo.id);
+      {/* Sticky Section Tabs */}
+      {allTabs.length > 1 && (
+        <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-brand-border shadow-sm">
+          <div className="max-w-7xl mx-auto px-4 overflow-x-auto">
+            <div className="flex gap-1 py-2 min-w-max">
+              {allTabs.map((s) => (
+                <button key={s.id} onClick={() => scrollToSection(s.id)}
+                  className={`px-5 py-2 rounded-full text-sm font-medium transition whitespace-nowrap ${
+                    activeSection === s.id
+                      ? "bg-brand-primary text-white shadow-sm"
+                      : "text-brand-muted hover:text-brand-text hover:bg-brand-bg"
+                  }`}>
+                  {s.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
 
+      {/* Photo Grid */}
+      <div className="max-w-[1400px] mx-auto px-4 py-8 pb-32">
+        {sections.length > 0 && activeSection === "all" ? (
+          <div className="space-y-12">
+            {sections.map((section) => {
+              const sp = data.photos.filter((p) => p.sectionId === section.id);
+              if (sp.length === 0) return null;
               return (
-                <div
-                  key={photo.id}
-                  onClick={() => setLightboxIndex(realIdx)}
-                  style={{
-                    position: "relative",
-                    aspectRatio: photo.width && photo.height ? `${photo.width}/${photo.height}` : "3/2",
-                    overflow: "hidden",
-                    borderRadius: 5,
-                    cursor: "zoom-in",
-                    background: "#161616",
-                    outline: isFav ? "2px solid rgba(239,68,68,0.6)" : "none",
-                    outlineOffset: -2,
-                  }}
-                >
-                  {(photo.thumbUrl || photo.previewUrl) ? (
-                    <img
-                      src={(photo.thumbUrl || photo.previewUrl)!}
-                      alt={photo.originalName}
-                      loading="lazy"
-                      style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", transition: "transform 0.3s ease" }}
-                      onMouseEnter={(e) => { (e.currentTarget as HTMLImageElement).style.transform = "scale(1.05)"; }}
-                      onMouseLeave={(e) => { (e.currentTarget as HTMLImageElement).style.transform = "scale(1)"; }}
-                    />
-                  ) : (
-                    <div style={{ width: "100%", height: "100%", display: "flex", alignItems: "center", justifyContent: "center", color: "#333", fontSize: 12 }}>нет превью</div>
-                  )}
-
-                  {/* Heart button */}
-                  <button
-                    onClick={(e) => { e.stopPropagation(); toggleFavorite(photo.id); }}
-                    aria-label={isFav ? "Убрать из избранного" : "Добавить в избранное"}
-                    style={{
-                      position: "absolute",
-                      top: 6,
-                      right: 6,
-                      background: isFav ? "rgba(239,68,68,0.2)" : "rgba(0,0,0,0.45)",
-                      border: `1px solid ${isFav ? "rgba(239,68,68,0.5)" : "rgba(255,255,255,0.15)"}`,
-                      borderRadius: 6,
-                      padding: "4px 5px",
-                      cursor: "pointer",
-                      display: "flex",
-                      alignItems: "center",
-                      opacity: isFav ? 1 : 0,
-                      transition: "opacity 0.2s, background 0.2s",
-                    }}
-                    onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.opacity = "1"; }}
-                    onMouseLeave={(e) => { if (!isFav) (e.currentTarget as HTMLButtonElement).style.opacity = "0"; }}
-                    // Make the parent card also show the button on hover
-                  >
-                    <HeartIcon filled={isFav} size={16} />
-                  </button>
+                <div key={section.id} ref={(el) => { sectionRefs.current[section.id] = el; }}>
+                  <h2 className="text-2xl font-bold text-brand-text mb-6 pb-3 border-b border-brand-border">{section.title}</h2>
+                  <PhotoGrid photos={sp} allPhotos={data.photos} selectedIds={selectedIds} onToggle={toggleFavorite} onOpen={setLightboxIndex} />
                 </div>
               );
             })}
+            {(() => {
+              const un = data.photos.filter((p) => !p.sectionId);
+              if (!un.length) return null;
+              return (
+                <div>
+                  <h2 className="text-2xl font-bold text-brand-text mb-6 pb-3 border-b border-brand-border">Інші фото</h2>
+                  <PhotoGrid photos={un} allPhotos={data.photos} selectedIds={selectedIds} onToggle={toggleFavorite} onOpen={setLightboxIndex} />
+                </div>
+              );
+            })()}
           </div>
+        ) : displayPhotos.length === 0 ? (
+          <p className="text-center text-brand-muted py-20">Немає фотографій у цьому розділі</p>
+        ) : (
+          <PhotoGrid photos={displayPhotos} allPhotos={data.photos} selectedIds={selectedIds} onToggle={toggleFavorite} onOpen={setLightboxIndex} />
         )}
       </div>
 
-      {/* ── Footer ── */}
-      <div style={{ textAlign: "center", padding: "18px 16px", borderTop: "1px solid rgba(255,255,255,0.05)", fontSize: 12, color: "rgba(255,255,255,0.18)" }}>
-        {data.photographer.studioName || data.photographer.name} · Pixora
+      {/* Footer */}
+      <div className="border-t border-brand-border bg-white py-12 text-center px-6">
+        <div className="max-w-lg mx-auto">
+          <p className="text-brand-muted text-xs uppercase tracking-widest font-semibold mb-4">ЗАЛИШІТЬ ВІДГУК</p>
+          <a href="https://t.me/" target="_blank" rel="noreferrer"
+            className="inline-flex items-center gap-2 bg-brand-primary hover:bg-brand-primary-hover text-white font-semibold px-8 py-3 rounded-full shadow-sm transition mb-8">
+            <MessageCircle className="w-4 h-4" /> Написати
+          </a>
+          <div className="flex flex-col items-center gap-2">
+            <img src="/logo.png" width={36} height={36} className="rounded-full shadow-sm opacity-60" alt="Pixora" />
+            <p className="text-brand-muted text-xs">© {data.photographer.studioName || data.photographer.name}</p>
+            {data.expiresAt && (
+              <p className="text-brand-muted text-xs">
+                Фото зберігаються до {new Date(data.expiresAt).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })}
+              </p>
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* ── Lightbox ── */}
+      {/* Lightbox */}
       {lightboxIndex !== null && (
-        <Lightbox
-          photos={data.photos}
-          index={lightboxIndex}
-          selectedIds={selectedIds}
-          onToggleFavorite={toggleFavorite}
-          onClose={() => setLightboxIndex(null)}
-          galleryToken={token}
-          allowDownload={data.allowDownload}
-        />
+        <Lightbox photos={data.photos} index={lightboxIndex} selectedIds={selectedIds}
+          onToggleFavorite={toggleFavorite} onClose={() => setLightboxIndex(null)}
+          galleryToken={token} allowDownload={data.allowDownload} />
       )}
 
-      {/* ── Action bar ── */}
-      <ActionBar
-        selectedCount={selectedIds.size}
-        totalCount={data.totalPhotos}
-        allowDownload={data.allowDownload}
-        showOnlySelected={showOnlySelected}
-        onToggleFilter={() => setShowOnlySelected((v) => !v)}
-        onClear={clearFavorites}
-        onDownload={handleDownloadSelected}
-        onSubmit={() => setShowSubmitModal(true)}
-        isDownloading={isDownloadingSelected}
-      />
+      {/* Floating Bar */}
+      <FloatingBar selectedCount={selectedIds.size} allowDownload={data.allowDownload}
+        onDownload={() => setShowDownloadModal(true)} onShare={handleShare}
+        onSubmit={() => setShowSubmitModal(true)} onFavorites={() => setShowFavoritesSheet(true)} />
 
-      {/* ── Submission Modal ── */}
+      {/* Share toast */}
+      {shareCopied && (
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-brand-text text-white px-5 py-2.5 rounded-full text-sm font-medium shadow-xl flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 text-green-400" /> Посилання скопійовано!
+        </div>
+      )}
+
+      {/* Modals */}
       {showSubmitModal && (
-        <SubmissionModal
-          selectedCount={selectedIds.size}
-          galleryId={data.id}
-          selectedIds={selectedIds}
-          onClose={() => setShowSubmitModal(false)}
-        />
+        <SubmissionModal selectedCount={selectedIds.size} galleryId={data.id} selectedIds={selectedIds} onClose={() => setShowSubmitModal(false)} />
       )}
-
-      <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>
+      {showDownloadModal && (
+        <DownloadModal photos={data.photos} sections={sections} galleryId={data.id} onClose={() => setShowDownloadModal(false)} />
+      )}
+      {showFavoritesSheet && (
+        <FavoritesSheet photos={data.photos} selectedIds={selectedIds} maxSelectionCount={data.maxSelectionCount}
+          onToggle={toggleFavorite}
+          onSubmit={() => { setShowFavoritesSheet(false); setShowSubmitModal(true); }}
+          onClear={() => { setSelectedIds(new Set()); setShowFavoritesSheet(false); }}
+          onClose={() => setShowFavoritesSheet(false)} />
+      )}
     </div>
   );
 }

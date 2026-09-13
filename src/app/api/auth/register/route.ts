@@ -44,7 +44,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     });
 
     // 4. Генерация JWT и установка HttpOnly cookie
-    const token = signJwt({ userId: user.id, email: user.email });
+    const token = await signJwt({ userId: user.id, email: user.email });
 
     const response = NextResponse.json(user, { status: 201 });
     response.headers.set("Set-Cookie", buildAuthCookieHeader(token));

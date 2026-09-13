@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getPresignedDownloadUrl } from "@/lib/s3";
 import { handleApiError, ApiError } from "@/lib/api-error";
 import jwt from "jsonwebtoken";
+import { logGalleryActivity } from "@/lib/analytics";
 
 export async function GET(
   request: NextRequest,
@@ -21,11 +22,20 @@ export async function GET(
         id: true,
         allowDownload: true,
         pinHash: true,
+        expiresAt: true,
       },
     });
 
     if (!gallery) {
       throw ApiError.notFound("Галерея не найдена или доступ ограничен");
+    }
+
+    if (gallery.expiresAt && new Date() > new Date(gallery.expiresAt)) {
+      // Использовать ручной ответ, так как gone 410 нет в фабриках
+      return NextResponse.json(
+        { error: "Срок действия галереи истёк. Скачивание недоступно." },
+        { status: 410 }
+      );
     }
 
     if (!gallery.allowDownload) {
@@ -68,6 +78,13 @@ export async function GET(
     // 4. Отдача оригинального файла
     // Генерируем URL на S3 с Content-Disposition
     const downloadUrl = await getPresignedDownloadUrl(photo.masterKey, photo.originalName);
+
+    await logGalleryActivity({
+      galleryId: gallery.id,
+      type: "DOWNLOAD_SINGLE",
+      req: request,
+      metadata: { photoId, originalName: photo.originalName },
+    });
 
     // Выполняем редирект
     return NextResponse.redirect(downloadUrl, 307);

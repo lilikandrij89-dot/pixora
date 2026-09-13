@@ -56,7 +56,7 @@ export async function requireGalleryOwner(
   galleryId: string
 ): Promise<GalleryOwnershipContext> {
   // 1. Аутентификация
-  const user = await getCurrentUser(request);
+  let user = await getCurrentUser(request);
   if (!user) {
     throw new ApiError(401, "Не авторизован");
   }
@@ -108,7 +108,7 @@ export async function requireAuth(request: NextRequest): Promise<BillingUser> {
   const token = cookieToken ?? headerToken;
   if (!token) throw ApiError.unauthorized();
 
-  const payload = verifyJwt(token);
+  const payload = await verifyJwt(token);
   if (!payload) throw ApiError.unauthorized("Сессия истекла или токен невалиден");
 
   // 2. Загружаем пользователя с полями Stripe + квота

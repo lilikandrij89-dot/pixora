@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-primary: #5C2434;      /* Глубокий марсала / бордо */
+  --color-brand-primary-hover: #451A26;
+  --color-brand-sage: #7A846A;         /* Шалфейно-оливковый */
+  --color-brand-bg: #FAF4F0;           /* Тёплый нежный кремово-пудровый фон */
+  --color-brand-surface: #FFFFFF;      /* Фон карточек */
+  --color-brand-border: #EEDCD5;       /* Нежные бордово-песочные границы */
+  --color-brand-text: #2B181E;         /* Основной тёмный текст */
+  --color-brand-muted: #846F75;        /* Приглушённый второстепенный текст */
+  --color-brand-accent: #D98894;       /* Нежно-розовый акцент */
+}
+
+body {
+  background-color: var(--color-brand-bg);
+  color: var(--color-brand-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

@@ -54,13 +54,23 @@ enum OrderStatus {
 // ────────────────────────────────────────────────────────────
 
 model User {
-  id           String    @id @default(uuid())
-  email        String    @unique
-  passwordHash String
-  name         String
-  studioName   String?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  id             String    @id @default(uuid())
+  email          String    @unique
+  passwordHash   String
+  name           String
+  studioName     String?
+  avatarUrl      String?
+  logoUrl        String?
+  phone          String?
+  instagram      String?
+  telegram       String?
+  website        String?
+  customFooter   String?
+  
+  plan           String    @default("PRO") // FREE, PRO, STUDIO
+
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
 
   // ── Subscription (Stripe) ──────────────────────────────────
   subscriptionTier   SubscriptionTier   @default(FREE)
@@ -73,8 +83,8 @@ model User {
   // ── Storage quota ──────────────────────────────────────────
   /// Текущий объём занятого пространства в байтах (суммируется по fileSize Photo)
   storageUsedBytes  BigInt @default(0)
-  /// Лимит хранилища: FREE=2 ГБ, PRO=50 ГБ, STUDIO=200 ГБ
-  storageLimitBytes BigInt @default(2147483648) // 2 GB
+  /// Лимит хранилища: 15 GB
+  storageLimitBytes BigInt @default(16106127360)
 
   galleries Gallery[]
   orders    Order[]
@@ -109,10 +119,34 @@ model Gallery {
   photos     Photo[]
   orders     Order[]
   selections GallerySelection[]
+  activities GalleryActivity[]
+  sections   GallerySection[]
 
   @@index([accessToken])
   @@index([userId])
   @@map("galleries")
+}
+
+enum ActivityType {
+  VIEW
+  DOWNLOAD_SINGLE
+  DOWNLOAD_ALL
+  SUBMIT_SELECTION
+}
+
+model GalleryActivity {
+  id          String       @id @default(uuid())
+  galleryId   String
+  gallery     Gallery      @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+  type        ActivityType
+  ipAddress   String?
+  userAgent   String?
+  metadata    Json?
+  createdAt   DateTime     @default(now())
+
+  @@index([galleryId, type])
+  @@index([galleryId, createdAt])
+  @@map("gallery_activities")
 }
 
 model Photo {
@@ -133,14 +167,31 @@ model Photo {
   isSelected     Boolean  @default(false)
   clientComment  String?  @db.Text
   sortOrder      Int      @default(0)
+  sectionId      String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
-  gallery Gallery @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+  gallery Gallery         @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+  section GallerySection? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
 
   @@index([galleryId, isSelected])
   @@index([galleryId, sortOrder])
+  @@index([sectionId])
   @@map("photos")
+}
+
+model GallerySection {
+  id        String   @id @default(uuid())
+  galleryId String
+  title     String
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+
+  gallery Gallery @relation(fields: [galleryId], references: [id], onDelete: Cascade)
+  photos  Photo[]
+
+  @@index([galleryId, position])
+  @@map("gallery_sections")
 }
 
 model Order {

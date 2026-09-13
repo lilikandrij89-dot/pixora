@@ -11,7 +11,9 @@
     "db:migrate": "prisma migrate dev",
     "db:migrate:prod": "prisma migrate deploy",
     "db:studio": "prisma studio",
-    "db:push": "prisma db push"
+    "db:push": "prisma db push",
+    "seed:photos": "npx tsx scripts/seed-gallery-photos.ts",
+    "reprocess:previews": "npx tsx scripts/reprocess-previews.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1130.0",
@@ -19,17 +21,22 @@
     "@prisma/client": "^5.22.0",
     "archiver": "^8.0.0",
     "bcryptjs": "^2.4.3",
+    "jose": "^6.2.12",
     "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^1.45.0",
     "nanoid": "^5.0.7",
     "next": "15.0.3",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "resend": "^6.27.0",
     "sharp": "^0.33.5",
     "stripe": "^22.6.2",
     "uuid": "^11.1.1",
-    "zod": "^3.23.8"
+    "zod": "^3.23.8",
+    "zxcvbn": "^4.4.2"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.3",
     "@types/archiver": "^8.0.0",
     "@types/bcryptjs": "^2.4.6",
     "@types/jsonwebtoken": "^9.0.10",
@@ -38,9 +45,12 @@
     "@types/react-dom": "^18.3.1",
     "@types/sharp": "^0.31.1",
     "@types/uuid": "^10.0.0",
+    "autoprefixer": "^10.5.6",
     "eslint": "^8.57.1",
     "eslint-config-next": "15.0.3",
+    "postcss": "^8.5.28",
     "prisma": "^5.22.0",
+    "tailwindcss": "^4.3.3",
     "typescript": "^5.6.3"
   }
 }

@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { generateDownloadToken } from "@/lib/download-token";
 import { handleApiError, ApiError } from "@/lib/api-error";
 import { z } from "zod";
+import { logGalleryActivity } from "@/lib/analytics";
 
 const requestBodySchema = z.object({
   pin: z.string().optional(),
@@ -34,12 +35,20 @@ export async function POST(
         status: true,
         allowDownload: true,
         pinHash: true,
+        expiresAt: true,
       },
     });
 
     // 2. Проверяем доступность
     if (!gallery || gallery.status !== "ACTIVE") {
       throw ApiError.notFound("Галерея не найдена или недоступна");
+    }
+
+    if (gallery.expiresAt && new Date() > new Date(gallery.expiresAt)) {
+      return NextResponse.json(
+        { error: "Срок действия галереи истёк. Скачивание недоступно." },
+        { status: 410 }
+      );
     }
 
     if (!gallery.allowDownload) {
@@ -64,6 +73,8 @@ export async function POST(
     // 4. Генерируем токен (действует 2 часа = 7200 секунд)
     const expiresIn = 7200;
     const token = generateDownloadToken(gallery.id, photoIds, expiresIn);
+
+    await logGalleryActivity({ galleryId: gallery.id, type: "DOWNLOAD_ALL", req: request });
 
     return NextResponse.json({
       downloadUrl: `/api/client/galleries/${gallery.id}/download?token=${token}`,

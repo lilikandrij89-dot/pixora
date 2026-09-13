@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getPresignedDownloadUrl, getPublicUrl } from "@/lib/s3";
 import { handleApiError, ApiError } from "@/lib/api-error";
+import { logGalleryActivity } from "@/lib/analytics";
 
 /**
  * GET /api/client/galleries/[id]
@@ -40,12 +41,23 @@ export async function GET(
             thumbKey: true,
             width: true,
             height: true,
+            fileSize: true,
+            sectionId: true,
+          },
+        },
+        sections: {
+          orderBy: { position: "asc" },
+          select: {
+            id: true,
+            title: true,
+            position: true,
           },
         },
         user: {
           select: {
             name: true,
             studioName: true,
+            avatarUrl: true,
           },
         },
       },
@@ -54,6 +66,12 @@ export async function GET(
     if (!gallery) {
       throw ApiError.notFound("Галерея не найдена или доступ ограничен");
     }
+
+    await logGalleryActivity({
+      galleryId: gallery.id,
+      type: 'VIEW',
+      req: _request,
+    });
 
     const isExpired = gallery.expiresAt ? new Date() > new Date(gallery.expiresAt) : false;
     const coverUrl = gallery.photos[0]
@@ -69,6 +87,7 @@ export async function GET(
         isExpired: true,
         expiresAt: gallery.expiresAt,
         photos: [],
+        sections: [],
       });
     }
 
@@ -102,10 +121,12 @@ export async function GET(
         isExpired: false,
         expiresAt: gallery.expiresAt,
         photos: [],
+        sections: [],
         totalPhotos: 0,
         photographer: {
           name: gallery.user.name,
           studioName: gallery.user.studioName,
+          avatarUrl: gallery.user.avatarUrl,
         },
       });
     }
@@ -130,11 +151,13 @@ export async function GET(
           thumbUrl,
           width: photo.width,
           height: photo.height,
+          fileSize: photo.fileSize,
+          sectionId: photo.sectionId,
         };
       })
     );
 
-    const coverUrl = photosWithUrls[0]?.previewUrl ?? null;
+    const finalCoverUrl = photosWithUrls[0]?.previewUrl ?? null;
 
     return NextResponse.json({
       id: gallery.id,
@@ -143,12 +166,16 @@ export async function GET(
       shootDate: gallery.shootDate,
       allowDownload: gallery.allowDownload,
       mode: gallery.mode,
-      coverUrl,
+      coverUrl: finalCoverUrl,
       isPinProtected,
+      isExpired: false,
+      expiresAt: gallery.expiresAt,
       photographer: {
         name: gallery.user.name,
         studioName: gallery.user.studioName,
+        avatarUrl: gallery.user.avatarUrl,
       },
+      sections: gallery.sections,
       photos: photosWithUrls,
       totalPhotos: photosWithUrls.length,
     });

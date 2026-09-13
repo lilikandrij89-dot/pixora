@@ -17,7 +17,7 @@ export async function GET(
     const { id: galleryId } = await params;
 
     // Проверка авторизации и владения галереей
-    await requireGalleryOwner(request, galleryId);
+    const { gallery } = await requireGalleryOwner(request, galleryId);
 
     const selections = await prisma.gallerySelection.findMany({
       where: { galleryId },
@@ -36,13 +36,21 @@ export async function GET(
 
     const photos = await prisma.photo.findMany({
       where: { id: { in: allPhotoIds } },
-      select: { id: true, originalName: true, previewKey: true, width: true, height: true, fileSize: true }
+      select: { id: true, originalName: true, previewKey: true, thumbKey: true, width: true, height: true, fileSize: true }
     });
 
-    const photoMap = new Map(photos.map(p => [p.id, p]));
+    const { getPublicUrl, getPresignedDownloadUrl } = await import("@/lib/s3");
+
+    const photoMap = new Map();
+    for (const p of photos) {
+      const previewUrl = p.previewKey ? (getPublicUrl(p.previewKey) ?? await getPresignedDownloadUrl(p.previewKey, "preview.jpg", 3600).catch(() => null)) : null;
+      const thumbUrl = p.thumbKey ? (getPublicUrl(p.thumbKey) ?? await getPresignedDownloadUrl(p.thumbKey, "thumb.jpg", 3600).catch(() => null)) : null;
+      photoMap.set(p.id, { ...p, previewUrl, thumbUrl });
+    }
 
     return NextResponse.json({
       success: true,
+      galleryTitle: gallery.title,
       selections: selections.map((s) => ({
         ...s,
         photoCount: Array.isArray(s.photoIds) ? s.photoIds.length : 0,

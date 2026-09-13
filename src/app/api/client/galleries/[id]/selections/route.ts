@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { handleApiError, ApiError } from "@/lib/api-error";
+import { logGalleryActivity } from "@/lib/analytics";
 
 const bodySchema = z.object({
   clientName: z.string().min(1, "Укажите ваше имя").max(100),
@@ -32,7 +33,19 @@ export async function POST(
         OR: [{ id }, { accessToken: id }],
         status: "ACTIVE",
       },
-      select: { id: true, isSelectionLocked: true },
+      select: {
+        id: true,
+        isSelectionLocked: true,
+        title: true,
+        maxSelectionCount: true,
+        user: {
+          select: {
+            email: true,
+            name: true,
+            studioName: true,
+          }
+        }
+      },
     });
 
     if (!gallery) {
@@ -41,6 +54,10 @@ export async function POST(
 
     if (gallery.isSelectionLocked) {
       throw ApiError.forbidden("Отбор фотографий для этой галереи уже закрыт");
+    }
+
+    if (gallery.maxSelectionCount !== null && photoIds.length > gallery.maxSelectionCount) {
+      throw ApiError.badRequest(`Превышен лимит отбора кадров. Ваш лимит: ${gallery.maxSelectionCount}`);
     }
 
     // 2. Проверяем, что все переданные photoIds принадлежат именно этой галерее
@@ -73,6 +90,34 @@ export async function POST(
         comment: comment || null,
         photoIds: photoIdsArray,
       },
+    });
+
+    // 4. Отправка уведомления фотографу в фоне
+    const adminSelectionUrl = `${process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'}/admin/galleries/${gallery.id}/selections`;
+    const photographerName = gallery.user.studioName || gallery.user.name || "Фотограф";
+    
+    import("@/lib/email").then(({ sendSelectionNotificationEmail }) => {
+      sendSelectionNotificationEmail({
+        toEmail: gallery.user.email,
+        photographerName,
+        galleryTitle: gallery.title,
+        clientName,
+        clientEmail,
+        photoCount: validPhotoIds.length,
+        notes: comment,
+        adminSelectionUrl,
+      }).catch(err => {
+        console.error("Ошибка при фоновой отправке email:", err);
+      });
+    }).catch(err => {
+      console.error("Ошибка импорта модуля email:", err);
+    });
+
+    await logGalleryActivity({
+      galleryId: gallery.id,
+      type: "SUBMIT_SELECTION",
+      req: request,
+      metadata: { count: validPhotoIds.length, clientName },
     });
 
     return NextResponse.json(
