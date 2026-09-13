@@ -136,7 +136,7 @@ export async function GET(
       title: gallery.title,
       clientName: gallery.clientName,
       shootDate: gallery.shootDate,
-      allowDownload: gallery.allowDownload,
+      allowDownload: gallery.allowDownload ?? true,
       allowSelection: gallery.allowSelection,
       isSelectionLocked: gallery.isSelectionLocked,
       mode: gallery.mode,

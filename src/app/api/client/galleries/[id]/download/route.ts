@@ -1,7 +1,6 @@
 import { NextRequest } from "next/server";
 import { PassThrough, Readable } from "node:stream";
 import { prisma } from "@/lib/prisma";
-import { verifyDownloadToken } from "@/lib/download-token";
 import { getS3ObjectNodeStream } from "@/lib/s3";
 import { handleApiError, ApiError } from "@/lib/api-error";
 import type { Archiver } from "archiver";
@@ -37,19 +36,7 @@ export async function GET(
 ): Promise<Response> {
   try {
     const { id } = await params;
-    const token = request.nextUrl.searchParams.get("token");
-
-    if (!token) {
-      throw ApiError.unauthorized("Отсутствует токен скачивания");
-    }
-
-    // 1. Проверяем валидность JWT токена
-    const payload = verifyDownloadToken(token);
-    if (!payload) {
-      throw ApiError.unauthorized("Токен истёк или недействителен");
-    }
-
-    // 2. Ищем галерею по ID из параметров запроса (params.id мог быть accessToken)
+    // 1. Ищем галерею по ID из параметров запроса (params.id мог быть accessToken)
     const gallery = await prisma.gallery.findFirst({
       where: {
         OR: [{ id: id }, { accessToken: id }],
@@ -61,20 +48,17 @@ export async function GET(
       throw ApiError.notFound("Галерея не найдена или недоступна");
     }
 
-    // Сверяем реальный ID галереи с тем, на который выдан токен
-    if (payload.galleryId !== gallery.id) {
-      throw ApiError.forbidden("Токен не принадлежит этой галерее");
-    }
-
     if (!gallery.allowDownload) {
       throw ApiError.forbidden("Скачивание запрещено");
     }
 
-    // 3. Выборка запрошенных фото
+    const sectionId = request.nextUrl.searchParams.get("sectionId");
+
+    // 2. Выборка запрошенных фото
     const photos = await prisma.photo.findMany({
       where: {
         galleryId: gallery.id,
-        ...(payload.photoIds?.length ? { id: { in: payload.photoIds } } : {}),
+        ...(sectionId ? { sectionId } : {}),
       },
       select: {
         id: true,

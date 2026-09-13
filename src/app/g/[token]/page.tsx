@@ -541,9 +541,9 @@ function FavoritesSheet({ galleryId, photos, selectedIds, maxSelectionCount, all
 }
 
 // ─── Floating Action Bar ──────────────────────────────────────────────────────
-function FloatingBar({ selectedCount, allowDownload, onDownload, onShare, onFavorites, onContacts }: {
-  selectedCount: number; allowDownload: boolean;
-  onDownload: () => void; onShare: () => void; onFavorites: () => void; onContacts: () => void;
+function FloatingBar({ selectedCount, allowDownload, galleryId, activeSectionId, onShare, onFavorites, onContacts }: {
+  selectedCount: number; allowDownload: boolean; galleryId: string; activeSectionId: string;
+  onShare: () => void; onFavorites: () => void; onContacts: () => void;
 }) {
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 bg-white/95 backdrop-blur-md border border-[#EEDCD5]/60 rounded-full shadow-2xl px-6 py-2.5">
@@ -551,11 +551,17 @@ function FloatingBar({ selectedCount, allowDownload, onDownload, onShare, onFavo
         <Menu className="w-5 h-5 text-[#5C2434]" />
         <span className="text-[11px] font-medium text-[#7A846A] tracking-tight">Контакти</span>
       </button>
-      {allowDownload && (
-        <button onClick={onDownload} className="flex flex-col items-center gap-1 px-4 rounded-full hover:opacity-80 transition-opacity group min-w-[60px]">
-          <Download className="w-5 h-5 text-[#5C2434]" />
+      {(allowDownload ?? true) && (
+        <a
+          href={`/api/client/galleries/${galleryId}/download${activeSectionId ? `?sectionId=${activeSectionId}` : ""}`}
+          download
+          className="flex flex-col items-center justify-center text-xs text-stone-700 hover:text-stone-900 transition px-3 py-1 font-medium group min-w-[60px]"
+        >
+          <svg className="w-5 h-5 mb-0.5 text-[#5C2434]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
           <span className="text-[11px] font-medium text-[#7A846A] tracking-tight">Завантажити</span>
-        </button>
+        </a>
       )}
       <button onClick={onShare} className="flex flex-col items-center gap-1 px-4 rounded-full hover:opacity-80 transition-opacity group min-w-[60px]">
         <Share2 className="w-5 h-5 text-[#5C2434]" />
@@ -712,13 +718,24 @@ export default function ClientGalleryPage() {
                   Ліміт: {selectedIds.size} / {data.maxSelectionCount}
                 </span>
               )}
-              {data.allowDownload && allTabs.length <= 1 && (
-                <button
-                  onClick={() => setShowDownloadModal(true)}
-                  className="bg-white text-[#5C2434] px-4 py-1.5 rounded-full text-xs font-bold hover:bg-white/90 transition shadow-sm flex items-center gap-1.5"
-                >
-                  <Download className="w-3.5 h-3.5"/> Завантажити (.ZIP)
-                </button>
+              {(data.allowDownload ?? true) && allTabs.length <= 1 && (
+                <div className="flex items-center gap-2">
+                  <a
+                    href={`/api/client/galleries/${data.id}/download`}
+                    download
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 text-white hover:bg-stone-800 text-sm font-medium transition-all shadow-sm cursor-pointer"
+                  >
+                    <svg 
+                      className="w-4 h-4" 
+                      fill="none" 
+                      stroke="currentColor" 
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>Завантажити всі фото (.ZIP)</span>
+                  </a>
+                </div>
               )}
             </div>
         </div>
@@ -741,15 +758,27 @@ export default function ClientGalleryPage() {
                   </button>
                 ))}
               </div>
-              {data.allowDownload && (
-                <div className="ml-4 flex-shrink-0">
-                  <button
-                    onClick={() => setShowDownloadModal(true)}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-primary text-white text-sm font-medium hover:bg-brand-primary-hover transition shadow-sm"
+              {(data.allowDownload ?? true) && (
+                <div className="flex items-center gap-2 ml-4 flex-shrink-0">
+                  <a
+                    href={`/api/client/galleries/${data.id}/download${activeSection !== "all" ? `?sectionId=${activeSection}` : ""}`}
+                    download
+                    className="inline-flex items-center gap-2 bg-[#5C2434] hover:bg-[#451A26] text-white text-xs md:text-sm font-medium px-4 py-2 rounded-xl transition shadow-sm cursor-pointer"
                   >
-                    <Download className="w-4 h-4"/>
-                    <span>Завантажити (.ZIP)</span>
-                  </button>
+                    <svg 
+                      className="w-4 h-4" 
+                      fill="none" 
+                      stroke="currentColor" 
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                    </svg>
+                    <span>
+                      {activeSection !== "all" && sections.find(s => s.id === activeSection)
+                        ? `Завантажити «${sections.find(s => s.id === activeSection)?.title}» (.ZIP)`
+                        : "Завантажити всі фото (.ZIP)"}
+                    </span>
+                  </a>
                 </div>
               )}
             </div>
@@ -826,7 +855,7 @@ export default function ClientGalleryPage() {
       )}
 
       {/* Floating Bar */}
-      <FloatingBar selectedCount={selectedIds.size} allowDownload={data.allowDownload} onDownload={() => setShowDownloadModal(true)} onShare={handleShare} onFavorites={() => setShowFavoritesSheet(true)} onContacts={() => setShowContactsModal(true)} />
+      <FloatingBar selectedCount={selectedIds.size} allowDownload={data.allowDownload} galleryId={data.id} activeSectionId={activeSection === "all" ? "" : activeSection} onShare={handleShare} onFavorites={() => setShowFavoritesSheet(true)} onContacts={() => setShowContactsModal(true)} />
 
       {/* Share toast */}
       {shareCopied && (
