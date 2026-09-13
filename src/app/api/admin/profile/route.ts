@@ -23,6 +23,8 @@ export async function GET(req: NextRequest) {
         website: true,
         customFooter: true,
         subscriptionTier: true,
+        subscriptionStatus: true,
+        stripeCustomerId: true,
         storageLimitBytes: true,
         storageUsedBytes: true,
       },

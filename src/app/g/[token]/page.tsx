@@ -48,6 +48,7 @@ interface GalleryData {
   clientName: string | null;
   shootDate: string | null;
   allowDownload: boolean;
+  isSelectionLocked: boolean;
   mode: string;
   coverUrl: string | null;
   photographer: { 
@@ -106,7 +107,7 @@ function PinScreen({ galleryId, photographer, onVerified }: { galleryId: string;
         <div className="mt-8 mb-4 flex justify-center text-[#5C2434]"><Lock className="w-10 h-10" /></div>
         <h1 className="text-xl font-bold text-brand-text mb-2">Галерея захищена</h1>
         <p className="text-sm text-brand-muted mb-6">Введіть 4-значний PIN-код для перегляду фотографій.</p>
-        <form onSubmit={handleSubmit}>
+        <form >
           <input type="password" value={pin} onChange={(e) => setPin(e.target.value)}
             placeholder="••••" maxLength={4} autoFocus
             className="w-32 text-center tracking-[0.5em] text-2xl font-bold bg-brand-bg border-2 border-brand-border rounded-2xl py-3 px-4 text-brand-text focus:outline-none focus:border-brand-primary mx-auto block mb-3" />
@@ -352,7 +353,7 @@ function SubmissionModal({ selectedCount, galleryId, selectedIds, onClose }: {
             <button onClick={onClose} className="bg-brand-primary text-white font-semibold px-8 py-3 rounded-2xl shadow-sm hover:bg-brand-primary-hover transition">Закрити</button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit}>
+          <form >
             <div className="flex items-start justify-between mb-5">
               <div>
                 <h2 className="text-xl font-bold text-brand-text">Надіслати підбірку</h2>
@@ -477,35 +478,57 @@ function DownloadModal({ photos, sections, galleryId, onClose }: {
 }
 
 // ─── Favorites Sheet ──────────────────────────────────────────────────────────
-function FavoritesSheet({ photos, selectedIds, maxSelectionCount, onToggle, onSubmit, onClear, onClose }: {
-  photos: Photo[]; selectedIds: Set<string>; maxSelectionCount: number | null;
+function FavoritesSheet({ galleryId, photos, selectedIds, maxSelectionCount, allowSelectionSubmission, onToggle, onSubmit, onClear, onClose }: {
+  galleryId: string; photos: Photo[]; selectedIds: Set<string>; maxSelectionCount: number | null; allowSelectionSubmission: boolean;
   onToggle: (id: string) => void; onSubmit: () => void; onClear: () => void; onClose: () => void;
 }) {
+  const [isDownloading, setIsDownloading] = useState(false);
   const favPhotos = photos.filter((p) => selectedIds.has(p.id));
+  
   useEffect(() => {
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = ""; };
   }, []);
 
+  const handleDownload = async () => {
+    if (selectedIds.size === 0) return;
+    setIsDownloading(true);
+    try {
+      const res = await fetch(`/api/client/galleries/${galleryId}/download-token`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ photoIds: Array.from(selectedIds) }),
+      });
+      if (!res.ok) throw new Error();
+      const json = await res.json();
+      if (json.downloadUrl) window.location.href = json.downloadUrl;
+    } catch { 
+      alert("Помилка при створенні архіву. Спробуйте пізніше."); 
+    } finally { 
+      setIsDownloading(false); 
+      onClose(); 
+    }
+  };
+
   return (
     <div onClick={onClose} className="fixed inset-0 z-[2000] bg-black/40 backdrop-blur-sm flex items-end justify-center">
-      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-t-3xl w-full max-w-lg p-6 shadow-2xl max-h-[80vh] flex flex-col">
+      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-t-3xl w-full max-w-lg p-6 shadow-2xl max-h-[85vh] flex flex-col">
         <div className="flex items-center justify-between mb-4">
           <div>
             <h2 className="text-xl font-bold text-brand-text">Обрані фото</h2>
-            <p className="text-brand-muted text-sm">{selectedIds.size} / {maxSelectionCount ?? "∞"}</p>
+            <p className="text-brand-muted text-sm">{selectedIds.size} {maxSelectionCount ? `/ ${maxSelectionCount}` : "фотографій"}</p>
           </div>
           <button onClick={onClose} className="text-brand-muted hover:text-brand-text transition-colors"><X className="w-6 h-6" /></button>
         </div>
+        
         {favPhotos.length === 0 ? (
           <div className="flex-1 flex flex-col items-center justify-center text-brand-muted py-12 gap-3">
             <Heart className="w-12 h-12 text-brand-border" />
-            <p className="text-sm text-center">Натисніть на іконку серця, щоб додати фото до підбірки</p>
+            <p className="text-sm text-center">Виберіть найкращі фотографії, щоб зберегти їх або завантажити</p>
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto grid grid-cols-3 gap-2 mb-4">
             {favPhotos.map((photo) => (
-              <div key={photo.id} className="relative rounded-xl overflow-hidden group bg-stone-100">
+              <div key={photo.id} className="relative rounded-xl overflow-hidden group bg-stone-100 aspect-square">
                 <img src={photo.thumbUrl || photo.previewUrl || ""} alt={photo.originalName} className="w-full h-full object-cover" />
                 <button onClick={() => onToggle(photo.id)} className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-bold">
                   <X className="w-6 h-6" />
@@ -514,21 +537,36 @@ function FavoritesSheet({ photos, selectedIds, maxSelectionCount, onToggle, onSu
             ))}
           </div>
         )}
-        <div className="flex gap-3 pt-4 border-t border-brand-border">
-          <button onClick={onClear} className="flex-1 border border-brand-border text-brand-muted hover:bg-brand-bg py-3 rounded-2xl font-medium transition">Очистити</button>
-          <button onClick={onSubmit} disabled={favPhotos.length === 0} className="flex-1 flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-primary-hover text-white py-3 rounded-2xl font-semibold shadow-sm transition disabled:opacity-50">
-            <Send className="w-4 h-4" /> Надіслати фотографу
-          </button>
-        </div>
+        
+        {favPhotos.length > 0 && (
+          <div className="pt-4 border-t border-brand-border space-y-3">
+            <div className="flex gap-2">
+              <button onClick={onClear} className="px-4 border border-brand-border text-brand-muted hover:bg-brand-bg py-3 rounded-2xl font-medium transition text-sm">Очистити</button>
+              <button onClick={handleDownload} disabled={isDownloading} className="flex-1 flex items-center justify-center gap-2 bg-brand-bg text-brand-text border border-brand-border hover:border-brand-primary py-3 rounded-2xl font-semibold transition disabled:opacity-50 text-sm">
+                <Download className="w-4 h-4" /> {isDownloading ? "Завантаження..." : "Завантажити вибрані фото"}
+              </button>
+            </div>
+            
+            {allowSelectionSubmission ? (
+              <button onClick={onSubmit} className="w-full flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-primary-hover text-white py-3 rounded-2xl font-semibold shadow-sm transition text-sm">
+                <Send className="w-4 h-4" /> Надіслати фотографу на ретуш
+              </button>
+            ) : (
+              <p className="text-xs text-center text-brand-muted font-medium py-2">
+                Збережено для вашого зручного перегляду та завантаження
+              </p>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
 // ─── Floating Action Bar ──────────────────────────────────────────────────────
-function FloatingBar({ selectedCount, allowDownload, onDownload, onShare, onSubmit, onFavorites, onContacts }: {
+function FloatingBar({ selectedCount, allowDownload, onDownload, onShare, onFavorites, onContacts }: {
   selectedCount: number; allowDownload: boolean;
-  onDownload: () => void; onShare: () => void; onSubmit: () => void; onFavorites: () => void; onContacts: () => void;
+  onDownload: () => void; onShare: () => void; onFavorites: () => void; onContacts: () => void;
 }) {
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 bg-white/95 backdrop-blur-md border border-[#EEDCD5]/60 rounded-full shadow-2xl px-6 py-2.5">
@@ -555,12 +593,6 @@ function FloatingBar({ selectedCount, allowDownload, onDownload, onShare, onSubm
           </span>
         )}
       </button>
-      {selectedCount > 0 && (
-        <button onClick={onSubmit} className="flex flex-col items-center gap-1 px-4 rounded-full hover:opacity-80 transition-opacity min-w-[60px]">
-          <Send className="w-5 h-5 text-[#5C2434]" />
-          <span className="text-[11px] font-medium text-[#7A846A] tracking-tight">Надіслати</span>
-        </button>
-      )}
     </div>
   );
 }
@@ -793,10 +825,7 @@ export default function ClientGalleryPage() {
       )}
 
       {/* Floating Bar */}
-      <FloatingBar selectedCount={selectedIds.size} allowDownload={data.allowDownload}
-        onDownload={() => setShowDownloadModal(true)} onShare={handleShare}
-        onSubmit={() => setShowSubmitModal(true)} onFavorites={() => setShowFavoritesSheet(true)}
-        onContacts={() => setShowContactsModal(true)} />
+      <FloatingBar selectedCount={selectedIds.size} allowDownload={data.allowDownload} onDownload={() => setShowDownloadModal(true)} onShare={handleShare} onFavorites={() => setShowFavoritesSheet(true)} onContacts={() => setShowContactsModal(true)} />
 
       {/* Share toast */}
       {shareCopied && (
@@ -816,11 +845,7 @@ export default function ClientGalleryPage() {
         <DownloadModal photos={data.photos} sections={sections} galleryId={data.id} onClose={() => setShowDownloadModal(false)} />
       )}
       {showFavoritesSheet && (
-        <FavoritesSheet photos={data.photos} selectedIds={selectedIds} maxSelectionCount={data.maxSelectionCount}
-          onToggle={toggleFavorite}
-          onSubmit={() => { setShowFavoritesSheet(false); setShowSubmitModal(true); }}
-          onClear={() => { setSelectedIds(new Set()); setShowFavoritesSheet(false); }}
-          onClose={() => setShowFavoritesSheet(false)} />
+        <FavoritesSheet galleryId={data.id} photos={data.photos} selectedIds={selectedIds} maxSelectionCount={data.maxSelectionCount} allowSelectionSubmission={!data.isSelectionLocked} onToggle={toggleFavorite} onSubmit={() => { setShowFavoritesSheet(false); setShowSubmitModal(true); }} onClear={() => { setSelectedIds(new Set()); setShowFavoritesSheet(false); }} onClose={() => setShowFavoritesSheet(false)} />
       )}
     </div>
   );
