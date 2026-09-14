@@ -69,6 +69,7 @@ model User {
 
   stripeCustomerId     String?  @unique
   stripeSubscriptionId String?  @unique
+  stripePriceId        String?
 
   galleries          Gallery[]
   orders             Order[]
