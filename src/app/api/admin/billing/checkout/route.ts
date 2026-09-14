@@ -36,14 +36,33 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const user = await requireAuth(request);
 
     // 2. Валидация тела
-    const body: unknown = await request.json();
-    const { plan } = checkoutSchema.parse(body);
+    const body: any = await request.json();
+    console.log("Отриманий body у checkout:", body);
 
-    const targetPlan = PLANS[plan as PlanKey];
+    // Нормалізація вхідних даних: підтримуємо як tier, так і plan / priceId
+    const incomingValue = (body.tier || body.plan || body.priceId || body.planName || "").toString().trim();
 
-    if (!targetPlan.priceId) {
-      throw ApiError.badRequest(
-        `Stripe Price ID для плана ${plan} не настроен (STRIPE_${plan}_PRICE_ID)`
+    // Визначаємо тариф та відповідний Price ID
+    let targetTier: "PRO" | "STUDIO" = "PRO";
+    let stripePriceId = process.env.STRIPE_PRO_PRICE_ID;
+
+    if (
+      incomingValue.toUpperCase() === "STUDIO" || 
+      incomingValue === process.env.STRIPE_STUDIO_PRICE_ID
+    ) {
+      targetTier = "STUDIO";
+      stripePriceId = process.env.STRIPE_STUDIO_PRICE_ID;
+    } else {
+      targetTier = "PRO";
+      stripePriceId = process.env.STRIPE_PRO_PRICE_ID;
+    }
+
+    if (!stripePriceId || stripePriceId.startsWith("price_pro_xxx") || stripePriceId.startsWith("price_studio_xxx")) {
+      return NextResponse.json(
+        { 
+          error: `Не вказано дійсний Stripe Price ID для тарифу ${targetTier}. Перевірте змінні STRIPE_PRO_PRICE_ID / STRIPE_STUDIO_PRICE_ID у файлі .env` 
+        },
+        { status: 400 }
       );
     }
 
@@ -80,7 +99,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       payment_method_types: ["card"],
       line_items: [
         {
-          price: targetPlan.priceId,
+          price: stripePriceId,
           quantity: 1,
         },
       ],
@@ -88,12 +107,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       subscription_data: {
         metadata: {
           userId: user.id,
-          plan,
+          plan: targetTier,
         },
       },
       // allow_promotion_codes: true, // включить при необходимости
-      success_url: `${appUrl}/dashboard/billing?success=true`,
-      cancel_url: `${appUrl}/dashboard/billing?canceled=true`,
+      success_url: `${appUrl}/admin/billing?success=true`,
+      cancel_url: `${appUrl}/admin/billing?canceled=true`,
     });
 
     if (!session.url) {

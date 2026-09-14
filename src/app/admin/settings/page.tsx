@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import { Camera, Image as ImageIcon, Save, CheckCircle2, User, Globe, Phone, AtSign, Send, Link, Star, Crown, Zap, ExternalLink } from "lucide-react";
+import { Camera, Image as ImageIcon, Save, CheckCircle2, User, Globe, Phone, AtSign, Send, Link, Star, Crown, Zap, ExternalLink, Check, Loader2 } from "lucide-react";
 
 interface ProfileData {
   name: string | null;
@@ -110,23 +110,23 @@ export default function SettingsPage() {
     }
   };
 
-  const handleCheckout = async (plan: string) => {
-    setProcessingBilling(plan);
+  const handleCheckout = async (tier: "PRO" | "STUDIO") => {
+    setProcessingBilling(tier);
     try {
       const res = await fetch("/api/admin/billing/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ plan }),
+        body: JSON.stringify({ tier, plan: tier }),
       });
-      const json = await res.json();
-      if (json.url) {
-        window.location.href = json.url;
-      } else {
-        alert(json.error || "Помилка при створенні сесії оплати");
+      const data = await res.json();
+      if (data.url) {
+        window.location.href = data.url;
+      } else if (data.error) {
+        alert(data.error);
         setProcessingBilling(null);
       }
-    } catch (err) {
-      alert("Сталася помилка");
+    } catch (e) {
+      console.error("Checkout error:", e);
       setProcessingBilling(null);
     }
   };
@@ -329,50 +329,143 @@ export default function SettingsPage() {
             <div className="bg-gradient-to-r from-[#5C2434] to-[#7A846A] h-full rounded-full transition-all duration-500" style={{ width: `${Math.min(percent, 100)}%` }} />
           </div>
           
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-8">
-            {/* FREE */}
-            <div className={`p-6 rounded-2xl border-2 transition-all ${data.subscriptionTier === "FREE" ? "border-brand-primary bg-brand-primary/5" : "border-brand-border bg-white"}`}>
-              <h3 className="font-bold text-lg mb-1 flex items-center gap-2"><Star className="w-5 h-5" /> Базовий (FREE)</h3>
-              <p className="text-brand-muted text-sm mb-4">До 5 GB сховища, базові функції, до 3 галерей.</p>
-              <p className="text-2xl font-bold mb-6">0 ₴<span className="text-sm font-normal text-brand-muted">/міс</span></p>
-              <button 
-                disabled={data.subscriptionTier === "FREE"}
-                onClick={data.stripeCustomerId ? handleCustomerPortal : undefined}
-                className={`w-full py-2.5 rounded-xl font-semibold transition-all ${data.subscriptionTier === "FREE" ? "bg-stone-100 text-stone-400 cursor-default" : "bg-brand-bg text-brand-text hover:bg-brand-border"}`}
-              >
-                {data.subscriptionTier === "FREE" ? "Поточний план" : data.stripeCustomerId ? "Керувати в Stripe Portal" : "Вибрати"}
-              </button>
-            </div>
-  
-            {/* PRO */}
-            <div className={`p-6 rounded-2xl border-2 transition-all ${data.subscriptionTier === "PRO" ? "border-brand-primary bg-brand-primary/5 shadow-md scale-[1.02]" : "border-brand-border bg-white"}`}>
-              <div className="flex justify-between items-start mb-1">
-                <h3 className="font-bold text-lg flex items-center gap-2"><Zap className="w-5 h-5 text-brand-primary" /> Стандарт</h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mt-12">
+            {/* FREE PLAN */}
+            <div className="bg-white rounded-3xl p-8 shadow-sm border border-brand-border flex flex-col relative">
+              <h3 className="text-xl font-bold text-brand-text mb-2">Free / Старт</h3>
+              <p className="text-brand-muted text-sm mb-6">Для тих, хто тільки починає</p>
+              <div className="mb-6">
+                <span className="text-4xl font-extrabold text-brand-text">$0</span>
+                <span className="text-brand-muted">/міс</span>
+                <p className="text-xs text-brand-muted mt-1 opacity-70">Оплата у валюті вашої картки за курсом банку</p>
               </div>
-              <p className="text-brand-muted text-sm mb-4">100 GB сховища, безлімітні галереї, відбір фото.</p>
-              <p className="text-2xl font-bold mb-6">390 ₴<span className="text-sm font-normal text-brand-muted">/міс</span></p>
-              <button 
-                disabled={data.subscriptionTier === "PRO"}
-                onClick={() => data.subscriptionTier !== "PRO" && (data.stripeCustomerId ? handleCustomerPortal() : handleCheckout("price_pro_xxx"))}
-                className={`w-full py-2.5 rounded-xl font-semibold transition-all ${data.subscriptionTier === "PRO" ? "bg-stone-100 text-stone-400 cursor-default" : "bg-brand-primary text-white hover:bg-brand-primary-hover"}`}
+              
+              <ul className="space-y-4 mb-8 flex-1">
+                <li className="flex items-start gap-3 text-brand-text">
+                  <Check className="w-5 h-5 text-green-500 shrink-0" />
+                  <span>5 GB сховища</span>
+                </li>
+                <li className="flex items-start gap-3 text-brand-text">
+                  <Check className="w-5 h-5 text-green-500 shrink-0" />
+                  <span>Максимум 3 галереї</span>
+                </li>
+                <li className="flex items-start gap-3 text-brand-text">
+                  <Check className="w-5 h-5 text-green-500 shrink-0" />
+                  <span>Стандартний брендинг</span>
+                </li>
+              </ul>
+
+              <button
+                disabled={data.subscriptionTier === "FREE"}
+                className={`w-full py-3 rounded-xl font-bold transition-all ${
+                  data.subscriptionTier === "FREE"
+                    ? "bg-brand-bg text-brand-muted cursor-not-allowed"
+                    : "bg-brand-primary text-white hover:bg-brand-primary-hover"
+                }`}
               >
-                {data.subscriptionTier === "PRO" ? "Поточний план" : data.stripeCustomerId ? "Керувати в Stripe Portal" : "Оформити"}
+                {data.subscriptionTier === "FREE" ? "Поточний план" : "Перейти"}
               </button>
             </div>
 
-            {/* STUDIO */}
-            <div className={`p-6 rounded-2xl border-2 transition-all ${data.subscriptionTier === "STUDIO" ? "border-brand-primary bg-brand-primary/5 shadow-md scale-[1.02]" : "border-brand-border bg-white"}`}>
-              <div className="flex justify-between items-start mb-1">
-                <h3 className="font-bold text-lg flex items-center gap-2"><Crown className="w-5 h-5 text-[#5C2434]" /> Студія</h3>
+            {/* PRO PLAN */}
+            <div className="bg-[#4A1525] rounded-3xl p-8 shadow-xl border border-[#3A101C] flex flex-col relative transform md:-translate-y-4">
+              <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-yellow-400 text-yellow-900 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest flex items-center gap-1 shadow-sm">
+                <Star className="w-3 h-3 fill-current" /> РЕКОМЕНДОВАНИЙ
               </div>
-              <p className="text-brand-muted text-sm mb-4">1 TB сховища (1024 GB), преміум підтримка, кастомний домен.</p>
-              <p className="text-2xl font-bold mb-6">790 ₴<span className="text-sm font-normal text-brand-muted">/міс</span></p>
-              <button 
-                disabled={data.subscriptionTier === "STUDIO"}
-                onClick={() => data.subscriptionTier !== "STUDIO" && (data.stripeCustomerId ? handleCustomerPortal() : handleCheckout("price_studio_xxx"))}
-                className={`w-full py-2.5 rounded-xl font-semibold transition-all ${data.subscriptionTier === "STUDIO" ? "bg-stone-100 text-stone-400 cursor-default" : "bg-[#5C2434] text-white hover:bg-[#5C2434]/90"}`}
+              
+              <h3 className="text-xl font-bold text-white mb-2">Pro</h3>
+              <p className="text-white/70 text-sm mb-6">Для активних фотографів</p>
+              <div className="mb-6">
+                <span className="text-4xl font-extrabold text-white">$15</span>
+                <span className="text-white/70">/міс</span>
+                <p className="text-xs text-white/50 mt-1">Оплата у валюті вашої картки за курсом банку</p>
+              </div>
+              
+              <ul className="space-y-4 mb-8 flex-1">
+                <li className="flex items-start gap-3 text-white">
+                  <Check className="w-5 h-5 text-green-400 shrink-0" />
+                  <span>100 GB сховища</span>
+                </li>
+                <li className="flex items-start gap-3 text-white">
+                  <Check className="w-5 h-5 text-green-400 shrink-0" />
+                  <span>Необмежена кількість галерей</span>
+                </li>
+                <li className="flex items-start gap-3 text-white">
+                  <Check className="w-5 h-5 text-green-400 shrink-0" />
+                  <span>Власний водяний знак</span>
+                </li>
+                <li className="flex items-start gap-3 text-white">
+                  <Check className="w-5 h-5 text-green-400 shrink-0" />
+                  <span>Завантаження оригіналів без обмежень</span>
+                </li>
+              </ul>
+
+              <button
+                onClick={() => data.subscriptionTier !== "PRO" && handleCheckout("PRO")}
+                disabled={data.subscriptionTier === "PRO" || processingBilling === "PRO"}
+                className={`w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2 ${
+                  data.subscriptionTier === "PRO"
+                    ? "bg-white/10 text-white/50 cursor-not-allowed"
+                    : "bg-white text-[#4A1525] hover:bg-gray-100 shadow-lg"
+                }`}
               >
-                {data.subscriptionTier === "STUDIO" ? "Поточний план" : data.stripeCustomerId ? "Керувати в Stripe Portal" : "Оформити"}
+                {processingBilling === "PRO" ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : data.subscriptionTier === "PRO" ? (
+                  "Поточний план"
+                ) : (
+                  "Перейти на Pro"
+                )}
+              </button>
+            </div>
+
+            {/* STUDIO PLAN */}
+            <div className="bg-neutral-900 rounded-3xl p-8 shadow-sm border border-neutral-800 flex flex-col relative">
+              <h3 className="text-xl font-bold text-white mb-2">Studio</h3>
+              <p className="text-neutral-400 text-sm mb-6">Для великих студій та команд</p>
+              <div className="mb-6">
+                <span className="text-4xl font-extrabold text-white">$45</span>
+                <span className="text-neutral-400">/міс</span>
+                <p className="text-xs text-neutral-500 mt-1">Оплата у валюті вашої картки за курсом банку</p>
+              </div>
+              
+              <ul className="space-y-4 mb-8 flex-1">
+                <li className="flex items-start gap-3 text-white">
+                  <Check className="w-5 h-5 text-green-500 shrink-0" />
+                  <span>1 TB (1000 GB) сховища</span>
+                </li>
+                <li className="flex items-start gap-3 text-white">
+                  <Check className="w-5 h-5 text-green-500 shrink-0" />
+                  <span>Всі переваги Pro</span>
+                </li>
+                <li className="flex items-start gap-3 text-white">
+                  <Check className="w-5 h-5 text-green-500 shrink-0" />
+                  <span>Пріоритетна швидкість ZIP-генерації</span>
+                </li>
+                <li className="flex items-start gap-3 text-white">
+                  <Check className="w-5 h-5 text-green-500 shrink-0" />
+                  <span>Кастомний домен (незабаром)</span>
+                </li>
+              </ul>
+
+              <button
+                onClick={() => data.subscriptionTier !== "STUDIO" && handleCheckout("STUDIO")}
+                disabled={data.subscriptionTier === "STUDIO" || processingBilling === "STUDIO"}
+                className={`w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2 ${
+                  data.subscriptionTier === "STUDIO"
+                    ? "bg-neutral-800 text-neutral-500 cursor-not-allowed"
+                    : "bg-white text-neutral-900 hover:bg-neutral-200"
+                }`}
+              >
+                {processingBilling === "STUDIO" ? (
+                  <Loader2 className="w-5 h-5 animate-spin" />
+                ) : data.subscriptionTier === "STUDIO" ? (
+                  "Поточний план"
+                ) : (
+                  <>
+                    <Zap className="w-4 h-4" /> Перейти на Studio
+                  </>
+                )}
               </button>
             </div>
           </div>

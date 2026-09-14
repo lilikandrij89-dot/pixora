@@ -27,10 +27,13 @@ export default function BillingPage() {
   const handleCheckout = async (priceId: string, planName: string) => {
     setProcessingPlan(planName);
     try {
-      const res = await fetch("/api/billing/checkout", {
+      const res = await fetch("/api/admin/billing/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ priceId, planName }),
+        body: JSON.stringify({ 
+          tier: planName, 
+          plan: planName 
+        }),
       });
       
       const data = await res.json();
@@ -75,6 +78,7 @@ export default function BillingPage() {
             <div className="mb-6">
               <span className="text-4xl font-extrabold text-brand-text">$0</span>
               <span className="text-brand-muted">/міс</span>
+              <p className="text-xs text-brand-muted mt-1 opacity-70">Оплата у валюті вашої картки за курсом банку</p>
             </div>
             
             <ul className="space-y-4 mb-8 flex-1">
@@ -115,6 +119,7 @@ export default function BillingPage() {
             <div className="mb-6">
               <span className="text-4xl font-extrabold text-white">$15</span>
               <span className="text-white/70">/міс</span>
+              <p className="text-xs text-white/50 mt-1">Оплата у валюті вашої картки за курсом банку</p>
             </div>
             
             <ul className="space-y-4 mb-8 flex-1">
@@ -162,6 +167,7 @@ export default function BillingPage() {
             <div className="mb-6">
               <span className="text-4xl font-extrabold text-white">$45</span>
               <span className="text-stone-400">/міс</span>
+              <p className="text-xs text-neutral-500 mt-1">Оплата у валюті вашої картки за курсом банку</p>
             </div>
             
             <ul className="space-y-4 mb-8 flex-1">
