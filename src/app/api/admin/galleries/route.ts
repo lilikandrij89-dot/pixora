@@ -98,6 +98,23 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const body: unknown = await request.json();
     const data = createGallerySchema.parse(body);
 
+    if (user.subscriptionTier === "FREE") {
+      const galleriesCount = await prisma.gallery.count({
+        where: { userId: user.id }
+      });
+      
+      const FREE_GALLERY_LIMIT = 3;
+      if (galleriesCount >= FREE_GALLERY_LIMIT) {
+        return NextResponse.json(
+          { 
+            error: "Досягнуто ліміту безкоштовного тарифу (максимум 3 галереї). Оновіть тариф до Pro, щоб створювати більше альбомів.",
+            code: "LIMIT_REACHED"
+          },
+          { status: 403 }
+        );
+      }
+    }
+
     // Генерируем уникальный токен. В крайне редком случае коллизии
     // БД бросит Prisma P2002 (unique constraint) — это приемлемо.
     const accessToken = nanoid(12);

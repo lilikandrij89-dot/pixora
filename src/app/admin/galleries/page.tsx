@@ -115,7 +115,13 @@ export default function GalleriesDashboard() {
         fetchData();
         showToast("Галерея успешно создана");
       } else {
-        alert("Ошибка создания галереи");
+        const errData = await res.json().catch(() => ({}));
+        if (res.status === 403 && errData.code === "LIMIT_REACHED") {
+          setIsModalOpen(false);
+          showToast(errData.error || "Досягнуто ліміту галерей");
+        } else {
+          alert("Ошибка создания галереи: " + (errData.error || ""));
+        }
       }
     } catch (err) {
       console.error(err);
@@ -151,8 +157,22 @@ export default function GalleriesDashboard() {
                 </div>
               </div>
             )}
+            
+            {user?.subscriptionTier === "FREE" && (
+              <div className="hidden md:flex items-center gap-2 bg-[#5C2434]/10 text-[#5C2434] px-3 py-1.5 rounded-lg text-xs font-semibold mr-2 border border-[#5C2434]/20">
+                Використано {galleries.length} з 3 галерей (Free)
+              </div>
+            )}
+
             <button
-              onClick={() => setIsModalOpen(true)}
+              onClick={() => {
+                if (user?.subscriptionTier === "FREE" && galleries.length >= 3) {
+                  showToast("Досягнуто ліміту безкоштовного тарифу (максимум 3 галереї). Оновіть тариф до Pro.");
+                  // Якщо була б сторінка billing, тут можна було б зробити модалку
+                } else {
+                  setIsModalOpen(true);
+                }
+              }}
               className="bg-brand-primary hover:bg-brand-primary-hover text-white px-5 py-2.5 rounded-xl font-medium shadow-sm transition flex items-center gap-2"
             >
               <Plus size={18} />
