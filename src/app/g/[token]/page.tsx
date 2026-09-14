@@ -65,6 +65,7 @@ interface GalleryData {
     telegram: string | null;
     website: string | null;
     customFooter: string | null;
+    subscriptionTier?: string;
   };
   photos: Photo[];
   sections: Section[];
@@ -828,6 +829,14 @@ export default function ClientGalleryPage() {
               </p>
             )}
           </div>
+            {data.photographer.subscriptionTier === "FREE" || !data.photographer.subscriptionTier ? (
+              <div className="flex flex-col items-center gap-1 mt-4">
+                <a href="https://pixora.app" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 transition text-brand-muted text-[10px] font-semibold uppercase tracking-wider">
+                  <img src="/logo.png" width={14} height={14} alt="Pixora" className="opacity-80" />
+                  Powered by Pixora
+                </a>
+              </div>
+            ) : null}
         </div>
       </div>
 

@@ -67,6 +67,7 @@ export async function GET(
             telegram: true,
             website: true,
             customFooter: true,
+            subscriptionTier: true,
           },
         },
       },

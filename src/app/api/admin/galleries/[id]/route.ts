@@ -54,6 +54,9 @@ export async function GET(
         selections: {
           orderBy: { createdAt: "desc" },
           take: 1,
+        },
+        user: {
+          select: { subscriptionTier: true }
         }
       },
     });
@@ -111,10 +114,17 @@ export async function PATCH(
 ): Promise<NextResponse> {
   try {
     const { id } = await params;
-    await requireGalleryOwner(request, id);
+    const { user } = await requireGalleryOwner(request, id);
 
     const body: unknown = await request.json();
     const data = updateGallerySchema.parse(body);
+
+    const { getTierFeatures } = await import("@/lib/tier-limits");
+    const tierFeatures = getTierFeatures(user.subscriptionTier);
+
+    if (data.watermarkEnabled !== undefined && data.watermarkEnabled && !tierFeatures.canCustomWatermark) {
+      throw ApiError.forbidden("Кастомний водяний знак доступний лише на тарифах Pro та Studio");
+    }
 
     const updated = await prisma.gallery.update({
       where: { id },

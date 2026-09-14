@@ -111,8 +111,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         },
       },
       // allow_promotion_codes: true, // включить при необходимости
-      success_url: `${appUrl}/admin/billing?success=true`,
-      cancel_url: `${appUrl}/admin/billing?canceled=true`,
+      success_url: `${appUrl}/admin/settings?session_id={CHECKOUT_SESSION_ID}&success=true`,
+      cancel_url: `${appUrl}/admin/settings?canceled=true`,
     });
 
     if (!session.url) {

@@ -9,7 +9,7 @@ import { stripe, mapStripeStatus } from "@/lib/stripe";
 // ─────────────────────────────────────────────────────────────────────────────
 
 const STORAGE_LIMITS = {
-  FREE:   BigInt(2    * 1024 * 1024 * 1024),        //   2 GB
+  FREE:   BigInt(5    * 1024 * 1024 * 1024),        //   5 GB
   PRO:    BigInt(100  * 1024 * 1024 * 1024),        // 100 GB
   STUDIO: BigInt(1024 * 1024 * 1024 * 1024),        //   1 TB
 } as const satisfies Record<string, bigint>;
@@ -144,7 +144,9 @@ async function handleCheckoutCompleted(
     data: {
       subscriptionTier:     tier,
       subscriptionStatus:   "ACTIVE",
+      stripeCustomerId:     session.customer as string | undefined,
       stripeSubscriptionId: subscriptionId,
+      stripePriceId:        priceId,
       storageLimitBytes:    STORAGE_LIMITS[tier as keyof typeof STORAGE_LIMITS],
     },
   });
@@ -194,6 +196,9 @@ async function handleSubscriptionUpdated(
       subscriptionStatus,
       subscriptionTier,
       storageLimitBytes,
+      stripePriceId: priceId,
+      subscriptionPeriodEnd: new Date((subscription as any).current_period_end * 1000),
+      cancelAtPeriodEnd: (subscription as any).cancel_at_period_end,
     },
   });
 

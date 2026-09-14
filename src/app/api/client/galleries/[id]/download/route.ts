@@ -45,6 +45,7 @@ export async function GET(
         id: true,
         title: true,
         allowDownload: true,
+        user: { select: { subscriptionTier: true } }
       }
     });
 
@@ -55,6 +56,9 @@ export async function GET(
     if (!gallery.allowDownload) {
       return NextResponse.json({ error: "Завантаження заборонено" }, { status: 403 });
     }
+
+    const { getTierFeatures } = await import("@/lib/tier-limits");
+    const tierFeatures = getTierFeatures(gallery.user.subscriptionTier);
 
     // 2. Фільтруємо фотографії
     let photoFilter: any = { galleryId: gallery.id };
@@ -71,6 +75,7 @@ export async function GET(
       select: {
         id: true,
         masterKey: true,
+        previewKey: true,
         originalName: true,
       }
     });
@@ -109,7 +114,13 @@ export async function GET(
             }
             usedNames.add(finalName);
 
-            const stream = await getS3ObjectNodeStream(photo.masterKey);
+            const keyToDownload = tierFeatures.canOriginalDownload && photo.masterKey 
+              ? photo.masterKey 
+              : photo.previewKey;
+
+            if (!keyToDownload) continue;
+
+            const stream = await getS3ObjectNodeStream(keyToDownload);
             archive.append(stream, { name: finalName });
             addedCount++;
           } catch (e) {

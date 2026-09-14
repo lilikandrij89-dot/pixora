@@ -120,8 +120,8 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
 
           if (!res.ok) {
             const errorData = await res.json().catch(() => ({}));
-            if (res.status === 413 || errorData.error === "QUOTA_EXCEEDED") {
-              alert("Ліміт пам'яті тарифу вичерпано! Частину фото не вдалося завантажити.");
+            if (res.status === 403 || res.status === 413 || errorData.error === "QUOTA_EXCEEDED") {
+              alert(errorData.error || "Сховище переповнено. Перейдіть на тариф Pro або Studio для збільшення обсягу пам'яті.");
               throw new Error("QUOTA_EXCEEDED");
             }
             throw new Error(`Upload failed for ${file.name}`);
@@ -596,22 +596,30 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
                   />
                 </div>
 
-<div className="border-t border-brand-border pt-6">
-                  <label className="flex items-center gap-3 cursor-pointer mb-4">
-                    <input
-                      type="checkbox"
-                      checked={watermarkEnabled}
-                      onChange={(e) => setWatermarkEnabled(e.target.checked)}
-                      className="w-5 h-5 rounded border-brand-border text-brand-primary focus:ring-brand-primary"
-                    />
-                    <span className="font-medium flex items-center gap-2 text-brand-text">
-                      <Droplets size={18} className="text-brand-sage" />
-                      Водяной знак
-                    </span>
-                  </label>
+<div className="border-t border-brand-border pt-6 relative">
+                  <div className="flex items-center justify-between mb-4">
+                    <label className={`flex items-center gap-3 cursor-pointer ${gallery.user?.subscriptionTier === "FREE" ? "opacity-50" : ""}`}>
+                      <input
+                        type="checkbox"
+                        checked={watermarkEnabled}
+                        disabled={gallery.user?.subscriptionTier === "FREE"}
+                        onChange={(e) => setWatermarkEnabled(e.target.checked)}
+                        className="w-5 h-5 rounded border-brand-border text-brand-primary focus:ring-brand-primary"
+                      />
+                      <span className="font-medium flex items-center gap-2 text-brand-text">
+                        <Droplets size={18} className="text-brand-sage" />
+                        Водяной знак
+                      </span>
+                    </label>
+                    {gallery.user?.subscriptionTier === "FREE" && (
+                      <span className="inline-flex items-center gap-1 text-[10px] uppercase font-bold text-yellow-700 bg-yellow-100 px-2 py-0.5 rounded-full">
+                        <Lock size={10} /> Доступно у тарифі Pro
+                      </span>
+                    )}
+                  </div>
                   
                   {watermarkEnabled && (
-                    <div className="space-y-4 pl-8 border-l-2 border-brand-border ml-2">
+                    <div className={`space-y-4 pl-8 border-l-2 border-brand-border ml-2 ${gallery.user?.subscriptionTier === "FREE" ? "opacity-50 pointer-events-none" : ""}`}>
                       <div>
                         <label className="block text-xs text-brand-muted mb-1">Текст водяного знака</label>
                         <input

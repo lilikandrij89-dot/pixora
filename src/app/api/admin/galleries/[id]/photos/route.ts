@@ -36,12 +36,8 @@ export async function POST(
     const mimeType = file.type;
     const photoId = uuidv4();
 
-    // Check quota
-    try {
-      await assertStorageQuota(user.id, fileSize);
-    } catch (e: any) {
-      return NextResponse.json({ error: "QUOTA_EXCEEDED" }, { status: 413 });
-    }
+    // Check quota (throws ApiError with 403 if exceeded)
+    await assertStorageQuota(user.id, fileSize);
 
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);

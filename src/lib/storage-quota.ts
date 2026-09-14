@@ -8,7 +8,7 @@ import { ApiError } from "@/lib/api-error";
 
 /** Лимиты хранилища по тарифам в байтах (синхронизировано со Stripe webhook) */
 export const STORAGE_LIMITS_BYTES = {
-  FREE:   2    * 1024 * 1024 * 1024,  //   2 GB
+  FREE:   5    * 1024 * 1024 * 1024,  //   5 GB
   PRO:    100  * 1024 * 1024 * 1024,  // 100 GB
   STUDIO: 1024 * 1024 * 1024 * 1024, //   1 TB
 } as const satisfies Record<string, number>;
@@ -53,7 +53,6 @@ export async function assertStorageQuota(
     where: { id: userId },
     select: {
       storageUsedBytes: true,
-      storageLimitBytes: true,
       subscriptionTier: true,
       subscriptionStatus: true,
     },
@@ -66,29 +65,23 @@ export async function assertStorageQuota(
     throw ApiError.badRequest("Размер файла должен быть положительным");
   }
 
+  const { getTierFeatures } = await import("@/lib/tier-limits");
+  
   const isSubscriptionActive =
+    user.subscriptionTier === "FREE" ||
     user.subscriptionStatus === "ACTIVE" ||
     user.subscriptionStatus === "TRIALING";
 
-  // Для FREE или истёкшей подписки — не выше FREE-лимита (защита от stale данных)
-  const effectiveLimit = isSubscriptionActive
-    ? user.storageLimitBytes
-    : user.storageLimitBytes < FREE_STORAGE_LIMIT_BYTES
-      ? user.storageLimitBytes
-      : FREE_STORAGE_LIMIT_BYTES;
+  // Use tier limits
+  const tierFeatures = getTierFeatures(isSubscriptionActive ? user.subscriptionTier : "FREE");
+  const effectiveLimit = BigInt(tierFeatures.storageLimitBytes);
 
   const projectedUsed = user.storageUsedBytes + incoming;
 
   if (projectedUsed > effectiveLimit) {
-    const usedMb = Number(user.storageUsedBytes) / (1024 * 1024);
-    const limitMb = Number(effectiveLimit) / (1024 * 1024);
-
     throw new ApiError(
-      402,
-      `Недостаточно места в хранилище. ` +
-        `Использовано: ${usedMb.toFixed(1)} МБ из ${limitMb.toFixed(1)} МБ ` +
-        `(тариф ${user.subscriptionTier}). ` +
-        `Обновите тарифный план для увеличения лимита.`
+      403,
+      "Сховище переповнено. Перейдіть на тариф Pro або Studio для збільшення обсягу пам'яті."
     );
   }
 }

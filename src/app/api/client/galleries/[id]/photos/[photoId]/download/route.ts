@@ -20,6 +20,7 @@ export async function GET(
         id: true,
         allowDownload: true,
         expiresAt: true,
+        user: { select: { subscriptionTier: true } }
       },
     });
 
@@ -38,6 +39,9 @@ export async function GET(
       throw ApiError.forbidden("Скачивание отключено фотографом");
     }
 
+    const { getTierFeatures } = await import("@/lib/tier-limits");
+    const tierFeatures = getTierFeatures(gallery.user.subscriptionTier);
+
     // 2. Поиск фото
     const photo = await prisma.photo.findFirst({
       where: {
@@ -48,6 +52,7 @@ export async function GET(
         id: true,
         originalName: true,
         masterKey: true,
+        previewKey: true,
       },
     });
 
@@ -55,8 +60,16 @@ export async function GET(
       throw ApiError.notFound("Фото не найдено");
     }
 
-    // 3. Отдача оригинального файла через presigned URL
-    const downloadUrl = await getPresignedDownloadUrl(photo.masterKey, photo.originalName);
+    // 3. Отдача файла через presigned URL
+    const keyToDownload = tierFeatures.canOriginalDownload && photo.masterKey
+      ? photo.masterKey
+      : photo.previewKey;
+
+    if (!keyToDownload) {
+      throw ApiError.notFound("Файл не найден");
+    }
+
+    const downloadUrl = await getPresignedDownloadUrl(keyToDownload, photo.originalName);
 
     await logGalleryActivity({
       galleryId: gallery.id,
