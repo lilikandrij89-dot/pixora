@@ -41,6 +41,26 @@ export default function SettingsPage() {
       .catch((err) => { console.error(err); setLoading(false); });
   }, []);
 
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const sessionId = params.get("session_id");
+    if (params.get("success") === "true" && sessionId) {
+      // Sync subscription via API
+      fetch("/api/admin/billing/sync-session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sessionId })
+      }).then(() => {
+        // Remove params from URL
+        window.history.replaceState({}, document.title, window.location.pathname);
+        // Refresh profile data
+        fetch("/api/admin/profile")
+          .then((res) => res.json())
+          .then((json) => setData(json));
+      }).catch(err => console.error("Sync error:", err));
+    }
+  }, []);
+
   const handleChange = (field: keyof ProfileData, value: string) => {
     if (data) setData({ ...data, [field]: value });
   };

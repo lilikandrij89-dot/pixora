@@ -1,12 +1,18 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Check, Star, Zap, Loader2 } from "lucide-react";
+import { Check, Star, Zap, Loader2, CheckCircle, AlertTriangle, X } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 export default function BillingPage() {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [processingPlan, setProcessingPlan] = useState<string | null>(null);
+  
+  const [showSuccess, setShowSuccess] = useState(false);
+  const [showCanceled, setShowCanceled] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -22,7 +28,17 @@ export default function BillingPage() {
       }
     };
     fetchUser();
-  }, []);
+
+    // Check URL params
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("success") === "true") {
+      setShowSuccess(true);
+      router.refresh();
+    }
+    if (params.get("canceled") === "true") {
+      setShowCanceled(true);
+    }
+  }, [router]);
 
   const handleCheckout = async (priceId: string, planName: string) => {
     setProcessingPlan(planName);
@@ -63,14 +79,69 @@ export default function BillingPage() {
   return (
     <div className="min-h-screen bg-brand-bg py-12 px-4 sm:px-6 lg:px-8 font-sans">
       <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h1 className="text-4xl font-extrabold text-brand-text mb-4">Тарифи та підписки</h1>
-          <p className="text-xl text-brand-muted max-w-2xl mx-auto">
-            Оберіть план, який ідеально підходить для розвитку вашого фотобізнесу.
-          </p>
-        </div>
+        {showSuccess && (
+          <div className="max-w-3xl mx-auto bg-green-50 rounded-3xl p-8 md:p-12 shadow-sm border border-green-200 mb-12 text-center relative transition-all">
+            <button onClick={() => { setShowSuccess(false); window.history.replaceState({}, document.title, window.location.pathname); }} className="absolute top-4 right-4 text-green-600 hover:text-green-800">
+              <X className="w-6 h-6" />
+            </button>
+            <div className="flex justify-center mb-6">
+              <CheckCircle className="w-20 h-20 text-green-500 animate-bounce" />
+            </div>
+            <h2 className="text-3xl font-extrabold text-green-900 mb-4">Вітаємо! Ваш тариф успішно активовано!</h2>
+            <p className="text-lg text-green-800 mb-8">Дякуємо за підписку. Тепер вам доступні всі можливості розширеного тарифу:</p>
+            
+            <ul className="text-left max-w-md mx-auto space-y-4 mb-10 text-green-900 font-medium">
+              <li className="flex items-center gap-3"><Check className="text-green-600" /> 100 GB (або 1 TB) швидкого хмарного сховища</li>
+              <li className="flex items-center gap-3"><Check className="text-green-600" /> Необмежена кількість фотогалерей</li>
+              <li className="flex items-center gap-3"><Check className="text-green-600" /> Завантаження повнорозмірних оригіналів клієнтами</li>
+              <li className="flex items-center gap-3"><Check className="text-green-600" /> Власний водяний знак та персональний брендинг</li>
+            </ul>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <Link href="/admin/galleries" className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-xl font-bold transition-colors w-full sm:w-auto text-center shadow-sm">
+                Перейти до моїх галерей
+              </Link>
+              <Link href="/admin/settings" className="bg-green-100 hover:bg-green-200 text-green-800 px-8 py-3 rounded-xl font-bold transition-colors w-full sm:w-auto text-center border border-green-200">
+                Налаштування бренду
+              </Link>
+            </div>
+          </div>
+        )}
+
+        {showCanceled && (
+          <div className="max-w-3xl mx-auto bg-red-50 rounded-3xl p-6 md:p-8 shadow-sm border border-red-200 mb-12 flex flex-col sm:flex-row items-start sm:items-center gap-6 relative transition-all">
+            <button onClick={() => { setShowCanceled(false); window.history.replaceState({}, document.title, window.location.pathname); }} className="absolute top-4 right-4 text-red-600 hover:text-red-800">
+              <X className="w-5 h-5" />
+            </button>
+            <div className="bg-red-100 p-4 rounded-full shrink-0">
+              <AlertTriangle className="w-8 h-8 text-red-600" />
+            </div>
+            <div className="flex-1">
+              <h2 className="text-xl font-bold text-red-900 mb-2">Оплату не було завершено</h2>
+              <p className="text-red-800 mb-4 text-sm md:text-base">Процес оформлення підписки було перервано або скасовано. Кошти з вашої картки не списувалися. Ви можете спробувати ще раз або повернутися до роботи на безкоштовному тарифі.</p>
+              <div className="flex items-center gap-3">
+                <button onClick={() => { setShowCanceled(false); window.history.replaceState({}, document.title, window.location.pathname); }} className="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg font-medium text-sm transition-colors shadow-sm">
+                  Спробувати знову
+                </button>
+                <Link href="/admin/galleries" className="text-red-700 hover:text-red-900 font-medium text-sm transition-colors">
+                  Повернутися до галерей
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {!showSuccess && (
+          <div className="text-center mb-16">
+            <h1 className="text-4xl font-extrabold text-brand-text mb-4">Тарифи та підписки</h1>
+            <p className="text-xl text-brand-muted max-w-2xl mx-auto">
+              Оберіть план, який ідеально підходить для розвитку вашого фотобізнесу.
+            </p>
+          </div>
+        )}
+
+        {!showSuccess && (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {/* FREE PLAN */}
           <div className="bg-white rounded-3xl p-8 shadow-sm border border-brand-border flex flex-col relative">
             <h3 className="text-xl font-bold text-brand-text mb-2">Free / Старт</h3>
@@ -210,6 +281,7 @@ export default function BillingPage() {
             </button>
           </div>
         </div>
+        )}
       </div>
     </div>
   );
