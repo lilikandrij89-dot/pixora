@@ -50,42 +50,105 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
     }
   };
 
+  const [uploadStats, setUploadStats] = useState({ uploaded: 0, total: 0 });
+
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files || files.length === 0) return;
 
     setIsUploading(true);
     setUploadProgress(0);
+    const totalFiles = files.length;
+    setUploadStats({ uploaded: 0, total: totalFiles });
+
+    // Допоміжний метод черги з контролем паралелізму
+    async function uploadWithConcurrencyLimit<T>(
+      items: T[],
+      limit: number,
+      task: (item: T, index: number) => Promise<void>,
+      onProgress?: (completed: number, total: number) => void
+    ) {
+      let activeCount = 0;
+      let currentIndex = 0;
+      let completedCount = 0;
+
+      return new Promise<void>((resolve) => {
+        function next() {
+          if (completedCount >= items.length) {
+            return resolve();
+          }
+
+          while (activeCount < limit && currentIndex < items.length) {
+            const index = currentIndex++;
+            const item = items[index];
+            activeCount++;
+
+            task(item, index)
+              .then(() => {
+                activeCount--;
+                completedCount++;
+                onProgress?.(completedCount, items.length);
+                next();
+              })
+              .catch((err) => {
+                console.error(`Помилка завантаження файлу #${index}:`, err);
+                activeCount--;
+                completedCount++;
+                onProgress?.(completedCount, items.length);
+                next();
+              });
+          }
+        }
+
+        next();
+      });
+    }
+
+    async function uploadWithRetry(file: File, retries = 2): Promise<void> {
+      for (let attempt = 1; attempt <= retries; attempt++) {
+        try {
+          const formData = new FormData();
+          formData.append("file", file);
+          if (activeSection !== "all") {
+            formData.append("sectionId", activeSection);
+          }
+
+          const res = await fetch(`/api/admin/galleries/${id}/photos`, {
+            method: "POST",
+            body: formData,
+          });
+
+          if (!res.ok) {
+            const errorData = await res.json().catch(() => ({}));
+            if (res.status === 413 || errorData.error === "QUOTA_EXCEEDED") {
+              alert("Ліміт пам'яті тарифу вичерпано! Частину фото не вдалося завантажити.");
+              throw new Error("QUOTA_EXCEEDED");
+            }
+            throw new Error(`Upload failed for ${file.name}`);
+          }
+          return;
+        } catch (error: any) {
+          if (error.message === "QUOTA_EXCEEDED") throw error; // Не ретраїмо, якщо ліміт
+          if (attempt === retries) throw error;
+          await new Promise(r => setTimeout(r, 1000 * attempt));
+        }
+      }
+    }
 
     try {
-      const totalFiles = files.length;
-      let uploadedCount = 0;
-
-      for (let i = 0; i < totalFiles; i++) {
-        const file = files[i];
-        const formData = new FormData();
-        formData.append("file", file);
-        if (activeSection !== "all") {
-          formData.append("sectionId", activeSection);
+      const fileArray = Array.from(files);
+      
+      await uploadWithConcurrencyLimit(
+        fileArray,
+        3, // 3 паралельні потоки
+        async (file) => {
+          await uploadWithRetry(file);
+        },
+        (completed, total) => {
+          setUploadStats({ uploaded: completed, total });
+          setUploadProgress(Math.round((completed / total) * 100));
         }
-
-        const res = await fetch(`/api/admin/galleries/${id}/photos`, {
-          method: "POST",
-          body: formData,
-        });
-
-        if (!res.ok) {
-          const errorData = await res.json().catch(() => ({}));
-          if (res.status === 413 || errorData.error === "QUOTA_EXCEEDED") {
-            alert("Ліміт пам'яті тарифу вичерпано! Частину фото не вдалося завантажити.");
-            break;
-          }
-          console.error(`Помилка завантаження ${file.name}`);
-        }
-
-        uploadedCount++;
-        setUploadProgress(Math.round((uploadedCount / totalFiles) * 100));
-      }
+      );
 
       await fetchGallery();
     } catch (err) {
@@ -93,6 +156,7 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
     } finally {
       setIsUploading(false);
       setUploadProgress(0);
+      setUploadStats({ uploaded: 0, total: 0 });
       if (uploadInputRef.current) {
         uploadInputRef.current.value = "";
       }
@@ -363,34 +427,55 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
 
             {/* Photo Grid */}
             <div className="bg-white border border-brand-border rounded-2xl p-6 shadow-sm">
-              <div className="flex items-center justify-between mb-6">
-                <h2 className="text-xl font-semibold text-brand-text">Фотографии</h2>
-                <input
-                  ref={uploadInputRef}
-                  type="file"
-                  multiple
-                  accept="image/jpeg,image/png,image/webp"
-                  className="hidden"
-                  onChange={handleFileUpload}
-                />
-                <button
-                  type="button"
-                  disabled={isUploading}
-                  onClick={() => uploadInputRef.current?.click()}
-                  className="bg-[#5C2434] hover:bg-[#451A26] text-white px-5 py-2.5 rounded-xl font-medium flex items-center gap-2 transition disabled:opacity-50"
-                >
-                  {isUploading ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin"/>
-                      <span>Завантаження... {uploadProgress}%</span>
-                    </>
-                  ) : (
-                    <>
-                      <Plus className="w-4 h-4"/>
-                      <span>Довантажити фото</span>
-                    </>
-                  )}
-                </button>
+              <div className="flex flex-col mb-6">
+                <div className="flex items-center justify-between">
+                  <h2 className="text-xl font-semibold text-brand-text">Фотографии</h2>
+                  <input
+                    ref={uploadInputRef}
+                    type="file"
+                    multiple
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={handleFileUpload}
+                  />
+                  <button
+                    type="button"
+                    disabled={isUploading}
+                    onClick={() => uploadInputRef.current?.click()}
+                    className="bg-[#5C2434] hover:bg-[#451A26] text-white px-5 py-2.5 rounded-xl font-medium flex items-center gap-2 transition disabled:opacity-50"
+                  >
+                    {isUploading ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin"/>
+                        <span>Завантаження... {uploadProgress}%</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4"/>
+                        <span>Довантажити фото</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+
+                {isUploading && uploadStats.total > 0 && (
+                  <div className="mt-4 p-4 rounded-xl border border-brand-primary/20 bg-brand-primary/5">
+                    <div className="flex items-center justify-between mb-2">
+                      <span className="text-sm font-semibold text-brand-text">
+                        Загальний прогрес: {uploadProgress}% ({uploadStats.uploaded} / {uploadStats.total} фото)
+                      </span>
+                    </div>
+                    <div className="w-full h-2 bg-brand-border rounded-full overflow-hidden mb-2">
+                      <div 
+                        className="h-full bg-brand-primary transition-all duration-300" 
+                        style={{ width: `${uploadProgress}%` }}
+                      />
+                    </div>
+                    <p className="text-xs text-brand-muted font-medium">
+                      ⚠️ Будь ласка, не закривайте вкладку до завершення завантаження.
+                    </p>
+                  </div>
+                )}
               </div>
               
               {/* Sections Tabs */}

@@ -17,6 +17,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       name: user.name,
       studioName: user.studioName,
       createdAt: user.createdAt,
+      subscriptionTier: user.subscriptionTier,
     });
   } catch (error) {
     return handleApiError(error);
