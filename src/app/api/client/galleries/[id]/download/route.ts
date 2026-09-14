@@ -2,9 +2,9 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { PassThrough, Readable } from "stream";
 import { getS3ObjectNodeStream } from "@/lib/s3";
-import { createRequire } from "module";
 
-const require = createRequire(import.meta.url);
+import * as archiverModule from "archiver";
+const archiver = (archiverModule as any).default || archiverModule;
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,7 +23,6 @@ async function createZipArchive(options = { zlib: { level: 0 } }): Promise<any> 
   if (typeof fn === "function") return fn("zip", options);
 
   // Fallback
-  const archiver = require("archiver");
   return archiver("zip", options);
 }
 
