@@ -38,7 +38,12 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       throw ApiError.badRequest("Stripe customer not found");
     }
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
+    const origin = req.headers.get("origin");
+    const host = req.headers.get("host");
+    const protocol = req.headers.get("x-forwarded-proto") || "https";
+    const dynamicUrl = origin || (host ? `${protocol}://${host}` : null);
+    
+    const appUrl = process.env.NEXT_PUBLIC_APP_URL || dynamicUrl || "http://localhost:3000";
 
     // 3. Создаём сессию портала
     const portalSession = await stripe.billingPortal.sessions.create({

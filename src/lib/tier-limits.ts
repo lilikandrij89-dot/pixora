@@ -1,4 +1,4 @@
-﻿export type SubscriptionTier = "FREE" | "PRO" | "STUDIO";
+export type SubscriptionTier = "FREE" | "PRO" | "STUDIO";
 
 export interface TierFeatures {
   storageLimitBytes: number;
@@ -17,7 +17,7 @@ export const TIER_CONFIG: Record<SubscriptionTier, TierFeatures> = {
     canCustomWatermark: false,
     canRemoveBranding: false,
     canOriginalDownload: false,
-    priorityZip: false,
+    priorityZip: true,
     customDomain: false,
   },
   PRO: {
@@ -26,7 +26,7 @@ export const TIER_CONFIG: Record<SubscriptionTier, TierFeatures> = {
     canCustomWatermark: true,
     canRemoveBranding: true,
     canOriginalDownload: true,
-    priorityZip: false,
+    priorityZip: true,
     customDomain: false,
   },
   STUDIO: {

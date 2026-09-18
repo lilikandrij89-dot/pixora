@@ -165,6 +165,10 @@ export default function BillingPage() {
                 <Check className="w-5 h-5 text-green-500 shrink-0" />
                 <span>Стандартний брендинг</span>
               </li>
+              <li className="flex items-start gap-3 text-brand-text">
+                <Check className="w-5 h-5 text-green-500 shrink-0" />
+                <span>Швидка генерація ZIP</span>
+              </li>
             </ul>
 
             <button
@@ -209,6 +213,10 @@ export default function BillingPage() {
               <li className="flex items-start gap-3 text-white">
                 <Check className="w-5 h-5 text-green-400 shrink-0" />
                 <span>Завантаження оригіналів без обмежень</span>
+              </li>
+              <li className="flex items-start gap-3 text-white">
+                <Check className="w-5 h-5 text-green-400 shrink-0" />
+                <span>Швидка генерація ZIP</span>
               </li>
             </ul>
 

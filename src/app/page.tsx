@@ -244,6 +244,10 @@ export default async function LandingPage() {
                   <Check className="w-5 h-5 text-green-500 shrink-0" />
                   <span>Стандартний брендинг</span>
                 </li>
+                <li className="flex items-start gap-3 text-stone-700">
+                  <Check className="w-5 h-5 text-green-500 shrink-0" />
+                  <span>Швидка генерація ZIP</span>
+                </li>
               </ul>
               
               <Link href={user ? "/admin/billing" : "/register"} className="block w-full py-4 rounded-xl font-bold text-center bg-stone-100 text-stone-800 hover:bg-stone-200 transition-colors">
@@ -280,6 +284,10 @@ export default async function LandingPage() {
                 <li className="flex items-start gap-3 text-white">
                   <Check className="w-5 h-5 text-green-400 shrink-0" />
                   <span>Завантаження оригіналів</span>
+                </li>
+                <li className="flex items-start gap-3 text-white">
+                  <Check className="w-5 h-5 text-green-400 shrink-0" />
+                  <span>Швидка генерація ZIP</span>
                 </li>
               </ul>
 
