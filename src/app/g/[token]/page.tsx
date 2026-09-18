@@ -19,6 +19,9 @@ import {
   AtSign,
   Phone,
   Globe,
+  Instagram,
+  Play,
+  UploadCloud,
   Monitor,
   Mail,
   Cloud
@@ -709,159 +712,172 @@ export default function ClientGalleryPage() {
   return (
     <div className="min-h-screen bg-brand-bg font-sans">
 
-      {/* Clean Header based on Screenshot 1 */}
-      <div className="pt-8 px-6 max-w-[1400px] mx-auto">
-        <div className="flex items-center gap-3 mb-6">
-          {data.photographer.logoUrl ? (
-            <img src={data.photographer.logoUrl} className="h-8 object-contain" alt={photographerName} />
-          ) : data.photographer.avatarUrl ? (
-            <img src={data.photographer.avatarUrl} className="w-8 h-8 rounded-full object-cover" alt={photographerName} />
+  return (
+    <div className="min-h-screen bg-brand-bg font-sans flex flex-col xl:flex-row">
+      {/* Ліва колонка: Hero + Grid */}
+      <div className="flex-1 min-w-0 flex flex-col">
+        {/* Hero Section */}
+        <div className="relative h-[60vh] min-h-[400px] flex items-end">
+          {data.coverUrl ? (
+            <img src={data.coverUrl} alt={data.title} className="absolute inset-0 w-full h-full object-cover" />
           ) : (
-            <div className="w-8 h-8 rounded-full bg-brand-primary text-white font-bold flex items-center justify-center text-xs">
-              {(photographerName || "?").charAt(0).toUpperCase()}
+            <div className="absolute inset-0 w-full h-full bg-neutral-900" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/60" />
+
+          {/* Top Bar inside Hero */}
+          <div className="absolute top-0 left-0 right-0 p-6 md:p-8 flex items-center justify-between z-10">
+            <div className="flex items-center gap-3">
+              {data.photographer.logoUrl ? (
+                <img src={data.photographer.logoUrl} className="h-8 object-contain" alt={photographerName} />
+              ) : (
+                <span className="text-white font-serif font-bold tracking-widest text-xl drop-shadow-md">PIXORA</span>
+              )}
+              <span className="text-white/60 text-sm hidden md:inline-block ml-4 drop-shadow-md">
+                Галереї / {data.title}
+              </span>
             </div>
-          )}
-          {!data.photographer.logoUrl && (
-             <span className="text-brand-text font-serif font-bold tracking-widest text-lg">PIXORA</span>
-          )}
+          </div>
+
+          {/* Hero Content */}
+          <div className="relative z-10 w-full p-6 md:p-12 pb-10 flex items-end justify-between">
+            <div>
+              <h1 className="text-white font-serif text-4xl sm:text-5xl md:text-6xl mb-4 font-bold drop-shadow-lg leading-tight">{data.title}</h1>
+              <p className="text-white/80 text-sm md:text-base font-medium drop-shadow-md flex items-center gap-2">
+                {shootDateStr || "Фотогалерея"} {data.clientName && `— ${data.clientName}`}
+              </p>
+              <p className="text-white/60 text-xs mt-2 max-w-xl">
+                Найкращі емоції, щирі моменти та любов у кожному кадрі.
+              </p>
+            </div>
+            
+            <div className="hidden md:flex flex-col items-end">
+               <div className="text-white/80 text-sm font-semibold mb-2">
+                 1 / {data.totalPhotos} <span className="ml-2">→</span>
+               </div>
+            </div>
+          </div>
         </div>
 
-        <h1 className="text-brand-primary font-serif text-3xl sm:text-4xl md:text-5xl mb-4 font-medium">{data.title}</h1>
-
-        {data.maxSelectionCount !== null ? (
-          <div className="flex flex-col gap-2 max-w-sm mb-8">
-            <div className="flex items-center gap-2 text-brand-primary text-sm font-semibold">
-              <Heart className="w-4 h-4 fill-current" />
-              <span>{selectedIds.size} з {data.maxSelectionCount}</span>
+        {/* Filters & Tabs */}
+        <div className="sticky top-0 z-40 bg-brand-bg/95 backdrop-blur-md pt-6 pb-4 border-b border-brand-border shadow-sm px-6 md:px-12">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2 overflow-x-auto w-full scrollbar-hide">
+              <button
+                onClick={() => setActiveSection("all")}
+                className={`px-6 py-2.5 rounded-full text-sm font-bold transition whitespace-nowrap border ${
+                  activeSection === "all"
+                    ? "bg-brand-primary text-white border-brand-primary shadow-md"
+                    : "bg-white text-brand-text border-brand-border hover:border-brand-primary/50"
+                }`}
+              >
+                Усі
+              </button>
+              <button
+                onClick={() => setActiveSection("favorites")}
+                className={`px-6 py-2.5 rounded-full text-sm font-bold transition whitespace-nowrap flex items-center gap-2 border ${
+                  activeSection === "favorites"
+                    ? "bg-brand-primary text-white border-brand-primary shadow-md"
+                    : "bg-white text-brand-text border-brand-border hover:border-brand-primary/50"
+                }`}
+              >
+                <Heart className="w-4 h-4" /> Обрані
+              </button>
+              
+              {sections.map((s) => (
+                <button key={s.id} onClick={() => setActiveSection(s.id)}
+                  className={`px-6 py-2.5 rounded-full text-sm font-bold transition whitespace-nowrap border ${
+                    activeSection === s.id
+                      ? "bg-brand-primary text-white border-brand-primary shadow-md"
+                      : "bg-white text-brand-text border-brand-border hover:border-brand-primary/50"
+                  }`}>
+                  {s.title}
+                </button>
+              ))}
             </div>
-            <div className="h-1.5 w-full bg-brand-border rounded-full overflow-hidden">
+          </div>
+        </div>
+
+        {/* Photo Grid */}
+        <div className="px-6 md:px-12 py-8 pb-32">
+          {sections.length > 0 && activeSection === "all" ? (
+            <div className="space-y-12">
+              {sections.map((section) => {
+                const sp = data.photos.filter((p) => p.sectionId === section.id);
+                if (sp.length === 0) return null;
+                return (
+                  <div key={section.id} ref={(el) => { sectionRefs.current[section.id] = el; }}>
+                    <h2 className="text-2xl font-serif font-bold text-brand-text mb-6">{section.title}</h2>
+                    <PhotoGrid photos={sp} allPhotos={data.photos} selectedIds={selectedIds} onToggle={toggleFavorite} onOpen={setLightboxIndex} />
+                  </div>
+                );
+              })}
+              {(() => {
+                const un = data.photos.filter((p) => !p.sectionId);
+                if (!un.length) return null;
+                return (
+                  <div>
+                    <h2 className="text-2xl font-serif font-bold text-brand-text mb-6">Інші фото</h2>
+                    <PhotoGrid photos={un} allPhotos={data.photos} selectedIds={selectedIds} onToggle={toggleFavorite} onOpen={setLightboxIndex} />
+                  </div>
+                );
+              })()}
+            </div>
+          ) : displayPhotos.length === 0 ? (
+            <p className="text-center text-brand-muted py-20 font-medium">Немає фотографій у цьому розділі</p>
+          ) : (
+            <PhotoGrid photos={displayPhotos} allPhotos={data.photos} selectedIds={selectedIds} onToggle={toggleFavorite} onOpen={setLightboxIndex} />
+          )}
+        </div>
+      </div>
+
+      {/* Права колонка: Дії (Sidebar) */}
+      <div className="w-full xl:w-[380px] bg-white border-l border-brand-border flex flex-col p-8 shrink-0">
+        <h3 className="text-xl font-serif font-bold text-brand-text mb-1">Замовити галерею</h3>
+        <div className="text-3xl font-bold text-brand-text mb-4">$49</div>
+        <p className="text-sm text-brand-muted mb-8 border-b border-brand-border pb-8">
+          Доступ до всіх фото<br/>
+          + завантаження в HD
+        </p>
+
+        <button className="w-full bg-brand-primary hover:bg-brand-primary-hover text-white py-3.5 rounded-xl font-bold mb-4 shadow-sm transition-colors">
+          Оплатити
+        </button>
+        <button className="w-full bg-white border-2 border-brand-border hover:border-brand-primary text-brand-text py-3.5 rounded-xl font-bold transition-colors flex items-center justify-center gap-2">
+          <UploadCloud className="w-5 h-5" />
+          Поділитися галереєю
+        </button>
+
+        {data.maxSelectionCount !== null && (
+          <div className="mt-8 p-6 bg-brand-bg rounded-2xl">
+            <div className="flex items-center justify-between text-brand-text text-sm font-bold mb-2">
+              <span className="flex items-center gap-2"><Heart className="w-4 h-4 fill-current text-brand-primary"/> Відбір</span>
+              <span>{selectedIds.size} / {data.maxSelectionCount}</span>
+            </div>
+            <div className="h-1.5 w-full bg-brand-border rounded-full overflow-hidden mb-4">
               <div 
                 className="h-full bg-brand-primary transition-all duration-300"
                 style={{ width: `${Math.min((selectedIds.size / data.maxSelectionCount) * 100, 100)}%` }}
               />
             </div>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 text-brand-primary text-sm font-semibold mb-8">
-            <Heart className="w-4 h-4 fill-current" />
-            <span>{selectedIds.size} обрано</span>
-          </div>
-        )}
-      </div>
-
-      {/* Filters & Tabs */}
-      <div className="sticky top-0 z-40 bg-brand-bg/95 backdrop-blur-md pt-4 pb-2 border-b border-brand-border shadow-sm mb-6">
-        <div className="max-w-[1400px] mx-auto px-4 md:px-6 flex flex-col sm:flex-row items-center gap-4 justify-between">
-          
-          <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0 scrollbar-hide">
-            <button
-              onClick={() => setActiveSection("all")}
-              className={`px-6 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap border ${
-                activeSection === "all"
-                  ? "bg-brand-primary text-white border-brand-primary shadow-md"
-                  : "bg-white text-brand-text border-brand-border hover:border-brand-primary/50"
-              }`}
-            >
-              Усі
-            </button>
-            <button
-              onClick={() => setActiveSection("favorites")}
-              className={`px-6 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap flex items-center gap-2 border ${
-                activeSection === "favorites"
-                  ? "bg-brand-primary text-white border-brand-primary shadow-md"
-                  : "bg-white text-brand-text border-brand-border hover:border-brand-primary/50"
-              }`}
-            >
-              <Heart className="w-4 h-4" /> Обрані
-            </button>
-            
-            {sections.map((s) => (
-              <button key={s.id} onClick={() => setActiveSection(s.id)}
-                className={`px-6 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap border ${
-                  activeSection === s.id
-                    ? "bg-brand-primary text-white border-brand-primary shadow-md"
-                    : "bg-white text-brand-text border-brand-border hover:border-brand-primary/50"
-                }`}>
-                {s.title}
+            {selectedIds.size > 0 && (
+              <button onClick={() => setShowContactsModal(true)} className="w-full bg-brand-text hover:bg-black text-white py-2.5 rounded-xl font-semibold text-sm transition-colors">
+                Завершити відбір
               </button>
-            ))}
+            )}
           </div>
-
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-             <div className="relative w-full sm:w-64">
-               <input type="text" placeholder="Пошук за назвою..." className="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-brand-border text-sm focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary" />
-               <svg className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-brand-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-             </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Photo Grid */}
-      <div className="max-w-[1400px] mx-auto px-4 py-8 pb-32">
-        {sections.length > 0 && activeSection === "all" ? (
-          <div className="space-y-12">
-            {sections.map((section) => {
-              const sp = data.photos.filter((p) => p.sectionId === section.id);
-              if (sp.length === 0) return null;
-              return (
-                <div key={section.id} ref={(el) => { sectionRefs.current[section.id] = el; }}>
-                  <h2 className="text-2xl font-bold text-brand-text mb-6 pb-3 border-b border-brand-border">{section.title}</h2>
-                  <PhotoGrid photos={sp} allPhotos={data.photos} selectedIds={selectedIds} onToggle={toggleFavorite} onOpen={setLightboxIndex} />
-                </div>
-              );
-            })}
-            {(() => {
-              const un = data.photos.filter((p) => !p.sectionId);
-              if (!un.length) return null;
-              return (
-                <div>
-                  <h2 className="text-2xl font-bold text-brand-text mb-6 pb-3 border-b border-brand-border">Інші фото</h2>
-                  <PhotoGrid photos={un} allPhotos={data.photos} selectedIds={selectedIds} onToggle={toggleFavorite} onOpen={setLightboxIndex} />
-                </div>
-              );
-            })()}
-          </div>
-        ) : displayPhotos.length === 0 ? (
-          <p className="text-center text-brand-muted py-20">Немає фотографій у цьому розділі</p>
-        ) : (
-          <PhotoGrid photos={displayPhotos} allPhotos={data.photos} selectedIds={selectedIds} onToggle={toggleFavorite} onOpen={setLightboxIndex} />
         )}
-      </div>
 
-      {/* Footer */}
-      <div className="border-t border-brand-border bg-white py-12 text-center px-6">
-        <div className="max-w-lg mx-auto">
-          <p className="text-brand-muted text-xs uppercase tracking-widest font-semibold mb-4">ЗАЛИШІТЬ ВІДГУК АБО НАПИШІТЬ НАМ</p>
-          <button onClick={() => setShowContactsModal(true)}
-            className="inline-flex items-center gap-2 bg-brand-primary hover:bg-brand-primary-hover text-white font-semibold px-8 py-3 rounded-full shadow-sm transition mb-12">
-            <MessageCircle className="w-4 h-4" /> Контакти
-          </button>
-          
-          <div className="flex flex-col items-center gap-3">
-            {data.photographer.logoUrl ? (
-              <img src={data.photographer.logoUrl} className="h-12 object-contain opacity-70" alt={photographerName} />
-            ) : data.photographer.avatarUrl ? (
-              <img src={data.photographer.avatarUrl} className="w-12 h-12 rounded-full opacity-80" alt={photographerName} />
-            ) : (
-              <img src="/logo.png" width={40} height={40} className="rounded-full shadow-sm opacity-60" alt="Pixora" />
-            )}
-            <p className="text-brand-muted text-xs font-medium">
-              {data.photographer.customFooter || `© ${new Date().getFullYear()} ${photographerName}. Всі права захищено.`}
-            </p>
-            {data.expiresAt && (
-              <p className="text-brand-muted/70 text-[10px] mt-1">
-                Фото зберігаються до {new Date(data.expiresAt).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })}
-              </p>
-            )}
-          </div>
-            {data.photographer.subscriptionTier === "FREE" || !data.photographer.subscriptionTier ? (
-              <div className="flex flex-col items-center gap-1 mt-4">
-                <a href="https://pixora.app" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 transition text-brand-muted text-[10px] font-semibold uppercase tracking-wider">
-                  <img src="/logo.png" width={14} height={14} alt="Pixora" className="opacity-80" />
-                  Powered by Pixora
-                </a>
-              </div>
-            ) : null}
+        <div className="mt-auto pt-12 flex flex-col items-center text-center">
+           <div className="w-32 h-32 bg-white border border-brand-border p-2 rounded-xl shadow-sm mb-4">
+             {/* Імітація QR коду */}
+             <div className="w-full h-full bg-brand-text/5 flex flex-wrap gap-1 p-2">
+                {Array.from({length: 16}).map((_, i) => <div key={i} className="w-4 h-4 bg-brand-text rounded-sm opacity-80" style={{opacity: Math.random()}}></div>)}
+             </div>
+           </div>
+           <p className="text-xs font-semibold text-brand-muted max-w-[180px]">
+             Скануйте QR-код щоб поділитися цією галереєю
+           </p>
         </div>
       </div>
 

@@ -186,79 +186,135 @@ export default function SettingsPage() {
   const limitGB = (limitNum / 1024 / 1024 / 1024).toFixed(0);
 
   return (
-    <div className="max-w-4xl mx-auto p-4 md:p-8 space-y-8 pb-32">
-      <div className="flex items-center justify-between">
-        <h1 className="text-3xl font-bold text-brand-text">Налаштування бренду</h1>
-        <button
-          onClick={handleSave}
-          disabled={saving}
-          className="flex items-center gap-2 bg-brand-primary hover:bg-brand-primary-hover text-white px-6 py-2.5 rounded-full font-semibold transition shadow-sm disabled:opacity-50"
-        >
-          {saving ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Save className="w-4 h-4" />}
-          {saving ? "Збереження..." : "Зберегти зміни"}
-        </button>
+    <div className="max-w-6xl mx-auto w-full">
+      <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-4">
+        <div>
+          <h1 className="text-3xl font-serif font-bold text-brand-text mb-2">Налаштування</h1>
+          <p className="text-brand-muted text-sm max-w-xl">
+            Керуйте профілем та налаштуваннями платформи
+          </p>
+        </div>
+        <div className="flex items-center gap-4">
+          <button
+            onClick={handleSave}
+            disabled={saving}
+            className="flex items-center gap-2 bg-brand-primary hover:bg-brand-primary-hover text-white px-6 py-2.5 rounded-xl font-semibold transition shadow-sm disabled:opacity-50"
+          >
+            {saving ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <Save className="w-4 h-4" />}
+            {saving ? "Збереження..." : "Зберегти зміни"}
+          </button>
+        </div>
       </div>
-      
+
       {saved && (
-        <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-2xl flex items-center gap-3">
+        <div className="bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-2xl flex items-center gap-3 mb-8">
           <CheckCircle2 className="w-5 h-5 text-green-500" /> Налаштування успішно збережено.
         </div>
       )}
 
-      {/* 1. Брендинг і логотип */}
-      <section className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-brand-border">
-        <h2 className="text-xl font-bold text-brand-text mb-6">Брендинг і логотип</h2>
-        
-        <div className="flex flex-col md:flex-row gap-8 items-start mb-8">
-          <div className="flex-1 flex flex-col items-center justify-center p-6 border-2 border-dashed border-brand-border rounded-2xl bg-brand-bg relative">
-            <h3 className="text-sm font-semibold text-brand-muted mb-4">Аватар фотографа</h3>
-            <div className="relative group cursor-pointer" onClick={() => avatarInputRef.current?.click()}>
+      {/* Tabs */}
+      <div className="flex items-center gap-6 mb-8 border-b border-brand-border pb-px overflow-x-auto">
+        {["Профіль", "Сповіщення", "Портал", "Безпека"].map((tab) => (
+          <button key={tab} className={`pb-3 text-sm font-semibold transition-colors whitespace-nowrap relative ${tab === "Профіль" ? "text-brand-primary" : "text-brand-muted hover:text-brand-text"}`}>
+            {tab}
+            {tab === "Профіль" && <span className="absolute bottom-0 left-0 w-full h-0.5 bg-brand-primary rounded-t-full"></span>}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Ліва колонка: Профіль компанії */}
+        <div className="bg-white rounded-3xl p-8 shadow-sm border border-brand-border h-fit">
+          <h2 className="text-xl font-serif font-bold text-brand-text mb-8">Профіль компанії / фотографа</h2>
+          
+          <div className="flex items-center gap-6 mb-8">
+            <div className="relative group cursor-pointer shrink-0" onClick={() => avatarInputRef.current?.click()}>
               {data.avatarUrl ? (
-                <img src={data.avatarUrl} alt="Avatar" className="w-24 h-24 rounded-full object-cover ring-4 ring-white shadow-md" />
+                <img src={data.avatarUrl} alt="Avatar" className="w-20 h-20 rounded-full object-cover ring-1 ring-brand-border shadow-sm" />
               ) : (
-                <div className="w-24 h-24 rounded-full bg-[#5C2434] text-white flex items-center justify-center text-3xl font-bold ring-4 ring-white shadow-md">
+                <div className="w-20 h-20 rounded-full bg-brand-bg text-brand-text flex items-center justify-center text-2xl font-bold ring-1 ring-brand-border shadow-sm">
                   {(data.studioName || data.name || "?").charAt(0).toUpperCase()}
                 </div>
               )}
               <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                <Camera className="w-6 h-6 text-white" />
+                <Camera className="w-5 h-5 text-white" />
               </div>
-              {uploadingAvatar && <div className="absolute inset-0 rounded-full bg-white/80 flex items-center justify-center"><div className="w-6 h-6 border-2 border-brand-primary border-t-transparent rounded-full animate-spin" /></div>}
+              {uploadingAvatar && <div className="absolute inset-0 rounded-full bg-white/80 flex items-center justify-center"><div className="w-5 h-5 border-2 border-brand-primary border-t-transparent rounded-full animate-spin" /></div>}
             </div>
             <input type="file" ref={avatarInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, "avatar")} />
-            <p className="text-xs text-brand-muted mt-3 text-center">Буде відображатися у клієнтських галереях</p>
+            
+            <div className="flex-1">
+              <h3 className="text-sm font-bold text-brand-text mb-1">{data.name || "Фотограф"}</h3>
+              <p className="text-xs text-brand-muted mb-3">Адміністратор</p>
+              <button onClick={() => avatarInputRef.current?.click()} className="text-xs font-semibold text-brand-primary bg-brand-primary/10 hover:bg-brand-primary/20 px-4 py-2 rounded-lg transition-colors">
+                Змінити фото
+              </button>
+            </div>
           </div>
 
-          <div className="flex-1 flex flex-col items-center justify-center p-6 border-2 border-dashed border-brand-border rounded-2xl bg-brand-bg relative">
-            <h3 className="text-sm font-semibold text-brand-muted mb-4">Логотип студії</h3>
-            <div className="relative group cursor-pointer w-full flex justify-center" onClick={() => logoInputRef.current?.click()}>
-              {data.logoUrl ? (
-                <img src={data.logoUrl} alt="Logo" className="max-h-24 object-contain" />
-              ) : (
-                <div className="w-24 h-24 rounded-2xl bg-white border border-brand-border flex items-center justify-center text-brand-muted shadow-sm">
-                  <ImageIcon className="w-8 h-8 opacity-50" />
-                </div>
-              )}
-              <div className="absolute inset-0 rounded-2xl bg-black/5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                <span className="bg-white/90 backdrop-blur text-brand-text text-xs px-3 py-1.5 rounded-full font-medium shadow-sm">Замінити</span>
+          <div className="space-y-5">
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-brand-muted mb-2">Назва компанії</label>
+              <input type="text" value={data.studioName || ""} onChange={(e) => handleChange("studioName", e.target.value)} className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-3 text-sm text-brand-text focus:outline-none focus:border-brand-primary transition-all" />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-brand-muted mb-2">Email</label>
+              <input type="email" value={data.name || ""} disabled className="w-full bg-brand-bg/50 border border-brand-border rounded-xl px-4 py-3 text-sm text-brand-muted cursor-not-allowed opacity-70" />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold uppercase tracking-wider text-brand-muted mb-2">Телефон</label>
+              <input type="tel" value={data.phone || ""} onChange={(e) => handleChange("phone", e.target.value)} placeholder="+380" className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-3 text-sm text-brand-text focus:outline-none focus:border-brand-primary transition-all" />
+            </div>
+          </div>
+        </div>
+
+        {/* Права колонка: Брендинг */}
+        <div className="bg-white rounded-3xl p-8 shadow-sm border border-brand-border h-fit">
+          <h2 className="text-xl font-serif font-bold text-brand-text mb-8">Брендинг і зовнішній вигляд</h2>
+          
+          <div className="mb-8">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-brand-muted mb-4">Логотип</label>
+            <div className="flex items-center gap-6">
+              <div className="w-32 h-16 rounded-xl border border-brand-border flex items-center justify-center bg-brand-bg relative overflow-hidden group cursor-pointer" onClick={() => logoInputRef.current?.click()}>
+                {data.logoUrl ? (
+                  <img src={data.logoUrl} alt="Logo" className="max-h-full max-w-full object-contain p-2" />
+                ) : (
+                  <span className="font-serif font-bold text-brand-text tracking-widest text-sm">PIXORA</span>
+                )}
+                <div className="absolute inset-0 bg-black/5 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                {uploadingLogo && <div className="absolute inset-0 bg-white/80 flex items-center justify-center"><div className="w-5 h-5 border-2 border-brand-primary border-t-transparent rounded-full animate-spin" /></div>}
               </div>
-              {uploadingLogo && <div className="absolute inset-0 rounded-2xl bg-white/80 flex items-center justify-center"><div className="w-6 h-6 border-2 border-brand-primary border-t-transparent rounded-full animate-spin" /></div>}
+              <input type="file" ref={logoInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, "logo")} />
+              <button onClick={() => logoInputRef.current?.click()} className="text-xs font-semibold text-brand-text border border-brand-border hover:border-brand-primary px-4 py-2 rounded-lg transition-colors">
+                Завантажити логотип
+              </button>
             </div>
-            <input type="file" ref={logoInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, "logo")} />
-            <p className="text-xs text-brand-muted mt-3 text-center">PNG з прозорим фоном</p>
           </div>
-        </div>
 
-        <div className="space-y-4">
-          <div>
-            <label className="block text-sm font-semibold text-brand-muted mb-1.5">Назва студії / бренду</label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none"><User className="w-5 h-5 text-brand-muted/60" /></div>
-              <input type="text" value={data.studioName || ""} onChange={(e) => handleChange("studioName", e.target.value)} placeholder="Наприклад, Alex Roshka Photography" className="w-full bg-brand-bg border border-brand-border rounded-xl pl-11 pr-4 py-3 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all" />
+          <div className="mb-8">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-brand-muted mb-4">Кольори</label>
+            <div className="flex gap-3">
+              {['#4A1525', '#FAF7F2', '#2D2D2D', '#D9D9D9'].map((color, i) => (
+                <div key={color} className={`w-10 h-10 rounded-full border-2 cursor-pointer transition-transform hover:scale-110 ${i === 0 ? "border-brand-text" : "border-transparent"}`} style={{ backgroundColor: color }}></div>
+              ))}
+              <div className="w-10 h-10 rounded-full border-2 border-dashed border-brand-border flex items-center justify-center text-brand-muted cursor-pointer hover:border-brand-primary hover:text-brand-primary transition-colors">
+                <Plus size={16} />
+              </div>
             </div>
           </div>
+
+          <div className="mb-8">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-brand-muted mb-4">Водяний знак</label>
+            <input type="text" placeholder="Текст водяного знака..." className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-3 text-sm text-brand-text focus:outline-none focus:border-brand-primary transition-all mb-4" />
+          </div>
+
+          <button onClick={handleSave} disabled={saving} className="w-full bg-brand-primary hover:bg-brand-primary-hover text-white py-3.5 rounded-xl font-semibold shadow-sm transition-colors flex justify-center items-center gap-2">
+            {saving ? <Loader2 className="w-5 h-5 animate-spin" /> : <Save className="w-5 h-5" />}
+            Зберегти зміни
+          </button>
         </div>
-      </section>
+      </div>
+      
 
       {/* 2. Контакти (Футер) */}
       <section className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-brand-border">
