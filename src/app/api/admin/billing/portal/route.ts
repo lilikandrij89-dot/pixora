@@ -43,7 +43,11 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     const protocol = request.headers.get("x-forwarded-proto") || "https";
     const dynamicUrl = origin || (host ? `${protocol}://${host}` : null);
     
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || dynamicUrl || "http://localhost:3000";
+    // Пріоритет: dynamicUrl (реальний хост) -> NEXT_PUBLIC_APP_URL -> localhost
+    let appUrl = dynamicUrl || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    if (appUrl.includes("localhost") && process.env.VERCEL_URL) {
+      appUrl = `https://${process.env.VERCEL_URL}`;
+    }
 
     // 3. Создаём сессию портала
     const portalSession = await stripe.billingPortal.sessions.create({

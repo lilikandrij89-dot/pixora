@@ -90,13 +90,18 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       });
     }
 
-    // Динамічно визначаємо URL, щоб уникнути редиректу на localhost на продакшені
+    // Динамічно визначаємо URL
     const origin = request.headers.get("origin");
     const host = request.headers.get("host");
     const protocol = request.headers.get("x-forwarded-proto") || "https";
     const dynamicUrl = origin || (host ? `${protocol}://${host}` : null);
     
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || dynamicUrl || "http://localhost:3000";
+    // Пріоритет: dynamicUrl (реальний хост) -> NEXT_PUBLIC_APP_URL -> localhost
+    // Це виправляє помилку, коли в Vercel забули поміняти NEXT_PUBLIC_APP_URL і він досі localhost
+    let appUrl = dynamicUrl || process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+    if (appUrl.includes("localhost") && process.env.VERCEL_URL) {
+      appUrl = `https://${process.env.VERCEL_URL}`;
+    }
     // 4. Создаём Checkout Session
     const session = await stripe.checkout.sessions.create({
       customer: stripeCustomerId,
