@@ -185,7 +185,7 @@ function PhotoGrid({ photos, allPhotos, selectedIds, onToggle, onOpen }: {
           
           return (
             <div key={photo.id} onClick={() => onOpen(globalIdx)}
-              className="break-inside-avoid relative rounded-xl overflow-hidden group bg-stone-100 shadow-sm hover:shadow-md transition-all duration-300 cursor-zoom-in">
+              className={`break-inside-avoid relative rounded-[20px] overflow-hidden group bg-white shadow-sm hover:shadow-md transition-all duration-300 cursor-zoom-in border-[3px] ${isFav ? "border-brand-primary" : "border-transparent"}`}>
               {srcUrl ? (
                 <img src={srcUrl} alt={photo.originalName} loading="lazy" decoding="async"
                   style={{ aspectRatio: photo.width && photo.height ? `${photo.width}/${photo.height}` : 'auto' }}
@@ -199,13 +199,13 @@ function PhotoGrid({ photos, allPhotos, selectedIds, onToggle, onOpen }: {
               <button
                 onClick={(e) => { e.stopPropagation(); onToggle(photo.id); }}
                 aria-label={isFav ? "Видалити з обраних" : "Додати до обраних"}
-                className={`absolute top-3 right-3 p-2.5 rounded-full backdrop-blur-md transition-all duration-300 ${
+                className={`absolute top-4 right-4 p-2 rounded-full transition-all duration-300 z-10 ${
                   isFav 
-                    ? "bg-white/90 text-[#5C2434] shadow-sm scale-100 opacity-100" 
-                    : "bg-black/20 text-white opacity-0 group-hover:opacity-100 hover:bg-black/40 scale-95 hover:scale-100"
+                    ? "text-brand-primary" 
+                    : "text-white/80 opacity-0 group-hover:opacity-100 hover:text-white"
                 }`}
               >
-                <Heart className={`w-4 h-4 ${isFav ? "fill-current" : ""}`} />
+                <Heart className={`w-6 h-6 ${isFav ? "fill-brand-primary" : "drop-shadow-md"}`} />
               </button>
             </div>
           );
@@ -709,67 +709,92 @@ export default function ClientGalleryPage() {
   return (
     <div className="min-h-screen bg-brand-bg font-sans">
 
-      {/* Hero */}
-      <div className="relative h-[55vh] min-h-[320px] flex items-end overflow-hidden">
-        <div className="absolute top-6 left-6 md:left-8 z-10 flex items-center gap-3">
+      {/* Clean Header based on Screenshot 1 */}
+      <div className="pt-8 px-6 max-w-[1400px] mx-auto">
+        <div className="flex items-center gap-3 mb-6">
           {data.photographer.logoUrl ? (
-            <img src={data.photographer.logoUrl} className="h-10 object-contain drop-shadow-md" alt={photographerName} />
+            <img src={data.photographer.logoUrl} className="h-8 object-contain" alt={photographerName} />
           ) : data.photographer.avatarUrl ? (
-            <img src={data.photographer.avatarUrl} className="w-10 h-10 rounded-full ring-2 ring-white/30 object-cover shadow-md" alt={photographerName} />
+            <img src={data.photographer.avatarUrl} className="w-8 h-8 rounded-full object-cover" alt={photographerName} />
           ) : (
-            <div className="w-10 h-10 rounded-full bg-[#5C2434] text-white font-bold flex items-center justify-center ring-2 ring-white/30 shadow-md text-sm">
+            <div className="w-8 h-8 rounded-full bg-brand-primary text-white font-bold flex items-center justify-center text-xs">
               {(photographerName || "?").charAt(0).toUpperCase()}
             </div>
           )}
           {!data.photographer.logoUrl && (
-             <span className="text-white font-semibold text-sm drop-shadow-md">{photographerName}</span>
+             <span className="text-brand-text font-serif font-bold tracking-widest text-lg">PIXORA</span>
           )}
         </div>
 
-        {data.coverUrl && <img src={data.coverUrl} alt={data.title} className="absolute inset-0 w-full h-full object-cover" />}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#181113] via-[#181113]/60 to-black/30" />
+        <h1 className="text-brand-primary font-serif text-3xl sm:text-4xl md:text-5xl mb-4 font-medium">{data.title}</h1>
 
-        <div className="relative w-full px-6 md:px-10 py-10 max-w-7xl mx-auto">
-          {data.expiresAt && (
-            <div className="inline-flex items-center gap-2 bg-black/30 backdrop-blur-md text-white/80 text-xs px-3 py-1 rounded-full mb-4">
-              <Clock className="w-3 h-3" /> Доступ активний до {new Date(data.expiresAt).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })}
+        {data.maxSelectionCount !== null ? (
+          <div className="flex flex-col gap-2 max-w-sm mb-8">
+            <div className="flex items-center gap-2 text-brand-primary text-sm font-semibold">
+              <Heart className="w-4 h-4 fill-current" />
+              <span>{selectedIds.size} з {data.maxSelectionCount}</span>
             </div>
-          )}
-          <p className="text-white/60 text-xs uppercase tracking-widest font-semibold mb-2">{shootDateStr || "Фотогалерея"}</p>
-          <h1 className="text-white text-4xl md:text-5xl font-bold mb-3 drop-shadow-md leading-tight">{data.title}</h1>
-          {data.clientName && <p className="text-white/60 text-sm mb-5">Для: {data.clientName}</p>}
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="bg-white/10 backdrop-blur-md text-white border border-white/20 px-3 py-1.5 rounded-full text-xs font-semibold">{data.totalPhotos} фото</span>
-              {data.maxSelectionCount && (
-                <span className="bg-white/10 backdrop-blur-md text-white border border-white/20 px-3 py-1.5 rounded-full text-xs font-semibold">
-                  Ліміт: {selectedIds.size} / {data.maxSelectionCount}
-                </span>
-              )}
-            </div>
-        </div>
-      </div>
-
-      {/* Sticky Section Tabs */}
-      {allTabs.length > 1 && (
-        <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-brand-border shadow-sm">
-          <div className="max-w-7xl mx-auto px-4 overflow-x-auto">
-            <div className="flex items-center justify-between min-w-max w-full">
-              <div className="flex gap-1 py-2">
-                {allTabs.map((s) => (
-                  <button key={s.id} onClick={() => scrollToSection(s.id)}
-                    className={`px-5 py-2 rounded-full text-sm font-medium transition whitespace-nowrap ${
-                      activeSection === s.id
-                        ? "bg-brand-primary text-white shadow-sm"
-                        : "text-brand-muted hover:text-brand-text hover:bg-brand-bg"
-                    }`}>
-                    {s.label}
-                  </button>
-                ))}
-              </div>
+            <div className="h-1.5 w-full bg-brand-border rounded-full overflow-hidden">
+              <div 
+                className="h-full bg-brand-primary transition-all duration-300"
+                style={{ width: `${Math.min((selectedIds.size / data.maxSelectionCount) * 100, 100)}%` }}
+              />
             </div>
           </div>
+        ) : (
+          <div className="flex items-center gap-2 text-brand-primary text-sm font-semibold mb-8">
+            <Heart className="w-4 h-4 fill-current" />
+            <span>{selectedIds.size} обрано</span>
+          </div>
+        )}
+      </div>
+
+      {/* Filters & Tabs */}
+      <div className="sticky top-0 z-40 bg-brand-bg/95 backdrop-blur-md pt-4 pb-2 border-b border-brand-border shadow-sm mb-6">
+        <div className="max-w-[1400px] mx-auto px-4 md:px-6 flex flex-col sm:flex-row items-center gap-4 justify-between">
+          
+          <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0 scrollbar-hide">
+            <button
+              onClick={() => setActiveSection("all")}
+              className={`px-6 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap border ${
+                activeSection === "all"
+                  ? "bg-brand-primary text-white border-brand-primary shadow-md"
+                  : "bg-white text-brand-text border-brand-border hover:border-brand-primary/50"
+              }`}
+            >
+              Усі
+            </button>
+            <button
+              onClick={() => setActiveSection("favorites")}
+              className={`px-6 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap flex items-center gap-2 border ${
+                activeSection === "favorites"
+                  ? "bg-brand-primary text-white border-brand-primary shadow-md"
+                  : "bg-white text-brand-text border-brand-border hover:border-brand-primary/50"
+              }`}
+            >
+              <Heart className="w-4 h-4" /> Обрані
+            </button>
+            
+            {sections.map((s) => (
+              <button key={s.id} onClick={() => setActiveSection(s.id)}
+                className={`px-6 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap border ${
+                  activeSection === s.id
+                    ? "bg-brand-primary text-white border-brand-primary shadow-md"
+                    : "bg-white text-brand-text border-brand-border hover:border-brand-primary/50"
+                }`}>
+                {s.title}
+              </button>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-3 w-full sm:w-auto">
+             <div className="relative w-full sm:w-64">
+               <input type="text" placeholder="Пошук за назвою..." className="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-brand-border text-sm focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary" />
+               <svg className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-brand-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+             </div>
+          </div>
         </div>
-      )}
+      </div>
 
       {/* Photo Grid */}
       <div className="max-w-[1400px] mx-auto px-4 py-8 pb-32">

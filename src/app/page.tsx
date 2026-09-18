@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { getServerUser } from "@/lib/auth";
-import { Check, Star, Zap, Heart, Download, ShieldCheck, Smartphone, Lock, Camera, Palette, User, UploadCloud, Link as LinkIcon, Image as ImageIcon } from "lucide-react";
+import { Check, Star, Zap, Heart, Download, ShieldCheck, Smartphone, Lock, Camera, Palette, User, UploadCloud, Link as LinkIcon, Image as ImageIcon, ArrowRight } from "lucide-react";
 import GalleryShowcase from "@/components/landing/GalleryShowcase";
 import LandingHeader from "@/components/landing/LandingHeader";
 import { Caveat } from "next/font/google";
@@ -17,44 +17,55 @@ export default async function LandingPage() {
       <LandingHeader user={user} />
 
       {/* HERO SECTION */}
-      <section id="hero" className="relative pt-36 pb-20 px-4 sm:px-6 lg:px-8 scroll-mt-24 overflow-hidden">
+      <section id="hero" className="relative pt-36 pb-32 px-4 sm:px-6 lg:px-8 scroll-mt-24 overflow-hidden bg-brand-primary">
         {/* Background Image & Overlay */}
         <div className="absolute inset-0 z-0 pointer-events-none">
           <Image 
             src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=2000&q=80" 
             alt="Hero background" 
             fill
-            className="object-cover object-center"
+            className="object-cover object-center mix-blend-overlay opacity-40"
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-[#FAF7F2]/95 via-[#FAF7F2]/85 to-[#FAF7F2]"></div>
+          <div className="absolute inset-0 bg-gradient-to-r from-[#2B0C15]/90 to-transparent"></div>
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto text-center">
+        <div className="relative z-10 max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between">
           
-          <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-stone-900 leading-tight mb-8 max-w-5xl mx-auto">
-            Віддавайте фотографії клієнтам красиво, швидко та без втрати якості 
-            <span className={`block md:inline-block ${caveat.className} text-[#4A1525] text-6xl md:text-7xl lg:text-8xl -rotate-2 transform mt-2 md:mt-0 md:ml-4 font-normal`}>
-              з Pixora
-            </span>
-          </h1>
-          
-          <p className="text-xl md:text-2xl text-stone-600 max-w-3xl mx-auto mb-12 leading-relaxed">
-            Створюйте брендовані персональні галереї, проводьте відбір на ретуш в один клік, захищайте роботи водяними знаками та монетизуйте свою творчість.
-          </p>
-          
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-20">
-            <Link href={user ? "/admin/galleries" : "/register"} className="w-full sm:w-auto bg-[#4A1525] hover:bg-[#380F1B] text-white px-8 py-4 rounded-full font-bold text-lg transition-all shadow-xl hover:shadow-2xl transform hover:-translate-y-1">
-              Створити галерею безкоштовно
-            </Link>
-            <Link href="#demo" className="w-full sm:w-auto bg-white hover:bg-stone-50 text-stone-800 border-2 border-stone-200 hover:border-stone-300 px-8 py-4 rounded-full font-bold text-lg transition-all">
-              Переглянути демо-галерею
-            </Link>
+          <div className="md:w-1/2 text-left pt-12 md:pt-24">
+            <h1 className="text-5xl md:text-6xl lg:text-7xl font-serif font-medium text-white leading-tight mb-6">
+              Краще, ніж просто фотографії
+            </h1>
+            
+            <p className="text-xl md:text-2xl text-brand-border/80 mb-10 leading-relaxed font-light">
+              Стильні галереї, зручний відбір,
+              <br />
+              автоматичний експорт у Lightroom
+            </p>
+            
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              <Link href={user ? "/admin/galleries" : "/register"} className="w-full sm:w-auto bg-brand-bg hover:bg-white text-brand-primary px-8 py-4 rounded-full font-bold text-base transition-colors shadow-lg flex items-center justify-center gap-2">
+                Створити галерею <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link href="#demo" className="w-full sm:w-auto bg-transparent hover:bg-white/10 text-white border border-white/30 px-8 py-4 rounded-full font-medium text-base transition-colors text-center">
+                Дізнатись більше
+              </Link>
+            </div>
           </div>
 
-          <div id="demo" className="relative max-w-5xl mx-auto">
-            <div className="absolute inset-0 bg-gradient-to-b from-[#4A1525]/10 to-transparent blur-3xl rounded-full -z-10 transform -translate-y-10"></div>
-            <GalleryShowcase />
+          {/* Decorative Circle from Screenshot 1 */}
+          <div className="md:w-1/2 mt-16 md:mt-0 flex justify-center md:justify-end">
+            <div className="relative w-72 h-72 md:w-96 md:h-96 rounded-full border border-white/20 p-2 flex items-center justify-center shadow-2xl overflow-hidden bg-[#2B0C15]/50 backdrop-blur-sm">
+               <Image 
+                src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=800&q=80" 
+                alt="Showcase" 
+                fill
+                className="object-cover rounded-full mix-blend-overlay opacity-60"
+              />
+              <div className="relative z-10 text-white text-center flex flex-col items-center">
+                 <Camera className="w-16 h-16 mb-2 opacity-80" strokeWidth={1.5} />
+              </div>
+            </div>
           </div>
         </div>
       </section>

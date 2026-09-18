@@ -1,15 +1,18 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-primary: #5C2434;      /* Глубокий марсала / бордо */
-  --color-brand-primary-hover: #451A26;
-  --color-brand-sage: #7A846A;         /* Шалфейно-оливковый */
-  --color-brand-bg: #FAF4F0;           /* Тёплый нежный кремово-пудровый фон */
-  --color-brand-surface: #FFFFFF;      /* Фон карточек */
-  --color-brand-border: #EEDCD5;       /* Нежные бордово-песочные границы */
-  --color-brand-text: #2B181E;         /* Основной тёмный текст */
-  --color-brand-muted: #846F75;        /* Приглушённый второстепенный текст */
-  --color-brand-accent: #D98894;       /* Нежно-розовый акцент */
+  --color-brand-primary: #4A1525;
+  --color-brand-primary-hover: #3A101C;
+  --color-brand-sage: #7A846A;
+  --color-brand-bg: #FAF7F2;
+  --color-brand-surface: #FFFFFF;
+  --color-brand-border: #E8DFDA;
+  --color-brand-text: #2B181E;
+  --color-brand-muted: #846F75;
+  --color-brand-accent: #E5C3BE;
+  
+  --font-sans: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif), ui-serif, Georgia, serif;
 }
 
 body {

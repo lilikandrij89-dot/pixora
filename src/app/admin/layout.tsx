@@ -18,43 +18,42 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="flex items-center gap-8">
             {/* Логотип */}
             <Link href="/admin/galleries" className="flex items-center gap-3">
-              <img src="/logo.png" width={32} height={32} alt="Pixora" className="rounded-full shadow-sm" />
-              <span className="font-bold text-xl text-brand-text tracking-tight hidden sm:block">Pixora</span>
+              <img src="/logo.png" width={40} height={40} alt="Pixora" className="rounded-full shadow-sm" />
+              <span className="font-serif font-bold text-2xl text-brand-text tracking-widest hidden sm:block">PIXORA</span>
             </Link>
 
             {/* Десктопное меню */}
-            <nav className="hidden md:flex items-center gap-1">
-              <Link href="/admin/galleries" className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-brand-muted hover:text-brand-text hover:bg-brand-bg transition-colors">
-                <ImageIcon className="w-4 h-4" /> Мої галереї
+            <nav className="hidden md:flex items-center gap-6 ml-4">
+              <Link href="/admin/galleries" className="relative text-sm font-semibold text-brand-text py-2">
+                Мої галереї
+                <span className="absolute bottom-0 left-0 w-full h-0.5 bg-brand-primary rounded-t-full"></span>
               </Link>
-              <Link href="/admin/settings" className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold text-brand-muted hover:text-brand-text hover:bg-brand-bg transition-colors">
-                <Settings className="w-4 h-4" /> Налаштування бренду
+              <Link href="#" className="text-sm font-medium text-brand-muted hover:text-brand-text transition-colors py-2">
+                Клієнти
+              </Link>
+              <Link href="/admin/settings" className="text-sm font-medium text-brand-muted hover:text-brand-text transition-colors py-2">
+                Налаштування
               </Link>
             </nav>
           </div>
 
           <div className="flex items-center gap-4">
-            {/* Сховище (Индикатор) */}
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-brand-bg border border-brand-border rounded-full text-xs font-semibold text-brand-text">
-              <HardDrive className="w-3.5 h-3.5 text-brand-primary" />
-              <span>Диск</span>
-            </div>
-            
-            <div className="flex items-center gap-4 pl-4 border-l border-brand-border">
+            {/* User Profile Pill */}
+            <div className="flex items-center gap-3 bg-brand-primary text-white pl-1.5 pr-4 py-1.5 rounded-full shadow-sm cursor-pointer hover:bg-brand-primary-hover transition-colors">
               {user.avatarUrl ? (
-                <img src={user.avatarUrl} className="w-8 h-8 rounded-full object-cover ring-2 ring-brand-border" alt="Avatar" />
+                <img src={user.avatarUrl} className="w-8 h-8 rounded-full object-cover" alt="Avatar" />
               ) : (
-                <div className="w-8 h-8 rounded-full bg-[#5C2434] text-white flex items-center justify-center font-bold text-sm shadow-inner">
+                <div className="w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center font-bold text-sm">
                   {(user.studioName || user.name || "?").charAt(0).toUpperCase()}
                 </div>
               )}
-              
-              <form action="/api/auth/logout" method="POST">
-                <button type="submit" className="p-2 text-brand-muted hover:text-red-500 transition-colors" title="Вийти">
-                  <LogOut className="w-5 h-5" />
-                </button>
-              </form>
+              <span className="text-sm font-medium">{user.name?.split(' ')[0] || "Профіль"}</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="opacity-70"><path d="m6 9 6 6 6-6"/></svg>
             </div>
+            
+            <form action="/api/auth/logout" method="POST" className="hidden">
+              <button type="submit" id="logout-btn" />
+            </form>
           </div>
         </div>
 
