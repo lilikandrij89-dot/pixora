@@ -91,9 +91,9 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     // Динамічно визначаємо URL, щоб уникнути редиректу на localhost на продакшені
-    const origin = req.headers.get("origin");
-    const host = req.headers.get("host");
-    const protocol = req.headers.get("x-forwarded-proto") || "https";
+    const origin = request.headers.get("origin");
+    const host = request.headers.get("host");
+    const protocol = request.headers.get("x-forwarded-proto") || "https";
     const dynamicUrl = origin || (host ? `${protocol}://${host}` : null);
     
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || dynamicUrl || "http://localhost:3000";
