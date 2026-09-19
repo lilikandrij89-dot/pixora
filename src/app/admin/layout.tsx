@@ -24,7 +24,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           <div className="flex items-center gap-4">
             <div className="flex flex-col items-end mr-2">
               <span className="text-sm font-bold text-brand-text leading-tight">{user.name || "Фотограф"}</span>
-              <span className="text-xs font-medium text-brand-muted leading-tight">{user.role === "ADMIN" ? "Адміністратор" : "PRO"}</span>
+              <span className="text-xs font-medium text-brand-muted leading-tight">{user.subscriptionTier === "PRO" ? "PRO" : "Безкоштовний"}</span>
             </div>
             
             <div className="w-10 h-10 rounded-full border-2 border-brand-primary overflow-hidden shadow-sm">

@@ -132,7 +132,6 @@ export default function GalleriesDashboard() {
 
   return (
     <div className="min-h-screen bg-brand-bg text-brand-text font-sans p-6 md:p-10">
-      <div className="max-w-7xl mx-auto">
       <div className="max-w-7xl mx-auto w-full">
         {/* Header */}
         <div className="mb-8 flex flex-col md:flex-row md:items-end justify-between gap-4">

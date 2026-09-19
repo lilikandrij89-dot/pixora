@@ -19,8 +19,6 @@ import {
   AtSign,
   Phone,
   Globe,
-  Instagram,
-  Play,
   UploadCloud,
   Monitor,
   Mail,
@@ -708,9 +706,6 @@ export default function ClientGalleryPage() {
   const allTabs = [{ id: "all", label: "Всі фото" }, ...sections.map((s) => ({ id: s.id, label: s.title }))];
 
   const photographerName = data.photographer.studioName || data.photographer.name;
-
-  return (
-    <div className="min-h-screen bg-brand-bg font-sans">
 
   return (
     <div className="min-h-screen bg-brand-bg font-sans flex flex-col xl:flex-row">
