@@ -28,200 +28,200 @@ const apiData: Category[] = [
     id: "auth",
     name: "Authentication & Profile",
     endpoints: [
-      { id: "register", method: "POST", path: "/api/auth/register", description: "Регистрация нового фотографа", auth: "Public", req: '{
+      { id: "register", method: "POST", path: "/api/auth/register", description: "Регистрация нового фотографа", auth: "Public", req: `{
   "email": "user@example.com",
   "password": "securepassword",
   "name": "Иван Иванов"
-}', res: '{
+}`, res: `{
   "id": "uuid",
   "email": "user@example.com",
   "name": "Иван Иванов"
-}' },
-      { id: "login", method: "POST", path: "/api/auth/login", description: "Вход и установка сессионной куки", auth: "Public", req: '{
+}` },
+      { id: "login", method: "POST", path: "/api/auth/login", description: "Вход и установка сессионной куки", auth: "Public", req: `{
   "email": "user@example.com",
   "password": "securepassword"
-}', res: '{
+}`, res: `{
   "id": "uuid",
   "email": "user@example.com"
-}' },
-      { id: "logout", method: "POST", path: "/api/auth/logout", description: "Удаление сессионной куки", auth: "Session Cookie", res: '{ "success": true }' },
-      { id: "me", method: "GET", path: "/api/auth/me", description: "Получение данных текущего пользователя", auth: "Session Cookie", res: '{
+}` },
+      { id: "logout", method: "POST", path: "/api/auth/logout", description: "Удаление сессионной куки", auth: "Session Cookie", res: `{ "success": true }` },
+      { id: "me", method: "GET", path: "/api/auth/me", description: "Получение данных текущего пользователя", auth: "Session Cookie", res: `{
   "id": "uuid",
   "email": "user@example.com",
   "tier": "PRO"
-}' },
-      { id: "profile-get", method: "GET", path: "/api/admin/profile", description: "Получить профиль фотографа (настройки, контакты, соцсети)", auth: "Session Cookie", res: '{
+}` },
+      { id: "profile-get", method: "GET", path: "/api/admin/profile", description: "Получить профиль фотографа (настройки, контакты, соцсети)", auth: "Session Cookie", res: `{
   "name": "Иван Иванов",
   "bio": "Свадебный фотограф",
   "instagram": "@ivan_photo",
   "watermarkEnabled": true
-}' },
-      { id: "profile-patch", method: "PATCH", path: "/api/admin/profile", description: "Обновление профиля фотографа", auth: "Session Cookie", req: '{
+}` },
+      { id: "profile-patch", method: "PATCH", path: "/api/admin/profile", description: "Обновление профиля фотографа", auth: "Session Cookie", req: `{
   "name": "Иван Иванов",
   "bio": "Свадебный фотограф",
   "instagram": "@ivan_photo",
   "watermarkEnabled": true
-}', res: '{ "success": true }' },
-      { id: "upload-brand", method: "POST", path: "/api/admin/upload-brand-asset", description: "Загрузка ассетов бренда (аватар, лого, вотермарк)", auth: "Session Cookie", req: '// Формат: multipart/form-data
+}`, res: `{ "success": true }` },
+      { id: "upload-brand", method: "POST", path: "/api/admin/upload-brand-asset", description: "Загрузка ассетов бренда (аватар, лого, вотермарк)", auth: "Session Cookie", req: `// Формат: multipart/form-data
 // Поле "type": "avatar" | "logo" | "watermark"
 // Поле "file": <Файл изображения (JPEG, PNG, WEBP)>
 
 const formData = new FormData();
 formData.append("type", "avatar");
-formData.append("file", fileInput.files[0]);', res: '{
+formData.append("file", fileInput.files[0]);`, res: `{
   "url": "https://s3.amazonaws.com/.../avatar.jpg"
-}' },
+}` },
     ],
   },
   {
     id: "admin-galleries",
     name: "Admin Galleries",
     endpoints: [
-      { id: "get-galleries", method: "GET", path: "/api/admin/galleries", description: "Список всех галерей фотографа", auth: "Session Cookie", res: '[
+      { id: "get-galleries", method: "GET", path: "/api/admin/galleries", description: "Список всех галерей фотографа", auth: "Session Cookie", res: `[
   {
     "id": "uuid",
     "title": "Свадьба Анны",
     "status": "DRAFT",
     "coverUrl": "..."
   }
-]' },
-      { id: "create-gallery", method: "POST", path: "/api/admin/galleries", description: "Создание нового альбома/галереи", auth: "Session Cookie", req: '{
+]` },
+      { id: "create-gallery", method: "POST", path: "/api/admin/galleries", description: "Создание нового альбома/галереи", auth: "Session Cookie", req: `{
   "title": "Свадьба Анны и Джона",
   "clientName": "Anna & John",
   "date": "2024-08-15",
   "location": "Париж",
   "status": "DRAFT"
-}', res: '{
+}`, res: `{
   "id": "new-uuid",
   "title": "Свадьба Анны и Джона",
   "status": "DRAFT"
-}' },
-      { id: "get-gallery", method: "GET", path: "/api/admin/galleries/[id]", description: "Получить все детали галереи (вкл. фото и настройки)", auth: "Session Cookie", res: '{
+}` },
+      { id: "get-gallery", method: "GET", path: "/api/admin/galleries/[id]", description: "Получить все детали галереи (вкл. фото и настройки)", auth: "Session Cookie", res: `{
   "id": "uuid",
   "title": "Свадьба",
   "photos": [...],
   "settings": { "downloadEnabled": true }
-}' },
-      { id: "update-gallery", method: "PATCH", path: "/api/admin/galleries/[id]", description: "Обновить настройки галереи (публикация, смена обложки)", auth: "Session Cookie", req: '{
+}` },
+      { id: "update-gallery", method: "PATCH", path: "/api/admin/galleries/[id]", description: "Обновить настройки галереи (публикация, смена обложки)", auth: "Session Cookie", req: `{
   "status": "PUBLISHED",
   "coverUrl": "https://...",
   "settings": { "downloadEnabled": false }
-}', res: '{ "success": true }' },
-      { id: "delete-gallery", method: "DELETE", path: "/api/admin/galleries/[id]", description: "Удалить галерею и все её фотографии", auth: "Session Cookie", res: '{ "success": true }' },
-      { id: "analytics", method: "GET", path: "/api/admin/galleries/[id]/analytics", description: "Статистика просмотров и скачиваний", auth: "Session Cookie", res: '{
+}`, res: `{ "success": true }` },
+      { id: "delete-gallery", method: "DELETE", path: "/api/admin/galleries/[id]", description: "Удалить галерею и все её фотографии", auth: "Session Cookie", res: `{ "success": true }` },
+      { id: "analytics", method: "GET", path: "/api/admin/galleries/[id]/analytics", description: "Статистика просмотров и скачиваний", auth: "Session Cookie", res: `{
   "views": 142,
   "downloads": 5,
   "favorites": 12
-}' },
-      { id: "download", method: "GET", path: "/api/admin/galleries/[id]/download", description: "Скачать полный архив всех фото (генерация ZIP)", auth: "Session Cookie", res: '{
+}` },
+      { id: "download", method: "GET", path: "/api/admin/galleries/[id]/download", description: "Скачать полный архив всех фото (генерация ZIP)", auth: "Session Cookie", res: `{
   "downloadUrl": "https://s3.amazonaws.com/temp-zip-url.zip"
-}' },
-      { id: "sections", method: "POST", path: "/api/admin/galleries/[id]/sections", description: "Управление разделами (например: \"Утро невесты\", \"Банкет\")", auth: "Session Cookie", req: '{
+}` },
+      { id: "sections", method: "POST", path: "/api/admin/galleries/[id]/sections", description: "Управление разделами (например: \"Утро невесты\", \"Банкет\")", auth: "Session Cookie", req: `{
   "name": "Утро невесты"
-}', res: '{
+}`, res: `{
   "id": "section-uuid",
   "name": "Утро невесты"
-}' },
+}` },
     ],
   },
   {
     id: "photos",
     name: "Photos Management",
     endpoints: [
-      { id: "upload", method: "POST", path: "/api/admin/galleries/[id]/photos", description: "Прямая загрузка фотографий в галерею", auth: "Session Cookie", req: '// Формат: multipart/form-data
+      { id: "upload", method: "POST", path: "/api/admin/galleries/[id]/photos", description: "Прямая загрузка фотографий в галерею", auth: "Session Cookie", req: `// Формат: multipart/form-data
 // Поле "file": <Файл изображения (JPEG, PNG)>
 // Поле "sectionId" (опционально): <ID раздела>
 
 const formData = new FormData();
 formData.append("file", fileInput.files[0]);
-formData.append("sectionId", "uuid");', res: '{
+formData.append("sectionId", "uuid");`, res: `{
   "id": "photo-uuid",
   "url": "https://...",
   "filename": "IMG_001.jpg"
-}' },
-      { id: "upload-url", method: "POST", path: "/api/admin/galleries/[id]/photos/upload-url", description: "Генерация Presigned URL для прямой загрузки в S3 (для больших файлов)", auth: "Session Cookie", req: '{
+}` },
+      { id: "upload-url", method: "POST", path: "/api/admin/galleries/[id]/photos/upload-url", description: "Генерация Presigned URL для прямой загрузки в S3 (для больших файлов)", auth: "Session Cookie", req: `{
   "filename": "IMG_001.jpg",
   "contentType": "image/jpeg",
   "size": 5242880
-}', res: '{
+}`, res: `{
   "uploadUrl": "https://s3...",
   "photoId": "uuid"
-}' },
-      { id: "delete", method: "DELETE", path: "/api/admin/galleries/[id]/photos/[photoId]", description: "Удалить одно фото", auth: "Session Cookie", res: '{ "success": true }' },
-      { id: "batch-delete", method: "DELETE", path: "/api/admin/galleries/[id]/photos/batch", description: "Массовое удаление фотографий", auth: "Session Cookie", req: '{
+}` },
+      { id: "delete", method: "DELETE", path: "/api/admin/galleries/[id]/photos/[photoId]", description: "Удалить одно фото", auth: "Session Cookie", res: `{ "success": true }` },
+      { id: "batch-delete", method: "DELETE", path: "/api/admin/galleries/[id]/photos/batch", description: "Массовое удаление фотографий", auth: "Session Cookie", req: `{
   "photoIds": ["uuid-1", "uuid-2"]
-}', res: '{ "success": true, "deletedCount": 2 }' },
-      { id: "process", method: "POST", path: "/api/admin/galleries/[id]/photos/process", description: "Запуск фоновой обработки (наложение водяных знаков, ресайз)", auth: "Session Cookie", req: '{
+}`, res: `{ "success": true, "deletedCount": 2 }` },
+      { id: "process", method: "POST", path: "/api/admin/galleries/[id]/photos/process", description: "Запуск фоновой обработки (наложение водяных знаков, ресайз)", auth: "Session Cookie", req: `{
   "photoIds": ["uuid-1", "uuid-2"]
-}', res: '{ "jobId": "job-uuid", "status": "processing" }' },
+}`, res: `{ "jobId": "job-uuid", "status": "processing" }` },
     ],
   },
   {
     id: "client-access",
     name: "Client Access & Selections",
     endpoints: [
-      { id: "client-gallery", method: "GET", path: "/api/client/g/[accessToken]", description: "Публичные данные галереи по токену (для клиентов)", auth: "Token", res: '{
+      { id: "client-gallery", method: "GET", path: "/api/client/g/[accessToken]", description: "Публичные данные галереи по токену (для клиентов)", auth: "Token", res: `{
   "id": "uuid",
   "title": "Свадьба",
   "photographer": { "name": "Иван Иванов" },
   "photos": [...]
-}' },
-      { id: "client-lock", method: "POST", path: "/api/client/g/[accessToken]/lock", description: "Блокировка доступа клиентом (пин-код или пароль)", auth: "Token", req: '{
+}` },
+      { id: "client-lock", method: "POST", path: "/api/client/g/[accessToken]/lock", description: "Блокировка доступа клиентом (пин-код или пароль)", auth: "Token", req: `{
   "pin": "1234"
-}' },
-      { id: "client-photo-patch", method: "PATCH", path: "/api/client/g/[accessToken]/photos/[photoId]", description: "Лайк/Снятие лайка на фото (Добавление в избранное)", auth: "Token", req: '{
+}` },
+      { id: "client-photo-patch", method: "PATCH", path: "/api/client/g/[accessToken]/photos/[photoId]", description: "Лайк/Снятие лайка на фото (Добавление в избранное)", auth: "Token", req: `{
   "favorite": true
-}', res: '{ "success": true }' },
-      { id: "client-gallery-id", method: "GET", path: "/api/client/galleries/[id]", description: "Доступ к публичным данным по ID галереи", auth: "Public", res: '{
+}`, res: `{ "success": true }` },
+      { id: "client-gallery-id", method: "GET", path: "/api/client/galleries/[id]", description: "Доступ к публичным данным по ID галереи", auth: "Public", res: `{
   "title": "Свадьба"
-}' },
-      { id: "client-selections", method: "POST", path: "/api/client/galleries/[id]/selections", description: "Отправка финального отбора фото клиентом фотографу", auth: "Token", req: '{
+}` },
+      { id: "client-selections", method: "POST", path: "/api/client/galleries/[id]/selections", description: "Отправка финального отбора фото клиентом фотографу", auth: "Token", req: `{
   "clientName": "Anna",
   "clientEmail": "anna@example.com",
   "photoIds": ["uuid-1", "uuid-2"],
   "comment": "Сделайте теплее"
-}', res: '{ "success": true, "selectionId": "uuid" }' },
-      { id: "client-download", method: "GET", path: "/api/client/galleries/[id]/download", description: "Скачивание архива клиентом (учитывает настройки скачивания)", auth: "Token", res: '{ "downloadUrl": "https://..." }' },
-      { id: "client-download-token", method: "POST", path: "/api/client/galleries/[id]/download-token", description: "Генерация токена для безопасного скачивания (Anti-hotlink)", auth: "Token", req: '{
+}`, res: `{ "success": true, "selectionId": "uuid" }` },
+      { id: "client-download", method: "GET", path: "/api/client/galleries/[id]/download", description: "Скачивание архива клиентом (учитывает настройки скачивания)", auth: "Token", res: `{ "downloadUrl": "https://..." }` },
+      { id: "client-download-token", method: "POST", path: "/api/client/galleries/[id]/download-token", description: "Генерация токена для безопасного скачивания (Anti-hotlink)", auth: "Token", req: `{
   "email": "anna@example.com"
-}', res: '{ "token": "abc123xyz" }' },
+}`, res: `{ "token": "abc123xyz" }` },
       { id: "client-photo-dl", method: "GET", path: "/api/client/galleries/[id]/photos/[photoId]/download", description: "Скачивание отдельного фото клиентом", auth: "Token" },
-      { id: "admin-selections", method: "GET", path: "/api/admin/galleries/[id]/selections", description: "Получение списка клиентских выборок (панель админа)", auth: "Session Cookie", res: '[
+      { id: "admin-selections", method: "GET", path: "/api/admin/galleries/[id]/selections", description: "Получение списка клиентских выборок (панель админа)", auth: "Session Cookie", res: `[
   {
     "clientName": "Anna",
     "photoCount": 42,
     "status": "PENDING"
   }
-]' },
-      { id: "admin-sel-del", method: "DELETE", path: "/api/admin/galleries/[id]/selections/[selectionId]", description: "Удаление клиентской выборки", auth: "Session Cookie", res: '{ "success": true }' },
-      { id: "admin-sel-exp", method: "GET", path: "/api/admin/galleries/[id]/selections/[selectionId]/export", description: "Экспорт имен файлов для Lightroom (Копирование списка)", auth: "Session Cookie", res: '{
+]` },
+      { id: "admin-sel-del", method: "DELETE", path: "/api/admin/galleries/[id]/selections/[selectionId]", description: "Удаление клиентской выборки", auth: "Session Cookie", res: `{ "success": true }` },
+      { id: "admin-sel-exp", method: "GET", path: "/api/admin/galleries/[id]/selections/[selectionId]/export", description: "Экспорт имен файлов для Lightroom (Копирование списка)", auth: "Session Cookie", res: `{
   "filenames": ["IMG_001.jpg", "IMG_002.jpg"]
-}' },
+}` },
     ],
   },
   {
     id: "billing",
     name: "Billing & Webhooks",
     endpoints: [
-      { id: "checkout", method: "POST", path: "/api/admin/billing/checkout", description: "Создать Stripe Checkout Session для оплаты", auth: "Session Cookie", req: '{
+      { id: "checkout", method: "POST", path: "/api/admin/billing/checkout", description: "Создать Stripe Checkout Session для оплаты", auth: "Session Cookie", req: `{
   "tier": "PRO",
   "interval": "month"
-}', res: '{
+}`, res: `{
   "url": "https://checkout.stripe.com/..."
-}' },
-      { id: "portal", method: "POST", path: "/api/admin/billing/portal", description: "Генерация ссылки на Stripe Portal для управления картой", auth: "Session Cookie", res: '{
+}` },
+      { id: "portal", method: "POST", path: "/api/admin/billing/portal", description: "Генерация ссылки на Stripe Portal для управления картой", auth: "Session Cookie", res: `{
   "url": "https://billing.stripe.com/..."
-}' },
-      { id: "status", method: "GET", path: "/api/admin/billing/status", description: "Текущий статус подписки фотографа", auth: "Session Cookie", res: '{
+}` },
+      { id: "status", method: "GET", path: "/api/admin/billing/status", description: "Текущий статус подписки фотографа", auth: "Session Cookie", res: `{
   "tier": "PRO",
   "active": true,
   "expiresAt": "2024-12-31T00:00:00Z"
-}' },
-      { id: "sync-session", method: "POST", path: "/api/admin/billing/sync-session", description: "Синхронизация сессии после успешного возврата из Stripe", auth: "Session Cookie", res: '{ "success": true }' },
-      { id: "sync-storage", method: "POST", path: "/api/admin/billing/sync-storage", description: "Перерасчет и синхронизация использованного места (Storage)", auth: "Session Cookie", res: '{
+}` },
+      { id: "sync-session", method: "POST", path: "/api/admin/billing/sync-session", description: "Синхронизация сессии после успешного возврата из Stripe", auth: "Session Cookie", res: `{ "success": true }` },
+      { id: "sync-storage", method: "POST", path: "/api/admin/billing/sync-storage", description: "Перерасчет и синхронизация использованного места (Storage)", auth: "Session Cookie", res: `{
   "usedBytes": 10485760,
   "limitBytes": 107374182400
-}' },
+}` },
       { id: "stripe-webhook", method: "POST", path: "/api/webhooks/stripe", description: "Обработчик событий от Stripe (invoice.paid, etc)", auth: "Public" },
     ],
   }
