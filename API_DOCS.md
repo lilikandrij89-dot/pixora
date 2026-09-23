@@ -160,19 +160,90 @@ fetch('https://pixora-ashy-iota.vercel.app/api/admin/galleries', {
 ### Создать сессию оплаты (Checkout)
 - **URL**: `/api/admin/billing/checkout`
 - **Метод**: `POST`
-- **Request Body**:
-  ```json
-  {
-    "tier": "PRO"
-  }
-  ```
-- **Response**: `200 OK`
-  ```json
-  { "url": "https://checkout.stripe.com/..." }
-  ```
+- **Request Body**: `{ "tier": "PRO" }`
 
 ### Портал управления подпиской
 - **URL**: `/api/admin/billing/portal`
+- **Метод**: `POST`
+
+### Статус биллинга
+- **URL**: `/api/admin/billing/status`
+- **Метод**: `GET`
+
+### Синхронизация сессии/хранилища
+- **URL**: `/api/admin/billing/sync-session` (POST)
+- **URL**: `/api/admin/billing/sync-storage` (POST)
+
+---
+
+## 6. Профиль и Настройки (Profile & Brand)
+
+### Профиль фотографа
+- **URL**: `/api/admin/profile`
+- **Метод**: `GET, PATCH`
+
+### Загрузить ассет бренда (логотип, водяной знак)
+- **URL**: `/api/admin/upload-brand-asset`
+- **Метод**: `POST`
+
+---
+
+## 7. Расширенные роуты галерей (Advanced Admin Gallery)
+
+### Аналитика галереи
+- **URL**: `/api/admin/galleries/[id]/analytics`
+- **Метод**: `GET`
+
+### Скачать галерею (Admin ZIP)
+- **URL**: `/api/admin/galleries/[id]/download`
+- **Метод**: `GET`
+
+### Разделы галереи (Sections)
+- **URL**: `/api/admin/galleries/[id]/sections`
+- **Метод**: `POST`
+
+### Выборки клиентов (Selections)
+- **URL**: `/api/admin/galleries/[id]/selections`
+- **Метод**: `GET`
+- **URL**: `/api/admin/galleries/[id]/selections/[selectionId]`
+- **Метод**: `DELETE`
+- **URL**: `/api/admin/galleries/[id]/selections/[selectionId]/export`
+- **Метод**: `GET` (Экспорт для Lightroom)
+
+### Массовые операции и обработка фото
+- **URL**: `/api/admin/galleries/[id]/photos/batch`
+- **Метод**: `DELETE`
+- **URL**: `/api/admin/galleries/[id]/photos/process`
+- **Метод**: `POST`
+- **URL**: `/api/admin/galleries/[id]/photos/upload-url`
+- **Метод**: `POST` (Получение presigned URL)
+
+---
+
+## 8. Расширенные клиентские роуты (Advanced Client)
+
+### Управление доступом клиента
+- **URL**: `/api/client/g/[accessToken]/lock`
+- **Метод**: `POST` (Блокировка доступа)
+- **URL**: `/api/client/g/[accessToken]/photos/[photoId]`
+- **Метод**: `PATCH`
+
+### Данные по ID галереи
+- **URL**: `/api/client/galleries/[id]`
+- **Метод**: `GET`
+
+### Скачивание для клиента (ZIP и фото)
+- **URL**: `/api/client/galleries/[id]/download`
+- **Метод**: `GET`
+- **URL**: `/api/client/galleries/[id]/download-token`
+- **Метод**: `POST`
+- **URL**: `/api/client/galleries/[id]/photos/[photoId]/download`
+- **Метод**: `GET`
+
+---
+
+## 9. Webhooks
+- **URL**: `/api/webhooks/stripe`
 - **Метод**: `POST`
 
 ---

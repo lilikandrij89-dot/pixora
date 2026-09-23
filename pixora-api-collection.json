@@ -13,7 +13,10 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -21,8 +24,14 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/register",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "auth", "register"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "register"
+              ]
             }
           }
         },
@@ -31,7 +40,10 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -39,8 +51,14 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "auth", "login"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
             }
           }
         },
@@ -50,8 +68,14 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/auth/me",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "auth", "me"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
             }
           }
         }
@@ -66,8 +90,14 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/admin/galleries",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "admin", "galleries"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "galleries"
+              ]
             }
           }
         },
@@ -76,7 +106,10 @@
           "request": {
             "method": "POST",
             "header": [
-              { "key": "Content-Type", "value": "application/json" }
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
             ],
             "body": {
               "mode": "raw",
@@ -84,8 +117,14 @@
             },
             "url": {
               "raw": "{{baseUrl}}/api/admin/galleries",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "admin", "galleries"]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "galleries"
+              ]
             }
           }
         }
@@ -100,10 +139,433 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/client/g/:accessToken",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "client", "g", ":accessToken"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "client",
+                "g",
+                ":accessToken"
+              ],
               "variable": [
-                { "key": "accessToken", "value": "ACCESS_TOKEN_HERE" }
+                {
+                  "key": "accessToken",
+                  "value": "ACCESS_TOKEN_HERE"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Advanced Admin",
+      "item": [
+        {
+          "name": "Sync Session",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/billing/sync-session",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "billing",
+                "sync-session"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Sync Storage",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/billing/sync-storage",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "billing",
+                "sync-storage"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Billing Status",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/billing/status",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "billing",
+                "status"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Gallery Analytics",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/galleries/:id/analytics",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "galleries",
+                ":id",
+                "analytics"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Gallery Download",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/galleries/:id/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "galleries",
+                ":id",
+                "download"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Photos Batch Delete",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/galleries/:id/photos/batch",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "galleries",
+                ":id",
+                "photos",
+                "batch"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Photos Process",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/galleries/:id/photos/process",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "galleries",
+                ":id",
+                "photos",
+                "process"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Photos Upload URL",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/galleries/:id/photos/upload-url",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "galleries",
+                ":id",
+                "photos",
+                "upload-url"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Gallery Sections",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/galleries/:id/sections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "galleries",
+                ":id",
+                "sections"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Gallery Selections",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/galleries/:id/selections",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "galleries",
+                ":id",
+                "selections"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Delete Selection",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/galleries/:id/selections/:selectionId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "galleries",
+                ":id",
+                "selections",
+                ":selectionId"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Export Selection",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/galleries/:id/selections/:selectionId/export",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "galleries",
+                ":id",
+                "selections",
+                ":selectionId",
+                "export"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin Profile",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "profile"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Upload Brand Asset",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/upload-brand-asset",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "upload-brand-asset"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Advanced Client",
+      "item": [
+        {
+          "name": "Client Lock",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/client/g/:accessToken/lock",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "client",
+                "g",
+                ":accessToken",
+                "lock"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Client Photo Update",
+          "request": {
+            "method": "PATCH",
+            "url": {
+              "raw": "{{baseUrl}}/api/client/g/:accessToken/photos/:photoId",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "client",
+                "g",
+                ":accessToken",
+                "photos",
+                ":photoId"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Client Gallery Detail",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/client/galleries/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "client",
+                "galleries",
+                ":id"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Client Gallery Download",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/client/galleries/:id/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "client",
+                "galleries",
+                ":id",
+                "download"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Client Download Token",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/client/galleries/:id/download-token",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "client",
+                "galleries",
+                ":id",
+                "download-token"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Client Photo Download",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/client/galleries/:id/photos/:photoId/download",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "client",
+                "galleries",
+                ":id",
+                "photos",
+                ":photoId",
+                "download"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Webhooks",
+      "item": [
+        {
+          "name": "Stripe Webhook",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{baseUrl}}/api/webhooks/stripe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "webhooks",
+                "stripe"
               ]
             }
           }
