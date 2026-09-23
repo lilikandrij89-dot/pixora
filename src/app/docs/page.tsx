@@ -377,14 +377,14 @@ export default function ApiDocsPage() {
               </div>
 
               {/* Nuances & Details */}
-              <div className="bg-sky-950/20 border border-sky-900/30 rounded-xl p-6 mt-6">
-                <h4 className="text-sky-400 font-semibold mb-3">⚠️ Важные нюансы перед работой:</h4>
-                <ol className="list-decimal list-inside space-y-2 text-sm text-sky-200/70">
-                  <li><strong>Импорт в Postman:</strong> Откройте Postman &rarr; <i>Import</i> &rarr; загрузите скачанный файл.</li>
-                  <li><strong>Переменная {'{{baseUrl}}'}:</strong> В коллекции используется переменная {'{{baseUrl}}'}. Убедитесь, что она установлена в настройках окружения Postman (напр., `http://localhost:3000` или `https://pixora-ashy-iota.vercel.app`).</li>
-                  <li><strong>Авторизация (CORS):</strong> Для админ-маршрутов (`/api/admin/*`) фронтенд обязан отправлять куки. В JS-fetch всегда указывайте `credentials: 'include'`. В Postman куки сохраняются автоматически после логина.</li>
-                  <li><strong>Публичные маршруты:</strong> Роуты `/api/client/g/*` используют токен в самом URL (параметр `accessToken`) и доступны без кук.</li>
-                </ol>
+              <div className="bg-amber-950/20 border border-amber-900/30 rounded-xl p-6 mt-6">
+                <h4 className="text-amber-400 font-semibold mb-3">🛠 Памятка для Фронтенд-разработчика (ОБЯЗАТЕЛЬНО ПРОЧЕСТЬ):</h4>
+                <ul className="list-disc list-inside space-y-2 text-sm text-amber-200/80">
+                  <li><strong>Единый API URL:</strong> Вы не запускаете бекенд у себя. Настройте ваш <code>.env</code> так, чтобы все запросы шли на <code>https://pixora-ashy-iota.vercel.app</code>.</li>
+                  <li><strong>Взаимодействие по CORS:</strong> Так как ваш локальный фронтенд стучится на боевой сервер Vercel, работает строгая политика безопасности. <strong>Сообщите владельцу проекта ваш локальный порт (например, <code>http://localhost:5173</code> или <code>3000</code>)</strong>, чтобы он добавил его в CORS-whitelist бекенда. Без этого браузер заблокирует авторизацию.</li>
+                  <li><strong>Cookies (credentials):</strong> Для всех <code>/api/admin/*</code> роутов необходимо прикреплять сессионную куку. В <code>fetch</code> всегда указывайте <code>credentials: 'include'</code>.</li>
+                  <li><strong>Postman:</strong> Перед импортом коллекции задайте глобальную переменную <code>{'{{baseUrl}}'}</code> = <code>https://pixora-ashy-iota.vercel.app</code>.</li>
+                </ul>
               </div>
             </div>
 
