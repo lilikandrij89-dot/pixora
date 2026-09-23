@@ -1,294 +1,548 @@
 # Pixora API Documentation
 
-## Обзор (Overview)
-Данный документ описывает публичные и внутренние API эндпоинты платформы Pixora.
-API позволяет управлять галереями, фотографиями, профилем фотографа, а также получать данные для клиентской части.
-
-### Базовые URL
+Данная документация синхронизирована со всеми последними изменениями.
+Базовые URL:
 - **Production**: `https://pixora-ashy-iota.vercel.app`
 - **Local**: `http://localhost:3000`
 
-### Авторизация
-Большинство `/api/admin/*` маршрутов требуют авторизации на основе сессионной куки, которая устанавливается при успешном логине (`/api/auth/login`).
-Внешний фронтенд при кросс-доменных запросах должен передавать credentials (куки):
-```javascript
-fetch('https://pixora-ashy-iota.vercel.app/api/admin/galleries', {
-  credentials: 'omit', // или 'include' для авторизованных запросов
-})
-```
+**Авторизация**: Админ-роуты (`/api/admin/*`) используют сессионные куки (в fetch передавать `credentials: 'include'`). Клиентские роуты (`/api/client/*`) публичны или используют токены в URL.
 
----
+## Authentication & Profile
 
-## 1. Авторизация (Auth)
-
-### Регистрация
+### Регистрация нового фотографа
+- **Метод**: `POST`
 - **URL**: `/api/auth/register`
-- **Метод**: `POST`
-- **Request Body**: 
-  ```json
-  {
-    "email": "user@example.com",
-    "password": "securepassword",
-    "name": "Иван Иванов"
-  }
-  ```
-- **Response**: `200 OK`
-  ```json
-  { "id": "uuid", "email": "user@example.com", "name": "Иван Иванов" }
-  ```
-
-### Логин
-- **URL**: `/api/auth/login`
-- **Метод**: `POST`
-- **Request Body**: 
-  ```json
-  {
-    "email": "user@example.com",
-    "password": "securepassword"
-  }
-  ```
-- **Response**: `200 OK` (устанавливает session cookie)
-
-### Текущий пользователь
-- **URL**: `/api/auth/me`
-- **Метод**: `GET`
-- **Response**: `200 OK`
-  ```json
-  { "id": "...", "email": "...", "name": "...", "tier": "PRO" }
-  ```
-
----
-
-## 2. Галереи (Admin Galleries)
-
-### Получить все галереи фотографа
-- **URL**: `/api/admin/galleries`
-- **Метод**: `GET`
-- **Response**: `200 OK`
-  ```json
-  [
-    {
-      "id": "uuid",
-      "title": "Свадьба",
-      "status": "DRAFT",
-      "coverUrl": "..."
-    }
-  ]
-  ```
-
-### Создать галерею
-- **URL**: `/api/admin/galleries`
-- **Метод**: `POST`
-- **Request Body**:
-  ```json
-  {
-    "title": "Love Story",
-    "clientName": "Anna & John"
-  }
-  ```
-- **Response**: `201 Created`
-
-### Получить галерею по ID
-- **URL**: `/api/admin/galleries/[id]`
-- **Метод**: `GET`
-
-### Обновить галерею
-- **URL**: `/api/admin/galleries/[id]`
-- **Метод**: `PATCH`
-- **Request Body**:
-  ```json
-  {
-    "title": "Новое название",
-    "status": "PUBLISHED"
-  }
-  ```
-
-### Удалить галерею
-- **URL**: `/api/admin/galleries/[id]`
-- **Метод**: `DELETE`
-
----
-
-## 3. Фотографии (Photos)
-
-### Загрузить фото (FormData)
-- **URL**: `/api/admin/galleries/[id]/photos`
-- **Метод**: `POST`
-- **Request Body**: `multipart/form-data`
-  - `file`: файл изображения
-
-### Удалить фото
-- **URL**: `/api/admin/galleries/[id]/photos/[photoId]`
-- **Метод**: `DELETE`
-
----
-
-## 4. Клиентская часть (Client View)
-
-### Получить публичную галерею
-- **URL**: `/api/client/g/[accessToken]`
-- **Метод**: `GET`
-- **Описание**: Получение данных галереи для отображения клиенту без авторизации (по токену доступа).
-- **Response**: `200 OK`
-  ```json
-  {
-    "id": "uuid",
-    "title": "Свадьба",
-    "photos": [...],
-    "photographer": { "name": "..." }
-  }
-  ```
-
-### Отправить отбор клиентом
-- **URL**: `/api/client/galleries/[id]/selections`
-- **Метод**: `POST`
-- **Request Body**:
-  ```json
-  {
-    "clientName": "Anna",
-    "clientEmail": "anna@example.com",
-    "photoIds": ["photo-uuid-1", "photo-uuid-2"],
-    "comment": "Сделайте теплее"
-  }
-  ```
-- **Response**: `200 OK`
-
----
-
-## 5. Биллинг (Billing & Stripe)
-
-### Создать сессию оплаты (Checkout)
-- **URL**: `/api/admin/billing/checkout`
-- **Метод**: `POST`
-- **Request Body**: `{ "tier": "PRO" }`
-
-### Портал управления подпиской
-- **URL**: `/api/admin/billing/portal`
-- **Метод**: `POST`
-
-### Статус биллинга
-- **URL**: `/api/admin/billing/status`
-- **Метод**: `GET`
-
-### Синхронизация сессии/хранилища
-- **URL**: `/api/admin/billing/sync-session` (POST)
-- **URL**: `/api/admin/billing/sync-storage` (POST)
-
----
-
-## 6. Профиль и Настройки (Profile & Brand)
-
-### Профиль фотографа
-- **URL**: `/api/admin/profile`
-- **Метод**: `GET, PATCH`
-
-### Загрузить ассет бренда (логотип, водяной знак)
-- **URL**: `/api/admin/upload-brand-asset`
-- **Метод**: `POST`
-
----
-
-## 7. Расширенные роуты галерей (Advanced Admin Gallery)
-
-### Аналитика галереи
-- **URL**: `/api/admin/galleries/[id]/analytics`
-- **Метод**: `GET`
-
-### Скачать галерею (Admin ZIP)
-- **URL**: `/api/admin/galleries/[id]/download`
-- **Метод**: `GET`
-
-### Разделы галереи (Sections)
-- **URL**: `/api/admin/galleries/[id]/sections`
-- **Метод**: `POST`
-
-### Выборки клиентов (Selections)
-- **URL**: `/api/admin/galleries/[id]/selections`
-- **Метод**: `GET`
-- **URL**: `/api/admin/galleries/[id]/selections/[selectionId]`
-- **Метод**: `DELETE`
-- **URL**: `/api/admin/galleries/[id]/selections/[selectionId]/export`
-- **Метод**: `GET` (Экспорт для Lightroom)
-
-### Массовые операции и обработка фото
-- **URL**: `/api/admin/galleries/[id]/photos/batch`
-- **Метод**: `DELETE`
-- **URL**: `/api/admin/galleries/[id]/photos/process`
-- **Метод**: `POST`
-- **URL**: `/api/admin/galleries/[id]/photos/upload-url`
-- **Метод**: `POST` (Получение presigned URL)
-
----
-
-## 8. Расширенные клиентские роуты (Advanced Client)
-
-### Управление доступом клиента
-- **URL**: `/api/client/g/[accessToken]/lock`
-- **Метод**: `POST` (Блокировка доступа)
-- **URL**: `/api/client/g/[accessToken]/photos/[photoId]`
-- **Метод**: `PATCH`
-
-### Данные по ID галереи
-- **URL**: `/api/client/galleries/[id]`
-- **Метод**: `GET`
-
-### Скачивание для клиента (ZIP и фото)
-- **URL**: `/api/client/galleries/[id]/download`
-- **Метод**: `GET`
-- **URL**: `/api/client/galleries/[id]/download-token`
-- **Метод**: `POST`
-- **URL**: `/api/client/galleries/[id]/photos/[photoId]/download`
-- **Метод**: `GET`
-
----
-
-## 9. Webhooks
-- **URL**: `/api/webhooks/stripe`
-- **Метод**: `POST`
-
----
-
-## Обработка Ошибок (Error Handling)
-Платформа возвращает стандартизированные ошибки:
-- `400 Bad Request` — Неверные параметры (Zod validation error).
-- `401 Unauthorized` — Пользователь не авторизован (отсутствует или истекла сессия).
-- `403 Forbidden` — Нет прав доступа (например, чужая галерея) или превышен лимит тарифа (Quota Exceeded).
-- `404 Not Found` — Ресурс не найден.
-- `500 Internal Server Error` — Внутренняя ошибка сервера.
-
-Пример ответа с ошибкой:
+- **Авторизация**: Public
+- **Request Body (JSON)**:
 ```json
 {
-  "error": "Текст ошибки",
-  "details": ["Подробности валидации"]
+  "email": "user@example.com",
+  "password": "securepassword",
+  "name": "Иван Иванов"
+}
+```
+- **Response (200 OK)**:
+```json
+{
+  "id": "uuid",
+  "email": "user@example.com",
+  "name": "Иван Иванов"
+}
+```
+
+### Вход и установка сессионной куки
+- **Метод**: `POST`
+- **URL**: `/api/auth/login`
+- **Авторизация**: Public
+- **Request Body (JSON)**:
+```json
+{
+  "email": "user@example.com",
+  "password": "securepassword"
+}
+```
+- **Response (200 OK)**:
+```json
+{
+  "id": "uuid",
+  "email": "user@example.com"
+}
+```
+
+### Удаление сессионной куки
+- **Метод**: `POST`
+- **URL**: `/api/auth/logout`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+{ "success": true }
+```
+
+### Получение данных текущего пользователя
+- **Метод**: `GET`
+- **URL**: `/api/auth/me`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+{
+  "id": "uuid",
+  "email": "user@example.com",
+  "tier": "PRO"
+}
+```
+
+### Получить профиль фотографа (настройки, контакты, соцсети)
+- **Метод**: `GET`
+- **URL**: `/api/admin/profile`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+{
+  "name": "Иван Иванов",
+  "bio": "Свадебный фотограф",
+  "instagram": "@ivan_photo",
+  "watermarkEnabled": true
+}
+```
+
+### Обновление профиля фотографа
+- **Метод**: `PATCH`
+- **URL**: `/api/admin/profile`
+- **Авторизация**: Session Cookie
+- **Request Body (JSON)**:
+```json
+{
+  "name": "Иван Иванов",
+  "bio": "Свадебный фотограф",
+  "instagram": "@ivan_photo",
+  "watermarkEnabled": true
+}
+```
+- **Response (200 OK)**:
+```json
+{ "success": true }
+```
+
+### Загрузка ассетов бренда (аватар, лого, вотермарк)
+- **Метод**: `POST`
+- **URL**: `/api/admin/upload-brand-asset`
+- **Авторизация**: Session Cookie
+- **Request Body (FormData / JS)**:
+```javascript
+// Формат: multipart/form-data
+// Поле "type": "avatar" | "logo" | "watermark"
+// Поле "file": <Файл изображения (JPEG, PNG, WEBP)>
+
+const formData = new FormData();
+formData.append("type", "avatar");
+formData.append("file", fileInput.files[0]);
+```
+- **Response (200 OK)**:
+```json
+{
+  "url": "https://s3.amazonaws.com/.../avatar.jpg"
 }
 ```
 
 ---
 
-## Пример использования (Frontend Fetch Client)
-```javascript
-const API_URL = "https://pixora-ashy-iota.vercel.app";
+## Admin Galleries
 
-async function fetchGalleries() {
-  try {
-    const response = await fetch(`${API_URL}/api/admin/galleries`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      credentials: "omit"
-    });
-    
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.error || "Failed to fetch");
-    }
-    
-    const data = await response.json();
-    return data;
-  } catch (err) {
-    console.error("API Error:", err);
+### Список всех галерей фотографа
+- **Метод**: `GET`
+- **URL**: `/api/admin/galleries`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+[
+  {
+    "id": "uuid",
+    "title": "Свадьба Анны",
+    "status": "DRAFT",
+    "coverUrl": "..."
   }
+]
+```
+
+### Создание нового альбома/галереи
+- **Метод**: `POST`
+- **URL**: `/api/admin/galleries`
+- **Авторизация**: Session Cookie
+- **Request Body (JSON)**:
+```json
+{
+  "title": "Свадьба Анны и Джона",
+  "clientName": "Anna & John",
+  "date": "2024-08-15",
+  "location": "Париж",
+  "status": "DRAFT"
 }
 ```
+- **Response (200 OK)**:
+```json
+{
+  "id": "new-uuid",
+  "title": "Свадьба Анны и Джона",
+  "status": "DRAFT"
+}
+```
+
+### Получить все детали галереи (вкл. фото и настройки)
+- **Метод**: `GET`
+- **URL**: `/api/admin/galleries/[id]`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+{
+  "id": "uuid",
+  "title": "Свадьба",
+  "photos": [...],
+  "settings": { "downloadEnabled": true }
+}
+```
+
+### Обновить настройки галереи (публикация, смена обложки)
+- **Метод**: `PATCH`
+- **URL**: `/api/admin/galleries/[id]`
+- **Авторизация**: Session Cookie
+- **Request Body (JSON)**:
+```json
+{
+  "status": "PUBLISHED",
+  "coverUrl": "https://...",
+  "settings": { "downloadEnabled": false }
+}
+```
+- **Response (200 OK)**:
+```json
+{ "success": true }
+```
+
+### Удалить галерею и все её фотографии
+- **Метод**: `DELETE`
+- **URL**: `/api/admin/galleries/[id]`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+{ "success": true }
+```
+
+### Статистика просмотров и скачиваний
+- **Метод**: `GET`
+- **URL**: `/api/admin/galleries/[id]/analytics`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+{
+  "views": 142,
+  "downloads": 5,
+  "favorites": 12
+}
+```
+
+### Скачать полный архив всех фото (генерация ZIP)
+- **Метод**: `GET`
+- **URL**: `/api/admin/galleries/[id]/download`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+{
+  "downloadUrl": "https://s3.amazonaws.com/temp-zip-url.zip"
+}
+```
+
+### Управление разделами (например: "Утро невесты", "Банкет")
+- **Метод**: `POST`
+- **URL**: `/api/admin/galleries/[id]/sections`
+- **Авторизация**: Session Cookie
+- **Request Body (JSON)**:
+```json
+{
+  "name": "Утро невесты"
+}
+```
+- **Response (200 OK)**:
+```json
+{
+  "id": "section-uuid",
+  "name": "Утро невесты"
+}
+```
+
+---
+
+## Photos Management
+
+### Прямая загрузка фотографий в галерею
+- **Метод**: `POST`
+- **URL**: `/api/admin/galleries/[id]/photos`
+- **Авторизация**: Session Cookie
+- **Request Body (FormData / JS)**:
+```javascript
+// Формат: multipart/form-data
+// Поле "file": <Файл изображения (JPEG, PNG)>
+// Поле "sectionId" (опционально): <ID раздела>
+
+const formData = new FormData();
+formData.append("file", fileInput.files[0]);
+formData.append("sectionId", "uuid");
+```
+- **Response (200 OK)**:
+```json
+{
+  "id": "photo-uuid",
+  "url": "https://...",
+  "filename": "IMG_001.jpg"
+}
+```
+
+### Генерация Presigned URL для прямой загрузки в S3 (для больших файлов)
+- **Метод**: `POST`
+- **URL**: `/api/admin/galleries/[id]/photos/upload-url`
+- **Авторизация**: Session Cookie
+- **Request Body (JSON)**:
+```json
+{
+  "filename": "IMG_001.jpg",
+  "contentType": "image/jpeg",
+  "size": 5242880
+}
+```
+- **Response (200 OK)**:
+```json
+{
+  "uploadUrl": "https://s3...",
+  "photoId": "uuid"
+}
+```
+
+### Удалить одно фото
+- **Метод**: `DELETE`
+- **URL**: `/api/admin/galleries/[id]/photos/[photoId]`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+{ "success": true }
+```
+
+### Массовое удаление фотографий
+- **Метод**: `DELETE`
+- **URL**: `/api/admin/galleries/[id]/photos/batch`
+- **Авторизация**: Session Cookie
+- **Request Body (JSON)**:
+```json
+{
+  "photoIds": ["uuid-1", "uuid-2"]
+}
+```
+- **Response (200 OK)**:
+```json
+{ "success": true, "deletedCount": 2 }
+```
+
+### Запуск фоновой обработки (наложение водяных знаков, ресайз)
+- **Метод**: `POST`
+- **URL**: `/api/admin/galleries/[id]/photos/process`
+- **Авторизация**: Session Cookie
+- **Request Body (JSON)**:
+```json
+{
+  "photoIds": ["uuid-1", "uuid-2"]
+}
+```
+- **Response (200 OK)**:
+```json
+{ "jobId": "job-uuid", "status": "processing" }
+```
+
+---
+
+## Client Access & Selections
+
+### Публичные данные галереи по токену (для клиентов)
+- **Метод**: `GET`
+- **URL**: `/api/client/g/[accessToken]`
+- **Авторизация**: Token
+- **Response (200 OK)**:
+```json
+{
+  "id": "uuid",
+  "title": "Свадьба",
+  "photographer": { "name": "Иван Иванов" },
+  "photos": [...]
+}
+```
+
+### Блокировка доступа клиентом (пин-код или пароль)
+- **Метод**: `POST`
+- **URL**: `/api/client/g/[accessToken]/lock`
+- **Авторизация**: Token
+- **Request Body (JSON)**:
+```json
+{
+  "pin": "1234"
+}
+```
+
+### Лайк/Снятие лайка на фото (Добавление в избранное)
+- **Метод**: `PATCH`
+- **URL**: `/api/client/g/[accessToken]/photos/[photoId]`
+- **Авторизация**: Token
+- **Request Body (JSON)**:
+```json
+{
+  "favorite": true
+}
+```
+- **Response (200 OK)**:
+```json
+{ "success": true }
+```
+
+### Доступ к публичным данным по ID галереи
+- **Метод**: `GET`
+- **URL**: `/api/client/galleries/[id]`
+- **Авторизация**: Public
+- **Response (200 OK)**:
+```json
+{
+  "title": "Свадьба"
+}
+```
+
+### Отправка финального отбора фото клиентом фотографу
+- **Метод**: `POST`
+- **URL**: `/api/client/galleries/[id]/selections`
+- **Авторизация**: Token
+- **Request Body (JSON)**:
+```json
+{
+  "clientName": "Anna",
+  "clientEmail": "anna@example.com",
+  "photoIds": ["uuid-1", "uuid-2"],
+  "comment": "Сделайте теплее"
+}
+```
+- **Response (200 OK)**:
+```json
+{ "success": true, "selectionId": "uuid" }
+```
+
+### Скачивание архива клиентом (учитывает настройки скачивания)
+- **Метод**: `GET`
+- **URL**: `/api/client/galleries/[id]/download`
+- **Авторизация**: Token
+- **Response (200 OK)**:
+```json
+{ "downloadUrl": "https://..." }
+```
+
+### Генерация токена для безопасного скачивания (Anti-hotlink)
+- **Метод**: `POST`
+- **URL**: `/api/client/galleries/[id]/download-token`
+- **Авторизация**: Token
+- **Request Body (JSON)**:
+```json
+{
+  "email": "anna@example.com"
+}
+```
+- **Response (200 OK)**:
+```json
+{ "token": "abc123xyz" }
+```
+
+### Скачивание отдельного фото клиентом
+- **Метод**: `GET`
+- **URL**: `/api/client/galleries/[id]/photos/[photoId]/download`
+- **Авторизация**: Token
+
+### Получение списка клиентских выборок (панель админа)
+- **Метод**: `GET`
+- **URL**: `/api/admin/galleries/[id]/selections`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+[
+  {
+    "clientName": "Anna",
+    "photoCount": 42,
+    "status": "PENDING"
+  }
+]
+```
+
+### Удаление клиентской выборки
+- **Метод**: `DELETE`
+- **URL**: `/api/admin/galleries/[id]/selections/[selectionId]`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+{ "success": true }
+```
+
+### Экспорт имен файлов для Lightroom (Копирование списка)
+- **Метод**: `GET`
+- **URL**: `/api/admin/galleries/[id]/selections/[selectionId]/export`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+{
+  "filenames": ["IMG_001.jpg", "IMG_002.jpg"]
+}
+```
+
+---
+
+## Billing & Webhooks
+
+### Создать Stripe Checkout Session для оплаты
+- **Метод**: `POST`
+- **URL**: `/api/admin/billing/checkout`
+- **Авторизация**: Session Cookie
+- **Request Body (JSON)**:
+```json
+{
+  "tier": "PRO",
+  "interval": "month"
+}
+```
+- **Response (200 OK)**:
+```json
+{
+  "url": "https://checkout.stripe.com/..."
+}
+```
+
+### Генерация ссылки на Stripe Portal для управления картой
+- **Метод**: `POST`
+- **URL**: `/api/admin/billing/portal`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+{
+  "url": "https://billing.stripe.com/..."
+}
+```
+
+### Текущий статус подписки фотографа
+- **Метод**: `GET`
+- **URL**: `/api/admin/billing/status`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+{
+  "tier": "PRO",
+  "active": true,
+  "expiresAt": "2024-12-31T00:00:00Z"
+}
+```
+
+### Синхронизация сессии после успешного возврата из Stripe
+- **Метод**: `POST`
+- **URL**: `/api/admin/billing/sync-session`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+{ "success": true }
+```
+
+### Перерасчет и синхронизация использованного места (Storage)
+- **Метод**: `POST`
+- **URL**: `/api/admin/billing/sync-storage`
+- **Авторизация**: Session Cookie
+- **Response (200 OK)**:
+```json
+{
+  "usedBytes": 10485760,
+  "limitBytes": 107374182400
+}
+```
+
+### Обработчик событий от Stripe (invoice.paid, etc)
+- **Метод**: `POST`
+- **URL**: `/api/webhooks/stripe`
+- **Авторизация**: Public
+
+---
+

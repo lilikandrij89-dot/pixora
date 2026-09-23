@@ -28,67 +28,201 @@ const apiData: Category[] = [
     id: "auth",
     name: "Authentication & Profile",
     endpoints: [
-      { id: "register", method: "POST", path: "/api/auth/register", description: "Регистрация нового фотографа", auth: "Public", req: '{\n  "email": "user@example.com",\n  "password": "securepassword",\n  "name": "Иван Иванов"\n}', res: '{\n  "id": "uuid",\n  "email": "user@example.com",\n  "name": "Иван Иванов"\n}' },
-      { id: "login", method: "POST", path: "/api/auth/login", description: "Вход и установка сессионной куки", auth: "Public", req: '{\n  "email": "user@example.com",\n  "password": "securepassword"\n}', res: '{\n  "id": "uuid",\n  "email": "user@example.com"\n}' },
+      { id: "register", method: "POST", path: "/api/auth/register", description: "Регистрация нового фотографа", auth: "Public", req: '{
+  "email": "user@example.com",
+  "password": "securepassword",
+  "name": "Иван Иванов"
+}', res: '{
+  "id": "uuid",
+  "email": "user@example.com",
+  "name": "Иван Иванов"
+}' },
+      { id: "login", method: "POST", path: "/api/auth/login", description: "Вход и установка сессионной куки", auth: "Public", req: '{
+  "email": "user@example.com",
+  "password": "securepassword"
+}', res: '{
+  "id": "uuid",
+  "email": "user@example.com"
+}' },
       { id: "logout", method: "POST", path: "/api/auth/logout", description: "Удаление сессионной куки", auth: "Session Cookie", res: '{ "success": true }' },
-      { id: "me", method: "GET", path: "/api/auth/me", description: "Получение данных текущего пользователя", auth: "Session Cookie", res: '{\n  "id": "uuid",\n  "email": "user@example.com",\n  "tier": "PRO"\n}' },
-      { id: "profile-get", method: "GET", path: "/api/admin/profile", description: "Профиль фотографа", auth: "Session Cookie" },
-      { id: "profile-patch", method: "PATCH", path: "/api/admin/profile", description: "Обновление профиля", auth: "Session Cookie" },
-      { id: "upload-brand", method: "POST", path: "/api/admin/upload-brand-asset", description: "Загрузка ассетов бренда (лого, вотермарк)", auth: "Session Cookie" },
+      { id: "me", method: "GET", path: "/api/auth/me", description: "Получение данных текущего пользователя", auth: "Session Cookie", res: '{
+  "id": "uuid",
+  "email": "user@example.com",
+  "tier": "PRO"
+}' },
+      { id: "profile-get", method: "GET", path: "/api/admin/profile", description: "Получить профиль фотографа (настройки, контакты, соцсети)", auth: "Session Cookie", res: '{
+  "name": "Иван Иванов",
+  "bio": "Свадебный фотограф",
+  "instagram": "@ivan_photo",
+  "watermarkEnabled": true
+}' },
+      { id: "profile-patch", method: "PATCH", path: "/api/admin/profile", description: "Обновление профиля фотографа", auth: "Session Cookie", req: '{
+  "name": "Иван Иванов",
+  "bio": "Свадебный фотограф",
+  "instagram": "@ivan_photo",
+  "watermarkEnabled": true
+}', res: '{ "success": true }' },
+      { id: "upload-brand", method: "POST", path: "/api/admin/upload-brand-asset", description: "Загрузка ассетов бренда (аватар, лого, вотермарк)", auth: "Session Cookie", req: '// Формат: multipart/form-data
+// Поле "type": "avatar" | "logo" | "watermark"
+// Поле "file": <Файл изображения (JPEG, PNG, WEBP)>
+
+const formData = new FormData();
+formData.append("type", "avatar");
+formData.append("file", fileInput.files[0]);', res: '{
+  "url": "https://s3.amazonaws.com/.../avatar.jpg"
+}' },
     ],
   },
   {
     id: "admin-galleries",
     name: "Admin Galleries",
     endpoints: [
-      { id: "get-galleries", method: "GET", path: "/api/admin/galleries", description: "Список всех галерей", auth: "Session Cookie", res: '[\n  {\n    "id": "uuid",\n    "title": "Свадьба",\n    "status": "DRAFT",\n    "coverUrl": "..."\n  }\n]' },
-      { id: "create-gallery", method: "POST", path: "/api/admin/galleries", description: "Создать новую галерею", auth: "Session Cookie", req: '{\n  "title": "Love Story",\n  "clientName": "Anna"\n}' },
-      { id: "get-gallery", method: "GET", path: "/api/admin/galleries/[id]", description: "Получить детали галереи", auth: "Session Cookie" },
-      { id: "update-gallery", method: "PATCH", path: "/api/admin/galleries/[id]", description: "Обновить настройки галереи", auth: "Session Cookie" },
-      { id: "delete-gallery", method: "DELETE", path: "/api/admin/galleries/[id]", description: "Удалить галерею", auth: "Session Cookie" },
-      { id: "analytics", method: "GET", path: "/api/admin/galleries/[id]/analytics", description: "Статистика просмотров и скачиваний", auth: "Session Cookie" },
-      { id: "download", method: "GET", path: "/api/admin/galleries/[id]/download", description: "Скачать полный архив (Admin)", auth: "Session Cookie" },
-      { id: "sections", method: "POST", path: "/api/admin/galleries/[id]/sections", description: "Управление разделами", auth: "Session Cookie" },
+      { id: "get-galleries", method: "GET", path: "/api/admin/galleries", description: "Список всех галерей фотографа", auth: "Session Cookie", res: '[
+  {
+    "id": "uuid",
+    "title": "Свадьба Анны",
+    "status": "DRAFT",
+    "coverUrl": "..."
+  }
+]' },
+      { id: "create-gallery", method: "POST", path: "/api/admin/galleries", description: "Создание нового альбома/галереи", auth: "Session Cookie", req: '{
+  "title": "Свадьба Анны и Джона",
+  "clientName": "Anna & John",
+  "date": "2024-08-15",
+  "location": "Париж",
+  "status": "DRAFT"
+}', res: '{
+  "id": "new-uuid",
+  "title": "Свадьба Анны и Джона",
+  "status": "DRAFT"
+}' },
+      { id: "get-gallery", method: "GET", path: "/api/admin/galleries/[id]", description: "Получить все детали галереи (вкл. фото и настройки)", auth: "Session Cookie", res: '{
+  "id": "uuid",
+  "title": "Свадьба",
+  "photos": [...],
+  "settings": { "downloadEnabled": true }
+}' },
+      { id: "update-gallery", method: "PATCH", path: "/api/admin/galleries/[id]", description: "Обновить настройки галереи (публикация, смена обложки)", auth: "Session Cookie", req: '{
+  "status": "PUBLISHED",
+  "coverUrl": "https://...",
+  "settings": { "downloadEnabled": false }
+}', res: '{ "success": true }' },
+      { id: "delete-gallery", method: "DELETE", path: "/api/admin/galleries/[id]", description: "Удалить галерею и все её фотографии", auth: "Session Cookie", res: '{ "success": true }' },
+      { id: "analytics", method: "GET", path: "/api/admin/galleries/[id]/analytics", description: "Статистика просмотров и скачиваний", auth: "Session Cookie", res: '{
+  "views": 142,
+  "downloads": 5,
+  "favorites": 12
+}' },
+      { id: "download", method: "GET", path: "/api/admin/galleries/[id]/download", description: "Скачать полный архив всех фото (генерация ZIP)", auth: "Session Cookie", res: '{
+  "downloadUrl": "https://s3.amazonaws.com/temp-zip-url.zip"
+}' },
+      { id: "sections", method: "POST", path: "/api/admin/galleries/[id]/sections", description: "Управление разделами (например: \"Утро невесты\", \"Банкет\")", auth: "Session Cookie", req: '{
+  "name": "Утро невесты"
+}', res: '{
+  "id": "section-uuid",
+  "name": "Утро невесты"
+}' },
     ],
   },
   {
     id: "photos",
     name: "Photos Management",
     endpoints: [
-      { id: "upload", method: "POST", path: "/api/admin/galleries/[id]/photos", description: "Прямая загрузка фото (FormData)", auth: "Session Cookie" },
-      { id: "upload-url", method: "POST", path: "/api/admin/galleries/[id]/photos/upload-url", description: "Генерация Presigned URL (S3)", auth: "Session Cookie" },
-      { id: "delete", method: "DELETE", path: "/api/admin/galleries/[id]/photos/[photoId]", description: "Удалить одно фото", auth: "Session Cookie" },
-      { id: "batch-delete", method: "DELETE", path: "/api/admin/galleries/[id]/photos/batch", description: "Массовое удаление фото", auth: "Session Cookie", req: '{\n  "photoIds": ["uuid-1", "uuid-2"]\n}' },
-      { id: "process", method: "POST", path: "/api/admin/galleries/[id]/photos/process", description: "Запуск фоновой обработки (водяные знаки, ресайз)", auth: "Session Cookie" },
+      { id: "upload", method: "POST", path: "/api/admin/galleries/[id]/photos", description: "Прямая загрузка фотографий в галерею", auth: "Session Cookie", req: '// Формат: multipart/form-data
+// Поле "file": <Файл изображения (JPEG, PNG)>
+// Поле "sectionId" (опционально): <ID раздела>
+
+const formData = new FormData();
+formData.append("file", fileInput.files[0]);
+formData.append("sectionId", "uuid");', res: '{
+  "id": "photo-uuid",
+  "url": "https://...",
+  "filename": "IMG_001.jpg"
+}' },
+      { id: "upload-url", method: "POST", path: "/api/admin/galleries/[id]/photos/upload-url", description: "Генерация Presigned URL для прямой загрузки в S3 (для больших файлов)", auth: "Session Cookie", req: '{
+  "filename": "IMG_001.jpg",
+  "contentType": "image/jpeg",
+  "size": 5242880
+}', res: '{
+  "uploadUrl": "https://s3...",
+  "photoId": "uuid"
+}' },
+      { id: "delete", method: "DELETE", path: "/api/admin/galleries/[id]/photos/[photoId]", description: "Удалить одно фото", auth: "Session Cookie", res: '{ "success": true }' },
+      { id: "batch-delete", method: "DELETE", path: "/api/admin/galleries/[id]/photos/batch", description: "Массовое удаление фотографий", auth: "Session Cookie", req: '{
+  "photoIds": ["uuid-1", "uuid-2"]
+}', res: '{ "success": true, "deletedCount": 2 }' },
+      { id: "process", method: "POST", path: "/api/admin/galleries/[id]/photos/process", description: "Запуск фоновой обработки (наложение водяных знаков, ресайз)", auth: "Session Cookie", req: '{
+  "photoIds": ["uuid-1", "uuid-2"]
+}', res: '{ "jobId": "job-uuid", "status": "processing" }' },
     ],
   },
   {
     id: "client-access",
     name: "Client Access & Selections",
     endpoints: [
-      { id: "client-gallery", method: "GET", path: "/api/client/g/[accessToken]", description: "Публичные данные галереи по токену", auth: "Token", res: '{\n  "id": "uuid",\n  "title": "Love Story",\n  "photos": [...]\n}' },
-      { id: "client-lock", method: "POST", path: "/api/client/g/[accessToken]/lock", description: "Блокировка доступа клиентом", auth: "Token" },
-      { id: "client-photo-patch", method: "PATCH", path: "/api/client/g/[accessToken]/photos/[photoId]", description: "Лайк/Снятие лайка на фото", auth: "Token" },
-      { id: "client-gallery-id", method: "GET", path: "/api/client/galleries/[id]", description: "Доступ к публичным данным по ID", auth: "Public" },
-      { id: "client-selections", method: "POST", path: "/api/client/galleries/[id]/selections", description: "Отправка финального отбора клиентом", auth: "Token", req: '{\n  "clientName": "Anna",\n  "photoIds": ["uuid-1", "uuid-2"]\n}' },
-      { id: "client-download", method: "GET", path: "/api/client/galleries/[id]/download", description: "Скачивание архива клиентом", auth: "Token" },
-      { id: "client-download-token", method: "POST", path: "/api/client/galleries/[id]/download-token", description: "Генерация токена для безопасного скачивания", auth: "Token" },
+      { id: "client-gallery", method: "GET", path: "/api/client/g/[accessToken]", description: "Публичные данные галереи по токену (для клиентов)", auth: "Token", res: '{
+  "id": "uuid",
+  "title": "Свадьба",
+  "photographer": { "name": "Иван Иванов" },
+  "photos": [...]
+}' },
+      { id: "client-lock", method: "POST", path: "/api/client/g/[accessToken]/lock", description: "Блокировка доступа клиентом (пин-код или пароль)", auth: "Token", req: '{
+  "pin": "1234"
+}' },
+      { id: "client-photo-patch", method: "PATCH", path: "/api/client/g/[accessToken]/photos/[photoId]", description: "Лайк/Снятие лайка на фото (Добавление в избранное)", auth: "Token", req: '{
+  "favorite": true
+}', res: '{ "success": true }' },
+      { id: "client-gallery-id", method: "GET", path: "/api/client/galleries/[id]", description: "Доступ к публичным данным по ID галереи", auth: "Public", res: '{
+  "title": "Свадьба"
+}' },
+      { id: "client-selections", method: "POST", path: "/api/client/galleries/[id]/selections", description: "Отправка финального отбора фото клиентом фотографу", auth: "Token", req: '{
+  "clientName": "Anna",
+  "clientEmail": "anna@example.com",
+  "photoIds": ["uuid-1", "uuid-2"],
+  "comment": "Сделайте теплее"
+}', res: '{ "success": true, "selectionId": "uuid" }' },
+      { id: "client-download", method: "GET", path: "/api/client/galleries/[id]/download", description: "Скачивание архива клиентом (учитывает настройки скачивания)", auth: "Token", res: '{ "downloadUrl": "https://..." }' },
+      { id: "client-download-token", method: "POST", path: "/api/client/galleries/[id]/download-token", description: "Генерация токена для безопасного скачивания (Anti-hotlink)", auth: "Token", req: '{
+  "email": "anna@example.com"
+}', res: '{ "token": "abc123xyz" }' },
       { id: "client-photo-dl", method: "GET", path: "/api/client/galleries/[id]/photos/[photoId]/download", description: "Скачивание отдельного фото клиентом", auth: "Token" },
-      { id: "admin-selections", method: "GET", path: "/api/admin/galleries/[id]/selections", description: "Получение клиентских выборок (Admin)", auth: "Session Cookie" },
-      { id: "admin-sel-del", method: "DELETE", path: "/api/admin/galleries/[id]/selections/[selectionId]", description: "Удаление выборки", auth: "Session Cookie" },
-      { id: "admin-sel-exp", method: "GET", path: "/api/admin/galleries/[id]/selections/[selectionId]/export", description: "Экспорт для Lightroom (Copy list)", auth: "Session Cookie" },
+      { id: "admin-selections", method: "GET", path: "/api/admin/galleries/[id]/selections", description: "Получение списка клиентских выборок (панель админа)", auth: "Session Cookie", res: '[
+  {
+    "clientName": "Anna",
+    "photoCount": 42,
+    "status": "PENDING"
+  }
+]' },
+      { id: "admin-sel-del", method: "DELETE", path: "/api/admin/galleries/[id]/selections/[selectionId]", description: "Удаление клиентской выборки", auth: "Session Cookie", res: '{ "success": true }' },
+      { id: "admin-sel-exp", method: "GET", path: "/api/admin/galleries/[id]/selections/[selectionId]/export", description: "Экспорт имен файлов для Lightroom (Копирование списка)", auth: "Session Cookie", res: '{
+  "filenames": ["IMG_001.jpg", "IMG_002.jpg"]
+}' },
     ],
   },
   {
     id: "billing",
     name: "Billing & Webhooks",
     endpoints: [
-      { id: "checkout", method: "POST", path: "/api/admin/billing/checkout", description: "Создать Stripe Checkout Session", auth: "Session Cookie", req: '{ "tier": "PRO" }', res: '{ "url": "https://checkout.stripe.com/..." }' },
-      { id: "portal", method: "POST", path: "/api/admin/billing/portal", description: "Управление подпиской в Stripe Portal", auth: "Session Cookie" },
-      { id: "status", method: "GET", path: "/api/admin/billing/status", description: "Текущий статус подписки", auth: "Session Cookie" },
-      { id: "sync-session", method: "POST", path: "/api/admin/billing/sync-session", description: "Синхронизация сессии после успешной оплаты", auth: "Session Cookie" },
-      { id: "sync-storage", method: "POST", path: "/api/admin/billing/sync-storage", description: "Синхронизация использования диска", auth: "Session Cookie" },
-      { id: "stripe-webhook", method: "POST", path: "/api/webhooks/stripe", description: "Обработчик Stripe событий", auth: "Public" },
+      { id: "checkout", method: "POST", path: "/api/admin/billing/checkout", description: "Создать Stripe Checkout Session для оплаты", auth: "Session Cookie", req: '{
+  "tier": "PRO",
+  "interval": "month"
+}', res: '{
+  "url": "https://checkout.stripe.com/..."
+}' },
+      { id: "portal", method: "POST", path: "/api/admin/billing/portal", description: "Генерация ссылки на Stripe Portal для управления картой", auth: "Session Cookie", res: '{
+  "url": "https://billing.stripe.com/..."
+}' },
+      { id: "status", method: "GET", path: "/api/admin/billing/status", description: "Текущий статус подписки фотографа", auth: "Session Cookie", res: '{
+  "tier": "PRO",
+  "active": true,
+  "expiresAt": "2024-12-31T00:00:00Z"
+}' },
+      { id: "sync-session", method: "POST", path: "/api/admin/billing/sync-session", description: "Синхронизация сессии после успешного возврата из Stripe", auth: "Session Cookie", res: '{ "success": true }' },
+      { id: "sync-storage", method: "POST", path: "/api/admin/billing/sync-storage", description: "Перерасчет и синхронизация использованного места (Storage)", auth: "Session Cookie", res: '{
+  "usedBytes": 10485760,
+  "limitBytes": 107374182400
+}' },
+      { id: "stripe-webhook", method: "POST", path: "/api/webhooks/stripe", description: "Обработчик событий от Stripe (invoice.paid, etc)", auth: "Public" },
     ],
   }
 ];
@@ -130,7 +264,7 @@ export default function ApiDocsPage() {
   })).filter(cat => cat.endpoints.length > 0);
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-300 font-sans selection:bg-neutral-800">
+    <div className="min-h-screen bg-neutral-950 text-neutral-300 font-sans selection:bg-neutral-800 selection:text-white">
       
       {/* Header */}
       <header className="h-16 border-b border-neutral-900 flex items-center justify-between px-6 sticky top-0 bg-neutral-950/90 backdrop-blur-md z-50">
@@ -154,15 +288,6 @@ export default function ApiDocsPage() {
               Localhost
             </button>
           </div>
-          
-          <a 
-            href="/pixora-api-collection.json" 
-            download
-            className="flex items-center gap-2 bg-neutral-100 hover:bg-white text-neutral-950 px-4 py-2 rounded-lg text-sm font-medium transition-colors"
-          >
-            <Download className="w-4 h-4" />
-            Postman JSON
-          </a>
         </div>
       </header>
 
@@ -173,7 +298,7 @@ export default function ApiDocsPage() {
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
             <input 
               type="text" 
-              placeholder="Search endpoints..." 
+              placeholder="Поиск эндпоинтов..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full bg-neutral-900 border border-neutral-800 text-sm rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-neutral-600 focus:ring-1 focus:ring-neutral-600 transition-all text-neutral-200 placeholder:text-neutral-500"
@@ -212,14 +337,58 @@ export default function ApiDocsPage() {
         <main className="flex-1 p-8 lg:p-12 overflow-y-auto">
           <div className="max-w-4xl mx-auto space-y-16 pb-20">
             
-            <div className="space-y-4">
-              <h1 className="text-3xl font-bold text-white font-serif tracking-tight">API Reference</h1>
-              <p className="text-neutral-400 leading-relaxed max-w-2xl">
-                Интерактивная документация для интеграции с бекендом Pixora. 
-                Всего описано {apiData.reduce((acc, cat) => acc + cat.endpoints.length, 0)} эндпоинтов.
+            {/* Quick Start Guide */}
+            <div className="space-y-6">
+              <h1 className="text-4xl font-bold text-white font-serif tracking-tight">API & Интеграция</h1>
+              <p className="text-neutral-400 leading-relaxed text-lg">
+                Исчерпывающее руководство по интеграции с бекендом Pixora.
               </p>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                {/* Environment Info */}
+                <div className="bg-neutral-900/50 border border-neutral-800 rounded-xl p-6">
+                  <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
+                    <div className={`w-2 h-2 rounded-full ${env === 'production' ? 'bg-emerald-500' : 'bg-amber-500'} animate-pulse`} />
+                    Текущее окружение
+                  </h3>
+                  <p className="text-sm text-neutral-400 mb-4">
+                    Все примеры ниже автоматически используют этот URL. Переключить можно в шапке сайта.
+                  </p>
+                  <code className="block bg-[#1e1e1e] border border-neutral-800 p-3 rounded-lg text-sky-400 text-sm font-mono break-all">
+                    {baseUrl}
+                  </code>
+                </div>
+
+                {/* Postman Guide */}
+                <div className="bg-neutral-900/50 border border-neutral-800 rounded-xl p-6">
+                  <h3 className="text-lg font-semibold text-white mb-2">Тестирование в Postman</h3>
+                  <p className="text-sm text-neutral-400 mb-4">
+                    Скачайте готовую коллекцию со всеми 37 маршрутами.
+                  </p>
+                  <a 
+                    href="/pixora-api-collection.json" 
+                    download
+                    className="inline-flex items-center gap-2 bg-white hover:bg-neutral-200 text-neutral-950 px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors"
+                  >
+                    <Download className="w-4 h-4" />
+                    Скачать JSON Коллекцию
+                  </a>
+                </div>
+              </div>
+
+              {/* Nuances & Details */}
+              <div className="bg-sky-950/20 border border-sky-900/30 rounded-xl p-6 mt-6">
+                <h4 className="text-sky-400 font-semibold mb-3">⚠️ Важные нюансы перед работой:</h4>
+                <ol className="list-decimal list-inside space-y-2 text-sm text-sky-200/70">
+                  <li><strong>Импорт в Postman:</strong> Откройте Postman &rarr; <i>Import</i> &rarr; загрузите скачанный файл.</li>
+                  <li><strong>Переменная {'{{baseUrl}}'}:</strong> В коллекции используется переменная {'{{baseUrl}}'}. Убедитесь, что она установлена в настройках окружения Postman (напр., `http://localhost:3000` или `https://pixora-ashy-iota.vercel.app`).</li>
+                  <li><strong>Авторизация (CORS):</strong> Для админ-маршрутов (`/api/admin/*`) фронтенд обязан отправлять куки. В JS-fetch всегда указывайте `credentials: 'include'`. В Postman куки сохраняются автоматически после логина.</li>
+                  <li><strong>Публичные маршруты:</strong> Роуты `/api/client/g/*` используют токен в самом URL (параметр `accessToken`) и доступны без кук.</li>
+                </ol>
+              </div>
             </div>
 
+            {/* Endpoints Listing */}
             {filteredData.map(category => (
               <section key={category.id} className="space-y-8">
                 <div className="border-b border-neutral-900 pb-4">
@@ -243,14 +412,16 @@ export default function ApiDocsPage() {
                         </div>
                         <div className="flex items-center gap-3">
                           <span className={`text-xs px-2.5 py-1 rounded-full border ${
-                            ep.auth === 'Public' ? 'bg-neutral-800 border-neutral-700 text-neutral-400' : 'bg-indigo-500/10 border-indigo-500/20 text-indigo-400'
+                            ep.auth === 'Public' ? 'bg-neutral-800 border-neutral-700 text-neutral-400' : 
+                            ep.auth === 'Token' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :
+                            'bg-indigo-500/10 border-indigo-500/20 text-indigo-400'
                           }`}>
                             {ep.auth}
                           </span>
                           <button 
                             onClick={() => handleCopy(`${baseUrl}${ep.path}`, `${ep.id}-url`)}
                             className="p-1.5 text-neutral-500 hover:text-neutral-300 hover:bg-neutral-800 rounded transition-colors"
-                            title="Copy full URL"
+                            title="Скопировать полный URL"
                           >
                             {copiedId === `${ep.id}-url` ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
                           </button>
@@ -266,13 +437,13 @@ export default function ApiDocsPage() {
                             {ep.req && (
                               <div className="space-y-2">
                                 <div className="flex items-center justify-between text-xs text-neutral-500 font-medium px-1">
-                                  <span>Request Body</span>
+                                  <span>Request Body (JSON)</span>
                                   <button 
                                     onClick={() => handleCopy(ep.req!, `${ep.id}-req`)}
                                     className="flex items-center gap-1 hover:text-neutral-300 transition-colors"
                                   >
                                     {copiedId === `${ep.id}-req` ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                                    {copiedId === `${ep.id}-req` ? 'Copied' : 'Copy'}
+                                    {copiedId === `${ep.id}-req` ? 'Скопировано' : 'Copy'}
                                   </button>
                                 </div>
                                 <div className="bg-[#1e1e1e] rounded-lg p-4 overflow-x-auto border border-neutral-800">
@@ -292,7 +463,7 @@ export default function ApiDocsPage() {
                                     className="flex items-center gap-1 hover:text-neutral-300 transition-colors"
                                   >
                                     {copiedId === `${ep.id}-res` ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                                    {copiedId === `${ep.id}-res` ? 'Copied' : 'Copy'}
+                                    {copiedId === `${ep.id}-res` ? 'Скопировано' : 'Copy'}
                                   </button>
                                 </div>
                                 <div className="bg-[#1e1e1e] rounded-lg p-4 overflow-x-auto border border-neutral-800">

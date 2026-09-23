@@ -20,7 +20,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"securepassword\",\n  \"name\": \"Test User\"\n}"
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"securepassword\",\n  \"name\": \"Иван Иванов\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/auth/register",
@@ -113,7 +113,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"title\": \"Love Story\",\n  \"clientName\": \"Anna\"\n}"
+              "raw": "{\n  \"title\": \"Свадьба Анны и Джона\",\n  \"clientName\": \"Anna & John\",\n  \"date\": \"2024-08-15\",\n  \"location\": \"Париж\",\n  \"status\": \"DRAFT\"\n}"
             },
             "url": {
               "raw": "{{baseUrl}}/api/admin/galleries",
@@ -271,7 +271,17 @@
                 "photos",
                 "batch"
               ]
-            }
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"photoIds\": [\"uuid-1\", \"uuid-2\"]\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -291,7 +301,17 @@
                 "photos",
                 "process"
               ]
-            }
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"photoIds\": [\"uuid-1\", \"uuid-2\"]\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -311,7 +331,17 @@
                 "photos",
                 "upload-url"
               ]
-            }
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"filename\": \"IMG_001.jpg\",\n  \"contentType\": \"image/jpeg\",\n  \"size\": 5242880\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -330,7 +360,17 @@
                 ":id",
                 "sections"
               ]
-            }
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Утро невесты\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -424,6 +464,10 @@
                 "admin",
                 "upload-brand-asset"
               ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": []
             }
           }
         }
@@ -448,7 +492,17 @@
                 ":accessToken",
                 "lock"
               ]
-            }
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pin\": \"1234\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -468,7 +522,17 @@
                 "photos",
                 ":photoId"
               ]
-            }
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"favorite\": true\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
@@ -524,7 +588,17 @@
                 ":id",
                 "download-token"
               ]
-            }
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"anna@example.com\"\n}"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ]
           }
         },
         {
