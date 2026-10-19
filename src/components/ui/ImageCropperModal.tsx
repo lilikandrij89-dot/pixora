@@ -6,16 +6,12 @@ import {
   ZoomIn, 
   ZoomOut, 
   RotateCw, 
-  RotateCcw, 
   RefreshCw, 
   Check, 
   Crop, 
   Sparkles, 
-  Sliders, 
-  Info,
-  Layers,
-  Square,
-  RectangleHorizontal
+  Loader2,
+  AlertTriangle
 } from "lucide-react";
 import { Button } from "./Button";
 
@@ -39,6 +35,9 @@ export function ImageCropperModal({
   // Image element & dimensions
   const [imageObj, setImageObj] = useState<HTMLImageElement | null>(null);
   const [isImageLoaded, setIsImageLoaded] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
 
   // Transform states
   const [zoom, setZoom] = useState(1);
@@ -53,29 +52,106 @@ export function ImageCropperModal({
   const isDraggingRef = useRef(false);
   const lastMousePosRef = useRef({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Load image when imageSrc changes
+  // Load image safely using local blob URL / proxy when imageSrc changes
   useEffect(() => {
     if (!imageSrc || !isOpen) {
       setImageObj(null);
       setIsImageLoaded(false);
+      setIsLoading(false);
+      setLoadError(null);
       return;
     }
 
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      setImageObj(img);
-      setIsImageLoaded(true);
-      // Reset transform
-      setZoom(1);
-      setRotation(0);
-      setPan({ x: 0, y: 0 });
-      setAspectRatio(type === "avatar" ? "1:1" : "3:1");
+    let isCancelled = false;
+    let localBlobUrl: string | null = null;
+
+    async function prepareAndLoadImage() {
+      setIsLoading(true);
+      setLoadError(null);
+      setIsImageLoaded(false);
+
+      try {
+        let finalSrc = imageSrc!;
+
+        // Перевіряємо, чи це віддалений URL або ключ сховища S3/R2
+        const isRemote =
+          finalSrc.startsWith("http://") ||
+          finalSrc.startsWith("https://") ||
+          finalSrc.startsWith("branding/") ||
+          finalSrc.startsWith("galleries/");
+
+        if (isRemote) {
+          // Завантажуємо через захищений proxy бекенду для уникнення CORS-блокування
+          // та запобігання "Tainted canvas may not be exported"
+          const proxyUrl = `/api/admin/proxy-image?url=${encodeURIComponent(finalSrc)}`;
+          try {
+            const res = await fetch(proxyUrl);
+            if (!res.ok) {
+              const errJson = await res.json().catch(() => null);
+              throw new Error(errJson?.error || `Помилка завантаження файлу (${res.status})`);
+            }
+            const blob = await res.blob();
+            localBlobUrl = URL.createObjectURL(blob);
+            finalSrc = localBlobUrl;
+          } catch (proxyErr) {
+            console.warn("Proxy loading encountered issue, trying direct fetch...", proxyErr);
+            if (finalSrc.startsWith("http")) {
+              try {
+                const directRes = await fetch(finalSrc, { mode: "cors" });
+                if (directRes.ok) {
+                  const directBlob = await directRes.blob();
+                  localBlobUrl = URL.createObjectURL(directBlob);
+                  finalSrc = localBlobUrl;
+                }
+              } catch {
+                // Fallback to direct src if blob creation fails
+              }
+            }
+          }
+        }
+
+        if (isCancelled) return;
+
+        const img = new Image();
+        if (!finalSrc.startsWith("blob:") && !finalSrc.startsWith("data:")) {
+          img.crossOrigin = "anonymous";
+        }
+
+        await new Promise<void>((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = () => reject(new Error("Не вдалося завантажити зображення для кадрування"));
+          img.src = finalSrc;
+        });
+
+        if (isCancelled) return;
+
+        setImageObj(img);
+        setIsImageLoaded(true);
+        setIsLoading(false);
+
+        // Reset transforms
+        setZoom(1);
+        setRotation(0);
+        setPan({ x: 0, y: 0 });
+        setAspectRatio(type === "avatar" ? "1:1" : "3:1");
+      } catch (err: any) {
+        if (isCancelled) return;
+        console.error("ImageCropperModal load error:", err);
+        setLoadError(err?.message || "Помилка завантаження зображення");
+        setIsLoading(false);
+      }
+    }
+
+    prepareAndLoadImage();
+
+    return () => {
+      isCancelled = true;
+      if (localBlobUrl) {
+        URL.revokeObjectURL(localBlobUrl);
+      }
     };
-    img.src = imageSrc;
-  }, [imageSrc, isOpen, type]);
+  }, [imageSrc, isOpen, type, loadAttempt]);
 
   // Handle Pan Drag
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -133,7 +209,7 @@ export function ImageCropperModal({
   // Handle Zoom Wheel
   const handleWheel = (e: React.WheelEvent) => {
     e.preventDefault();
-    const factor = e.deltaY < 0 ? 0.1 : -0.1;
+    const factor = e.deltaY < 0 ? 0.08 : -0.08;
     setZoom((z) => Math.min(Math.max(0.5, z + factor), 4));
   };
 
@@ -161,7 +237,9 @@ export function ImageCropperModal({
         return { width: 384, height: 216, borderRadius: "16px" };
       case "original":
         if (imageObj) {
-          const ratio = imageObj.width / imageObj.height;
+          const natW = imageObj.naturalWidth || imageObj.width || 1;
+          const natH = imageObj.naturalHeight || imageObj.height || 1;
+          const ratio = natW / natH;
           const w = Math.min(380, Math.max(160, 240 * ratio));
           const h = w / ratio;
           return { width: Math.round(w), height: Math.round(h), borderRadius: "16px" };
@@ -174,6 +252,16 @@ export function ImageCropperModal({
   };
 
   const cropDim = getCropDimensions();
+
+  // Обчислення базового масштабу, щоб зображення ідеально заповнювало вікно кадрування
+  const natW = imageObj?.naturalWidth || imageObj?.width || 1;
+  const natH = imageObj?.naturalHeight || imageObj?.height || 1;
+  const baseScale = imageObj
+    ? Math.max(cropDim.width / natW, cropDim.height / natH)
+    : 1;
+
+  const displayWidth = Math.round(natW * baseScale);
+  const displayHeight = Math.round(natH * baseScale);
 
   // Final Output Crop generation
   const handleSaveCrop = async () => {
@@ -193,7 +281,6 @@ export function ImageCropperModal({
         targetWidth = 512;
         targetHeight = 512;
       } else {
-        // Logo dimensions proportional to crop aspect ratio, up to 800px width
         const ratio = cropDim.width / cropDim.height;
         targetWidth = Math.min(800, Math.round(400 * ratio));
         targetHeight = Math.round(targetWidth / ratio);
@@ -224,16 +311,17 @@ export function ImageCropperModal({
       // Apply Rotation
       ctx.rotate((rotation * Math.PI) / 180);
 
-      // Apply Zoom
-      ctx.scale(zoom * scaleToOutput, zoom * scaleToOutput);
+      // Apply Zoom with baseScale to guarantee 100% pixel matching with preview
+      const totalCanvasScale = zoom * scaleToOutput * baseScale;
+      ctx.scale(totalCanvasScale, totalCanvasScale);
 
       // Draw original image centered
       ctx.drawImage(
         imageObj,
-        -imageObj.width / 2,
-        -imageObj.height / 2,
-        imageObj.width,
-        imageObj.height
+        -natW / 2,
+        -natH / 2,
+        natW,
+        natH
       );
 
       ctx.restore();
@@ -309,6 +397,29 @@ export function ImageCropperModal({
           {/* Subtle Grid backdrop */}
           <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px]" />
 
+          {/* Loading Indicator */}
+          {isLoading && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#140F11]/90 z-20 gap-3">
+              <Loader2 className="w-8 h-8 animate-spin text-white" />
+              <span className="text-xs text-white/90 font-medium">Завантаження зображення...</span>
+            </div>
+          )}
+
+          {/* Error State */}
+          {loadError && !isLoading && (
+            <div className="absolute inset-0 flex flex-col items-center justify-center bg-[#140F11]/95 z-20 gap-3 p-6 text-center">
+              <AlertTriangle className="w-8 h-8 text-amber-400" />
+              <p className="text-sm text-white/95 max-w-sm">{loadError}</p>
+              <button
+                type="button"
+                onClick={() => setLoadAttempt((c) => c + 1)}
+                className="mt-2 px-4 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition-colors cursor-pointer"
+              >
+                Спробувати знову
+              </button>
+            </div>
+          )}
+
           {/* Movable & Transformable Image */}
           {isImageLoaded && imageObj && (
             <div
@@ -324,8 +435,8 @@ export function ImageCropperModal({
                 alt="Source preview"
                 className="max-w-none select-none pointer-events-none"
                 style={{
-                  width: `${imageObj.width}px`,
-                  height: `${imageObj.height}px`,
+                  width: `${displayWidth}px`,
+                  height: `${displayHeight}px`,
                   maxHeight: "none",
                   maxWidth: "none",
                 }}
@@ -503,6 +614,7 @@ export function ImageCropperModal({
                 variant="primary"
                 size="md"
                 loading={saving}
+                disabled={!isImageLoaded || isLoading}
                 leftIcon={<Check className="w-4 h-4" />}
                 onClick={handleSaveCrop}
               >

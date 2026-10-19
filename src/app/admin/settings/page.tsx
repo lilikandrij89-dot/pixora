@@ -187,8 +187,10 @@ export default function SettingsPage() {
       });
 
       const resData = await res.json();
-      if (res.ok && resData.publicUrl) {
-        setData((prev) => (prev ? { ...prev, [cropType === "avatar" ? "avatarUrl" : "logoUrl"]: resData.publicUrl } : null));
+      if (res.ok) {
+        if (resData.publicUrl) {
+          setData((prev) => (prev ? { ...prev, [cropType === "avatar" ? "avatarUrl" : "logoUrl"]: resData.publicUrl } : null));
+        }
         showToast(cropType === "avatar" ? "Аватар успішно кадрировано та оптимізовано!" : "Логотип збережено!", "success");
       } else {
         showToast(resData.error || "Помилка завантаження файлу", "error");

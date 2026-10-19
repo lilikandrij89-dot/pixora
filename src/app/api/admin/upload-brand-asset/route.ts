@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
-import { uploadBufferToS3, getPublicUrl } from "@/lib/s3";
+import { uploadBufferToS3, getPublicUrl, getPresignedViewUrl } from "@/lib/s3";
 import { handleApiError, ApiError } from "@/lib/api-error";
 import {
   validateImageMagicBytes,
@@ -102,7 +102,7 @@ export async function POST(req: NextRequest) {
     await uploadBufferToS3(sanitized.buffer, key, sanitized.mimeType);
 
     // 5. Публічний URL та оновлення профілю
-    const publicUrl = getPublicUrl(key);
+    const publicUrl = getPublicUrl(key) ?? (await getPresignedViewUrl(key).catch(() => null));
 
     if (type === "avatar") {
       await prisma.user.update({
