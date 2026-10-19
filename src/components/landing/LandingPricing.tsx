@@ -228,6 +228,20 @@ export default function LandingPricing({ initialUser }: LandingPricingProps) {
             </div>
           </div>
         </div>
+
+        {/* Legal & Guarantee Note */}
+        <div className="mt-12 text-center text-xs text-[#B8A8AF] max-w-xl mx-auto space-y-2">
+          <p>
+            Усі платні тарифи мають <strong className="text-white">14-денну гарантію повернення коштів</strong> та обробляються через міжнародний безпечний платіжний шлюз Stripe.
+          </p>
+          <div className="flex items-center justify-center gap-4 text-[11px] text-neutral-500">
+            <Link href="/terms" className="hover:text-[#D48B80] underline transition">Умови використання</Link>
+            <span>•</span>
+            <Link href="/privacy" className="hover:text-[#D48B80] underline transition">Конфіденційність</Link>
+            <span>•</span>
+            <Link href="/refund" className="hover:text-[#D48B80] underline transition">Політика повернення</Link>
+          </div>
+        </div>
       </div>
     </section>
   );

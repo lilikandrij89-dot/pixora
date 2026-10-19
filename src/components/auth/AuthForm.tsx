@@ -24,22 +24,23 @@ export interface AuthFormData {
   email: string;
   password: string;
   remember: boolean;
+  agreeTerms?: boolean;
 }
 
-type FieldName = "name" | "email" | "password";
+type FieldName = "name" | "email" | "password" | "agreeTerms";
 type FieldErrors = Partial<Record<FieldName, string>>;
 
 export interface AuthFormProps {
-  /** Стартовый режим. */
+  /** Стартовий режим. */
   defaultMode?: AuthMode;
   /**
-   * Точка привязки к API. Получает только поля, релевантные режиму:
+   * Точка прив'язки до API. Отримує тільки поля, релевантні режиму:
    *  login    → { email, password, remember }
    *  register → { name, email, password }
-   * Если функция бросит Error — сообщение покажется в форме.
+   * Якщо функція кине помилку — повідомлення з'явиться у формі.
    */
   onSubmit?: (mode: AuthMode, data: Partial<AuthFormData>) => Promise<void> | void;
-  /** Куда ведёт «Забыли пароль?». */
+  /** Куди веде «Забули пароль?». */
   forgotPasswordHref?: string;
 }
 
@@ -48,41 +49,44 @@ export interface AuthFormProps {
 // ─────────────────────────────────────────────────────────────────────────────
 
 const TABS: { mode: AuthMode; label: string }[] = [
-  { mode: "login", label: "Вход" },
-  { mode: "register", label: "Регистрация" },
+  { mode: "login", label: "Вхід" },
+  { mode: "register", label: "Реєстрація" },
 ];
 
 const COPY: Record<AuthMode, { title: string; subtitle: string; submit: string }> = {
   login: {
-    title: "С возвращением",
-    subtitle: "Войдите, чтобы продолжить работу",
-    submit: "Войти",
+    title: "З поверненням",
+    subtitle: "Увійдіть, щоб продовжити роботу в кабінеті",
+    submit: "Увійти",
   },
   register: {
-    title: "Создайте аккаунт",
-    subtitle: "Начните бесплатно — это займёт минуту",
-    submit: "Зарегистрироваться",
+    title: "Створіть акаунт",
+    subtitle: "Почніть безкоштовно — це займе менше хвилини",
+    submit: "Зареєструватися",
   },
 };
 
-const INITIAL_FORM: AuthFormData = { name: "", email: "", password: "", remember: false };
+const INITIAL_FORM: AuthFormData = { name: "", email: "", password: "", remember: false, agreeTerms: false };
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD = 8;
 
-/** Порядок ключей = порядок полей в форме (фокус уходит на первое невалидное). */
+/** Порядок ключів = порядок полів у формі (фокус переходить на перше невалідне). */
 function validate(mode: AuthMode, form: AuthFormData): FieldErrors {
   const errors: FieldErrors = {};
   if (mode === "register" && form.name.trim().length < 2) {
-    errors.name = "Введите имя (минимум 2 символа)";
+    errors.name = "Введіть ваше ім'я (мінімум 2 символи)";
   }
   if (!EMAIL_RE.test(form.email.trim())) {
-    errors.email = "Введите корректный email";
+    errors.email = "Введіть коректний email";
   }
   if (mode === "login" && form.password.length === 0) {
-    errors.password = "Введите пароль";
+    errors.password = "Введіть пароль";
   }
   if (mode === "register" && form.password.length < MIN_PASSWORD) {
-    errors.password = `Минимум ${MIN_PASSWORD} символов`;
+    errors.password = `Мінімум ${MIN_PASSWORD} символів`;
+  }
+  if (mode === "register" && !form.agreeTerms) {
+    errors.agreeTerms = "Необхідно погодитися з Умовами та Політикою конфіденційності";
   }
   return errors;
 }
@@ -235,6 +239,7 @@ export default function AuthForm({
     name: `${uid}-name`,
     email: `${uid}-email`,
     password: `${uid}-password`,
+    agreeTerms: `${uid}-agreeTerms`,
     panel: `${uid}-panel`,
     tab: (m: AuthMode) => `${uid}-tab-${m}`,
   };
@@ -452,7 +457,7 @@ export default function AuthForm({
             {/* Запомнить меня + Забыли пароль — только вход */}
             <Collapse show={isLogin}>
               <div className="flex items-center justify-between pb-4">
-                <label className="group flex cursor-pointer select-none items-center gap-2.5 text-sm text-gray-300">
+                <label className="group flex cursor-pointer select-none items-center gap-2.5 text-sm text-neutral-300">
                   <input
                     type="checkbox"
                     name="remember"
@@ -462,37 +467,89 @@ export default function AuthForm({
                   />
                   <span
                     aria-hidden="true"
-                    className="flex h-[18px] w-[18px] items-center justify-center rounded-md border border-gray-700 bg-gray-950 text-white transition-all peer-checked:border-blue-600 peer-checked:bg-blue-600 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-500 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-gray-900 group-hover:border-gray-600 motion-reduce:transition-none [&>svg]:scale-0 peer-checked:[&>svg]:scale-100"
+                    className="flex h-[18px] w-[18px] items-center justify-center rounded-md border border-neutral-700 bg-neutral-950 text-white transition-all peer-checked:border-[#D48B80] peer-checked:bg-[#5C1D2E] peer-focus-visible:ring-2 peer-focus-visible:ring-[#D48B80] group-hover:border-neutral-500 motion-reduce:transition-none [&>svg]:scale-0 peer-checked:[&>svg]:scale-100"
                   >
-                    <Check className="h-3 w-3 transition-transform motion-reduce:transition-none" strokeWidth={3} />
+                    <Check className="h-3 w-3 transition-transform motion-reduce:transition-none text-[#FAF7F2]" strokeWidth={3} />
                   </span>
-                  Запомнить меня
+                  Запам&apos;ятати мене
                 </label>
 
                 <a
                   href={forgotPasswordHref}
-                  className="rounded text-sm text-blue-400 transition-colors hover:text-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 motion-reduce:transition-none"
+                  className="rounded text-sm text-[#D48B80] transition-colors hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D48B80] motion-reduce:transition-none"
                 >
-                  Забыли пароль?
+                  Забули пароль?
                 </a>
+              </div>
+            </Collapse>
+
+            {/* Згода з Умовами та Політикою конфіденційності — обов'язково для реєстрації */}
+            <Collapse show={!isLogin}>
+              <div className="pb-4 pt-1">
+                <label className="group flex cursor-pointer select-none items-start gap-2.5 text-xs text-neutral-300">
+                  <input
+                    type="checkbox"
+                    name="agreeTerms"
+                    id={ids.agreeTerms}
+                    checked={Boolean(form.agreeTerms)}
+                    onChange={handleChange}
+                    className="peer sr-only"
+                    aria-invalid={errors.agreeTerms ? true : undefined}
+                  />
+                  <span
+                    aria-hidden="true"
+                    className={`mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md border bg-neutral-950 text-white transition-all peer-checked:border-[#D48B80] peer-checked:bg-[#5C1D2E] peer-focus-visible:ring-2 peer-focus-visible:ring-[#D48B80] motion-reduce:transition-none [&>svg]:scale-0 peer-checked:[&>svg]:scale-100 ${
+                      errors.agreeTerms ? "border-red-500" : "border-neutral-700 group-hover:border-neutral-500"
+                    }`}
+                  >
+                    <Check className="h-3 w-3 transition-transform motion-reduce:transition-none text-[#FAF7F2]" strokeWidth={3} />
+                  </span>
+                  <span className="leading-relaxed">
+                    Я погоджуюся з{" "}
+                    <a
+                      href="/terms"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#D48B80] underline hover:text-[#FAF7F2] font-semibold"
+                    >
+                      Умовами використання
+                    </a>{" "}
+                    та{" "}
+                    <a
+                      href="/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[#D48B80] underline hover:text-[#FAF7F2] font-semibold"
+                    >
+                      Політикою конфіденційності
+                    </a>
+                  </span>
+                </label>
+
+                {errors.agreeTerms && (
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-red-400">
+                    <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    {errors.agreeTerms}
+                  </p>
+                )}
               </div>
             </Collapse>
 
             <button
               type="submit"
               disabled={loading}
-              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition-all hover:bg-blue-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 motion-reduce:transition-none motion-reduce:active:scale-100"
+              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5C1D2E] via-[#6B1D35] to-[#8C2B45] hover:brightness-110 px-4 py-3 text-sm font-semibold text-white shadow-xl shadow-[#5C1D2E]/30 border border-[#D48B80]/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D48B80] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 motion-reduce:transition-none motion-reduce:active:scale-100"
             >
               {loading ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  <span>Подождите…</span>
+                  <span>Зачекайте…</span>
                 </>
               ) : (
                 <>
                   <span>{copy.submit}</span>
                   <ArrowRight
-                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
+                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none text-[#FAF7F2]"
                     aria-hidden="true"
                   />
                 </>
@@ -500,14 +557,14 @@ export default function AuthForm({
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-gray-500">
-            {isLogin ? "Ещё нет аккаунта?" : "Уже есть аккаунт?"}{" "}
+          <p className="mt-6 text-center text-sm text-neutral-400">
+            {isLogin ? "Ще не маєте акаунту?" : "Вже зареєстровані?"}{" "}
             <button
               type="button"
               onClick={() => switchMode(isLogin ? "register" : "login")}
-              className="rounded font-medium text-blue-400 transition-colors hover:text-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 motion-reduce:transition-none"
+              className="rounded font-medium text-[#D48B80] transition-colors hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D48B80] motion-reduce:transition-none"
             >
-              {isLogin ? "Зарегистрироваться" : "Войти"}
+              {isLogin ? "Зареєструватися" : "Увійти"}
             </button>
           </p>
         </div>

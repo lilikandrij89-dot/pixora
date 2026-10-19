@@ -301,18 +301,70 @@ export default async function LandingPage() {
       <LandingPricing initialUser={user} />
 
       {/* ─────────────────────────────────────────────────────────────
-          FOOTER
+          FOOTER WITH LEGAL LINKS & NAVIGATION
       ───────────────────────────────────────────────────────────── */}
-      <footer className="py-12 border-t border-white/10 bg-[#090709] text-center text-xs text-[#B8A8AF]">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5">
-            <Image src="/logo.png" alt="Pixora" width={24} height={24} className="rounded-full object-cover" />
-            <span className="font-serif font-bold text-white tracking-widest text-sm">PIXORA</span>
+      <footer className="border-t border-white/10 bg-[#090709] text-xs text-[#B8A8AF] pt-16 pb-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+            {/* Col 1: Brand & Bio */}
+            <div className="space-y-4 md:col-span-1">
+              <div className="flex items-center gap-2.5">
+                <Image src="/logo.png" alt="Pixora" width={28} height={28} className="rounded-lg object-contain" />
+                <span className="font-serif font-bold text-white tracking-widest text-base">PIXORA</span>
+              </div>
+              <p className="text-neutral-400 text-xs leading-relaxed">
+                Преміальна цифрова веб-платформа для професійних фотографів. Естетичні клієнтські галереї, захист водяними знаками, швидкий відбір та інтеграція з Adobe Lightroom.
+              </p>
+              <div className="text-[11px] text-neutral-500">
+                Підтримка: <a href="mailto:support@pixora.app" className="text-[#D48B80] hover:underline">support@pixora.app</a>
+              </div>
+            </div>
+
+            {/* Col 2: Навігація */}
+            <div className="space-y-3">
+              <div className="text-white font-semibold text-xs uppercase tracking-wider font-mono">Платформа</div>
+              <ul className="space-y-2">
+                <li><a href="#features" className="hover:text-white transition">Можливості</a></li>
+                <li><a href="#demo" className="hover:text-white transition">Демо-галерея</a></li>
+                <li><a href="#comparison" className="hover:text-white transition">Порівняння</a></li>
+                <li><a href="#pricing" className="hover:text-white transition">Тарифні плани</a></li>
+              </ul>
+            </div>
+
+            {/* Col 3: Юридична інформація */}
+            <div className="space-y-3">
+              <div className="text-white font-semibold text-xs uppercase tracking-wider font-mono">Юридичні документи</div>
+              <ul className="space-y-2">
+                <li><Link href="/terms" className="hover:text-[#D48B80] transition">Умови використання</Link></li>
+                <li><Link href="/privacy" className="hover:text-[#D48B80] transition">Політика конфіденційності</Link></li>
+                <li><Link href="/cookies" className="hover:text-[#D48B80] transition">Політика файлів Cookie</Link></li>
+                <li><Link href="/refund" className="hover:text-[#D48B80] transition">Політика повернення коштів</Link></li>
+              </ul>
+            </div>
+
+            {/* Col 4: Акаунт & Безпека */}
+            <div className="space-y-3">
+              <div className="text-white font-semibold text-xs uppercase tracking-wider font-mono">Кабінет та безпека</div>
+              <ul className="space-y-2">
+                <li><Link href="/login" className="hover:text-white transition">Вхід у кабінет</Link></li>
+                <li><Link href="/register" className="hover:text-white transition">Створити акаунт</Link></li>
+                <li><Link href="/admin/billing" className="hover:text-white transition">Керування підпискою</Link></li>
+              </ul>
+              <div className="pt-2 text-[11px] text-neutral-500 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block"></span>
+                <span>Безпечні платежі через Stripe</span>
+              </div>
+            </div>
           </div>
-          <p>© {new Date().getFullYear()} Pixora. Платформа для професійних фотографів. Всі права захищено.</p>
-          <div className="flex items-center gap-6">
-            <Link href="/login" className="hover:text-white transition">Вхід</Link>
-            <Link href="/register" className="hover:text-white transition">Реєстрація</Link>
+
+          {/* Bottom Bar */}
+          <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-neutral-500">
+            <p>© {new Date().getFullYear()} Pixora SaaS. Всі права захищено.</p>
+            <div className="flex items-center gap-6">
+              <Link href="/terms" className="hover:text-neutral-300 transition">Умови</Link>
+              <Link href="/privacy" className="hover:text-neutral-300 transition">Конфіденційність</Link>
+              <Link href="/refund" className="hover:text-neutral-300 transition">Повернення</Link>
+            </div>
           </div>
         </div>
       </footer>

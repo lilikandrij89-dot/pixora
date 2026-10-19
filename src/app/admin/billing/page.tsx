@@ -13,8 +13,10 @@ import {
   CreditCard, 
   Sparkles,
   RefreshCw,
-  Clock
+  Clock,
+  ShieldCheck
 } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -441,6 +443,18 @@ export default function BillingPage() {
             >
               {currentPlan === "PRO" ? "Активний план" : "Перейти на PRO"}
             </Button>
+            {currentPlan !== "PRO" && (
+              <p className="text-[11px] text-neutral-400 text-center mt-2.5 leading-normal">
+                Оформлюючи підписку, ви погоджуєтеся з{" "}
+                <Link href="/terms" target="_blank" className="text-[#D48B80] underline hover:text-white">
+                  Умовами сервісу
+                </Link>{" "}
+                та{" "}
+                <Link href="/refund" target="_blank" className="text-[#D48B80] underline hover:text-white">
+                  Політикою повернення
+                </Link>.
+              </p>
+            )}
           </div>
         </div>
 
@@ -499,7 +513,34 @@ export default function BillingPage() {
             >
               {currentPlan === "STUDIO" ? "Активний план" : "Перейти на Студію"}
             </Button>
+            {currentPlan !== "STUDIO" && (
+              <p className="text-[11px] text-neutral-400 text-center mt-2.5 leading-normal">
+                Оформлюючи підписку, ви погоджуєтеся з{" "}
+                <Link href="/terms" target="_blank" className="text-[#D48B80] underline hover:text-white">
+                  Умовами сервісу
+                </Link>{" "}
+                та{" "}
+                <Link href="/refund" target="_blank" className="text-[#D48B80] underline hover:text-white">
+                  Політикою повернення
+                </Link>.
+              </p>
+            )}
           </div>
+        </div>
+      </div>
+
+      {/* Trust & Legal Guarantee Bar */}
+      <div className="mt-12 p-6 rounded-2xl bg-white/[0.02] border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
+        <div className="flex items-center gap-2.5">
+          <ShieldCheck className="w-4 h-4 text-[#D48B80] shrink-0" />
+          <span>Платежі захищено стандартом PCI-DSS. 14-денна гарантія повернення коштів. Скасування в 1 клік.</span>
+        </div>
+        <div className="flex items-center gap-4 text-[11px] shrink-0">
+          <Link href="/terms" target="_blank" className="hover:text-[#D48B80] transition">Умови сервісу</Link>
+          <span>•</span>
+          <Link href="/privacy" target="_blank" className="hover:text-[#D48B80] transition">Конфіденційність</Link>
+          <span>•</span>
+          <Link href="/refund" target="_blank" className="hover:text-[#D48B80] transition">Повернення коштів</Link>
         </div>
       </div>
     </div>
