@@ -434,7 +434,7 @@
           }
         },
         {
-          "name": "Admin Profile",
+          "name": "Get Profile",
           "request": {
             "method": "GET",
             "url": {
@@ -446,6 +446,57 @@
                 "api",
                 "admin",
                 "profile"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Profile",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Иван Иванов\",\n  \"studioName\": \"Ivanov Photography\",\n  \"handle\": \"ivanov\",\n  \"phone\": \"+380501234567\",\n  \"instagram\": \"@ivan_photo\",\n  \"telegram\": \"@ivan_photo\",\n  \"website\": \"https://ivanov.com\",\n  \"customFooter\": \"© 2026 Ivanov Photography\",\n  \"watermarkEnabled\": true\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/profile",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "profile"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Check Handle Availability",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/profile/check-handle?handle=ivanov",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "profile",
+                "check-handle"
+              ],
+              "query": [
+                {
+                  "key": "handle",
+                  "value": "ivanov"
+                }
               ]
             }
           }
@@ -467,7 +518,41 @@
             },
             "body": {
               "mode": "formdata",
-              "formdata": []
+              "formdata": [
+                {
+                  "key": "type",
+                  "value": "avatar",
+                  "type": "text"
+                },
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": []
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Proxy Image for Cropper",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/admin/proxy-image?url=https%3A%2F%2Fexample.com%2Fphoto.jpg",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "admin",
+                "proxy-image"
+              ],
+              "query": [
+                {
+                  "key": "url",
+                  "value": "https%3A%2F%2Fexample.com%2Fphoto.jpg"
+                }
+              ]
             }
           }
         }
@@ -476,6 +561,58 @@
     {
       "name": "Advanced Client",
       "item": [
+        {
+          "name": "Get Photographer Portfolio (Vanity Handle)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/client/portfolio/:handle",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "client",
+                "portfolio",
+                ":handle"
+              ],
+              "variable": [
+                {
+                  "key": "handle",
+                  "value": "ivanov"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Gallery by Vanity Slug",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/client/galleries/by-slug?handle=ivanov&slug=wedding",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "client",
+                "galleries",
+                "by-slug"
+              ],
+              "query": [
+                {
+                  "key": "handle",
+                  "value": "ivanov"
+                },
+                {
+                  "key": "slug",
+                  "value": "wedding"
+                }
+              ]
+            }
+          }
+        },
         {
           "name": "Client Lock",
           "request": {

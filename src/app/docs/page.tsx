@@ -50,27 +50,54 @@ const apiData: Category[] = [
   "email": "user@example.com",
   "tier": "PRO"
 }` },
-      { id: "profile-get", method: "GET", path: "/api/admin/profile", description: "Отримати профіль фотографа (налаштування, контакти, соцмережі)", auth: "Session Cookie", res: `{
+      { id: "profile-get", method: "GET", path: "/api/admin/profile", description: "Отримати профіль фотографа (налаштування бренду, нікнейм, контакти)", auth: "Session Cookie", res: `{
   "name": "Іван Коваленко",
+  "studioName": "Kovalenko Studio",
+  "handle": "kovalenko",
   "bio": "Весільний фотограф",
+  "phone": "+380501234567",
   "instagram": "@ivan_photo",
-  "watermarkEnabled": true
+  "telegram": "@ivan_photo",
+  "website": "https://kovalenko.com",
+  "customFooter": "© 2026 Kovalenko Studio",
+  "watermarkEnabled": true,
+  "avatarUrl": "https://pub-xxx.r2.dev/branding/avatar.webp",
+  "logoUrl": "https://pub-xxx.r2.dev/branding/logo.png",
+  "subscriptionTier": "PRO"
 }` },
-      { id: "profile-patch", method: "PATCH", path: "/api/admin/profile", description: "Оновлення профілю фотографа", auth: "Session Cookie", req: `{
+      { id: "profile-patch", method: "PATCH", path: "/api/admin/profile", description: "Оновлення профілю та брендингу (нікнейм handle вимагає тариф PRO/STUDIO)", auth: "Session Cookie", req: `{
   "name": "Іван Коваленко",
-  "bio": "Весільний фотограф",
+  "studioName": "Kovalenko Studio",
+  "handle": "kovalenko",
+  "phone": "+380501234567",
   "instagram": "@ivan_photo",
+  "telegram": "@ivan_photo",
+  "website": "https://kovalenko.com",
+  "customFooter": "© 2026 Kovalenko Studio",
   "watermarkEnabled": true
-}`, res: `{ "success": true }` },
-      { id: "upload-brand", method: "POST", path: "/api/admin/upload-brand-asset", description: "Завантаження асетів бренду (аватар, лого, водяний знак)", auth: "Session Cookie", req: `// Формат: multipart/form-data
-// Поле "type": "avatar" | "logo" | "watermark"
-// Поле "file": <Файл зображення (JPEG, PNG, WEBP)>
-
+}`, res: `{
+  "success": true,
+  "handle": "kovalenko"
+}` },
+      { id: "check-handle", method: "GET", path: "/api/admin/profile/check-handle", description: "Миттєва перевірка доступності персонального нікнейму (?handle=xxx)", auth: "Session Cookie", res: `{
+  "available": true,
+  "handle": "kovalenko"
+}` },
+      { id: "upload-brand", method: "POST", path: "/api/admin/upload-brand-asset", description: "Завантаження брендового ресурсу (аватар 512×512 WebP / логотип 800×400 PNG) з Magic Bytes валідацією та санітизацією Sharp", auth: "Session Cookie", req: `// Підтримує FormData або JSON Base64
 const formData = new FormData();
-formData.append("type", "avatar");
+formData.append("type", "avatar"); // або "logo"
 formData.append("file", fileInput.files[0]);`, res: `{
-  "url": "https://s3.amazonaws.com/.../avatar.jpg"
+  "success": true,
+  "publicUrl": "https://pub-xxx.r2.dev/branding/avatar-uuid.webp",
+  "key": "branding/avatar-uuid.webp",
+  "width": 512,
+  "height": 512,
+  "size": 42150,
+  "format": "webp"
 }` },
+      { id: "proxy-image", method: "GET", path: "/api/admin/proxy-image", description: "Безпечний серверний проксі для кадрування/редактора (обхід CORS, захист від Canvas Tainting, пряме S3-читання)", auth: "Session Cookie", res: `// Повертає чистий бінарний потік зображення з заголовками:
+// Content-Type: image/webp
+// Access-Control-Allow-Origin: *` },
     ],
   },
   {
@@ -160,13 +187,40 @@ formData.append("sectionId", "uuid");`, res: `{
     id: "client-access",
     name: "Client Access & Selections",
     endpoints: [
-      { id: "client-gallery", method: "GET", path: "/api/client/g/[accessToken]", description: "Публічні дані галереї за токеном (для клієнтів)", auth: "Token", res: `{
+      { id: "client-portfolio", method: "GET", path: "/api/client/portfolio/[handle]", description: "Публічна персональна сторінка-портфоліо фотографа (PRO / STUDIO)", auth: "Public", res: `{
+  "photographer": {
+    "name": "Іван Коваленко",
+    "studioName": "Kovalenko Studio",
+    "handle": "kovalenko",
+    "avatarUrl": "https://pub-xxx.r2.dev/branding/avatar.webp",
+    "subscriptionTier": "PRO"
+  },
+  "galleries": [
+    {
+      "id": "uuid",
+      "title": "Summer Wedding",
+      "slug": "summer-wedding",
+      "photoCount": 120,
+      "coverUrl": "https://..."
+    }
+  ],
+  "totalGalleries": 1
+}` },
+      { id: "client-by-slug", method: "GET", path: "/api/client/galleries/by-slug", description: "Отримання клієнтської галереї за красивим персональним посиланням (?handle=xxx&slug=yyy)", auth: "Public", res: `{
+  "gallery": {
+    "id": "uuid",
+    "title": "Summer Wedding",
+    "clientName": "Anna & Michael",
+    "photos": [...]
+  }
+}` },
+      { id: "client-gallery", method: "GET", path: "/api/client/g/[accessToken]", description: "Публічні дані галереї за технічним хеш-токеном (для клієнтів)", auth: "Token", res: `{
   "id": "uuid",
   "title": "Весілля",
   "photographer": { "name": "Іван Коваленко" },
   "photos": [...]
 }` },
-      { id: "client-lock", method: "POST", path: "/api/client/g/[accessToken]/lock", description: "Блокування доступу клієнтом (пін-код або пароль)", auth: "Token", req: `{
+      { id: "client-lock", method: "POST", path: "/api/client/g/[accessToken]/lock", description: "Блокування або розблокування доступу клієнтом (пін-код або пароль)", auth: "Token", req: `{
   "pin": "1234"
 }` },
       { id: "client-photo-patch", method: "PATCH", path: "/api/client/g/[accessToken]/photos/[photoId]", description: "Лайк / зняття лайка на фото (додавання до обраного)", auth: "Token", req: `{
@@ -194,35 +248,41 @@ formData.append("sectionId", "uuid");`, res: `{
   }
 ]` },
       { id: "admin-sel-del", method: "DELETE", path: "/api/admin/galleries/[id]/selections/[selectionId]", description: "Видалення клієнтської вибірки", auth: "Session Cookie", res: `{ "success": true }` },
-      { id: "admin-sel-exp", method: "GET", path: "/api/admin/galleries/[id]/selections/[selectionId]/export", description: "Експорт імен файлів для Lightroom (копіювання списку)", auth: "Session Cookie", res: `{
-  "filenames": ["IMG_001.jpg", "IMG_002.jpg"]
-}` },
+      { id: "admin-sel-exp", method: "GET", path: "/api/admin/galleries/[id]/selections/[selectionId]/export", description: "Експорт відбору для Adobe Lightroom в 1 клік (?format=txt|csv|json, тариф PRO/STUDIO)", auth: "Session Cookie", res: `// format=txt: повертає список імен для пошуку в Lightroom
+// format=json:
+[
+  { "id": "uuid", "originalName": "IMG_001.CR3", "fileSize": 25000000 }
+]` },
     ],
   },
   {
     id: "billing",
-    name: "Billing & Webhooks",
+    name: "Billing & Subscription Tiers",
     endpoints: [
-      { id: "checkout", method: "POST", path: "/api/admin/billing/checkout", description: "Створити Stripe Checkout Session для оплати", auth: "Session Cookie", req: `{
+      { id: "checkout", method: "POST", path: "/api/admin/billing/checkout", description: "Створити Stripe Checkout Session (Тарифи: PRO $19/mo, STUDIO $39/mo)", auth: "Session Cookie", req: `{
   "tier": "PRO",
   "interval": "month"
 }`, res: `{
   "url": "https://checkout.stripe.com/..."
 }` },
-      { id: "portal", method: "POST", path: "/api/admin/billing/portal", description: "Генерація посилання на Stripe Portal для керування карткою", auth: "Session Cookie", res: `{
+      { id: "portal", method: "POST", path: "/api/admin/billing/portal", description: "Генерація посилання на Stripe Portal для керування карткою та підпискою", auth: "Session Cookie", res: `{
   "url": "https://billing.stripe.com/..."
 }` },
-      { id: "status", method: "GET", path: "/api/admin/billing/status", description: "Поточний статус підписки фотографа", auth: "Session Cookie", res: `{
+      { id: "status", method: "GET", path: "/api/admin/billing/status", description: "Поточний статус підписки, ліміт сховища (15 ГБ / 250 ГБ / 1 ТБ) та активні галереї", auth: "Session Cookie", res: `{
   "tier": "PRO",
   "active": true,
-  "expiresAt": "2026-12-31T00:00:00Z"
+  "expiresAt": "2026-12-31T00:00:00Z",
+  "usedBytes": 42949672960,
+  "limitBytes": 268435456000,
+  "activeGalleriesCount": 12
 }` },
       { id: "sync-session", method: "POST", path: "/api/admin/billing/sync-session", description: "Синхронізація сесії після успішного повернення зі Stripe", auth: "Session Cookie", res: `{ "success": true }` },
-      { id: "sync-storage", method: "POST", path: "/api/admin/billing/sync-storage", description: "Перерахунок та синхронізація використаного місця (Storage)", auth: "Session Cookie", res: `{
-  "usedBytes": 10485760,
-  "limitBytes": 107374182400
+      { id: "sync-storage", method: "POST", path: "/api/admin/billing/sync-storage", description: "Перерахунок та синхронізація використаного місця згідно тарифного ліміту", auth: "Session Cookie", res: `{
+  "usedBytes": 42949672960,
+  "limitBytes": 268435456000,
+  "percentage": 16.0
 }` },
-      { id: "stripe-webhook", method: "POST", path: "/api/webhooks/stripe", description: "Обробник подій від Stripe (invoice.paid, etc)", auth: "Public" },
+      { id: "stripe-webhook", method: "POST", path: "/api/webhooks/stripe", description: "Обробник подій Stripe (checkout, invoice, customer.subscription.*)", auth: "Public" },
     ],
   }
 ];

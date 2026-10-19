@@ -89,9 +89,18 @@
 ```json
 {
   "name": "Иван Иванов",
-  "bio": "Свадебный фотограф",
+  "studioName": "Ivanov Photography",
+  "handle": "ivanov",
+  "bio": "Свадебный и портретный фотограф",
+  "phone": "+380501234567",
   "instagram": "@ivan_photo",
-  "watermarkEnabled": true
+  "telegram": "@ivan_photo",
+  "website": "https://ivanov.com",
+  "customFooter": "© 2026 Ivanov Photography. Все права защищены.",
+  "watermarkEnabled": true,
+  "avatarUrl": "https://pub-xxx.r2.dev/branding/avatar-uuid.webp",
+  "logoUrl": "https://pub-xxx.r2.dev/branding/logo-uuid.png",
+  "subscriptionTier": "PRO"
 }
 ```
 
@@ -103,36 +112,94 @@
 ```json
 {
   "name": "Иван Иванов",
-  "bio": "Свадебный фотограф",
+  "studioName": "Ivanov Studio",
+  "handle": "ivanov",
+  "phone": "+380501234567",
   "instagram": "@ivan_photo",
+  "telegram": "@ivan_photo",
+  "website": "https://ivanov.com",
+  "customFooter": "© 2026 Ivanov Studio",
   "watermarkEnabled": true
 }
 ```
+> [!NOTE]
+> Поле `handle` (персональный никнейм для vanity URL `pixora.com/handle`) разрешено только для тарифов **PRO** и **STUDIO**. При попытке задать `handle` на тарифе **START** сервер вернет `403 Forbidden` с предложением апгрейда.
+
 - **Response (200 OK)**:
 ```json
-{ "success": true }
+{
+  "success": true,
+  "handle": "ivanov"
+}
 ```
 
-### Загрузка ассетов бренда (аватар, лого, вотермарк)
+### Мгновенная проверка доступности никнейма (Handle Validation)
+- **Метод**: `GET`
+- **URL**: `/api/admin/profile/check-handle?handle={handle}`
+- **Авторизация**: Session Cookie
+- **Query Parameters**:
+  - `handle` (string, required): Проверяемый никнейм (3–30 символов, строчные буквы `a-z`, цифры `0-9`, дефис `-`, подчеркивание `_`).
+- **Response (200 OK — доступен)**:
+```json
+{
+  "available": true,
+  "handle": "ivanov"
+}
+```
+- **Response (200 OK — занят / невалиден / ограничен тарифом)**:
+```json
+{
+  "available": false,
+  "error": "Цей нікнейм уже зайнятий іншим фотографом",
+  "isTierRestricted": false
+}
+```
+
+### Загрузка и санитизация ассетов бренда (Аватар, Логотип)
 - **Метод**: `POST`
 - **URL**: `/api/admin/upload-brand-asset`
 - **Авторизация**: Session Cookie
-- **Request Body (FormData / JS)**:
-```javascript
-// Формат: multipart/form-data
-// Поле "type": "avatar" | "logo" | "watermark"
-// Поле "file": <Файл изображения (JPEG, PNG, WEBP)>
-
-const formData = new FormData();
-formData.append("type", "avatar");
-formData.append("file", fileInput.files[0]);
+- **Content-Type**: `multipart/form-data` ИЛИ `application/json` (Base64 DataURL)
+- **Безопасность и пайплайн обработки**:
+  1. **Magic Bytes Validation:** Проверка бинарных сигнатур заголовка (блокировка замаскированных PHP, JS, Shell, Windows PE, Linux ELF, ZIP).
+  2. **Sharp Re-encoding & Sanitization:** Полная перерисовка с удалением всех EXIF, IPTC, XMP метаданных и защита от Decompression Bomb (Pixel Flood).
+  3. **Авто-конвертация:** Аватар → 512×512 WebP (круглый кроп); Логотип → до 800×400 PNG/WebP с сохранением прозрачности (альфа-канал).
+  4. **Изолированное хранилище:** Генерация безопасного пути `branding/{type}-{userId}-{uuid}.{format}` в S3/R2.
+- **Request Body (FormData)**:
+  - `type`: `"avatar"` | `"logo"`
+  - `file`: Бинарный файл изображения (до 10 МБ).
+- **ИЛИ Request Body (JSON Base64)**:
+```json
+{
+  "type": "avatar",
+  "dataUrl": "data:image/webp;base64,UklGRt4AAABXRUJQVlA4..."
+}
 ```
 - **Response (200 OK)**:
 ```json
 {
-  "url": "https://s3.amazonaws.com/.../avatar.jpg"
+  "success": true,
+  "publicUrl": "https://pub-xxx.r2.dev/branding/avatar-uuid.webp",
+  "key": "branding/avatar-uuid.webp",
+  "width": 512,
+  "height": 512,
+  "size": 42150,
+  "format": "webp"
 }
 ```
+
+### Безопасный прокси изображений (Anti-CORS & Anti-Tainted Canvas)
+- **Метод**: `GET`
+- **URL**: `/api/admin/proxy-image?url={encodedUrlOrKey}`
+- **Авторизация**: Session Cookie
+- **Назначение**: Позволяет встроенному редактору аватарок/логотипов (Cropper) загружать изображения из S3/Cloudflare R2 без ошибок CORS и исключает ошибку "Tainted canvases may not be exported" при вызове `canvas.toBlob()`.
+- **Особенности**:
+  - Если передан ключ из S3 (`branding/...` или `galleries/...`), читает буфер напрямую из S3 через AWS SDK без внешних сетевых задержек.
+  - Защита от SSRF (блокирует localhost, 127.0.0.1, 10.0.0.0/8, 169.254.169.254 и другие приватные подсети).
+  - Проверяет Magic Bytes и отдает чистый поток байтов с заголовками `Access-Control-Allow-Origin: *` и `Content-Type: image/webp`.
+- **Response (200 OK)**:
+  - Binary image stream (`image/webp`, `image/png`, etc.)
+
 
 ---
 
@@ -349,7 +416,94 @@ formData.append("sectionId", "uuid");
 
 ## Client Access & Selections
 
-### Публичные данные галереи по токену (для клиентов)
+### Публичная страница-портфолио фотографа (Multi-tenancy Vanity Route)
+- **Метод**: `GET`
+- **URL**: `/api/client/portfolio/[handle]`
+- **Авторизация**: Public
+- **Назначение**: Отдает данные для публичной страницы-портфолио фотографа (`pixora.com/ivanov` или поддомен). Доступна исключительно для фотографов на тарифах **PRO** и **STUDIO**.
+- **Response (200 OK)**:
+```json
+{
+  "photographer": {
+    "id": "uuid",
+    "name": "Иван Иванов",
+    "studioName": "Ivanov Photography",
+    "avatarUrl": "https://pub-xxx.r2.dev/branding/avatar.webp",
+    "logoUrl": "https://pub-xxx.r2.dev/branding/logo.png",
+    "phone": "+380501234567",
+    "instagram": "@ivan_photo",
+    "telegram": "@ivan_photo",
+    "website": "https://ivanov.com",
+    "customFooter": "© 2026 Ivanov Photography",
+    "subscriptionTier": "PRO",
+    "handle": "ivanov"
+  },
+  "galleries": [
+    {
+      "id": "gallery-uuid",
+      "title": "Свадьба Анны и Михаила",
+      "slug": "anna-michael",
+      "accessToken": "random-token-hash",
+      "shootDate": "2026-08-15T00:00:00.000Z",
+      "allowDownload": true,
+      "createdAt": "2026-08-16T12:00:00.000Z",
+      "photoCount": 142,
+      "coverUrl": "https://pub-xxx.r2.dev/galleries/.../preview.jpg"
+    }
+  ],
+  "totalGalleries": 1
+}
+```
+- **Response (403 Forbidden — TIER_RESTRICTED)**:
+```json
+{
+  "error": "TIER_RESTRICTED",
+  "message": "Персональна сторінка-портфоліо наразі доступна на тарифах «Профі» та «Студія».",
+  "tier": "FREE"
+}
+```
+
+### Получение галереи по красивому пути (Vanity Routing / Multi-tenancy)
+- **Метод**: `GET`
+- **URL**: `/api/client/galleries/by-slug?handle={handle}&slug={slug}`
+- **Авторизация**: Public
+- **Назначение**: Загрузка клиентской веб-галереи по персональному URL фотографа (`pixora.com/ivanov/summer-wedding`).
+- **Response (200 OK)**:
+```json
+{
+  "gallery": {
+    "id": "uuid",
+    "title": "Summer Wedding",
+    "clientName": "Anna & Michael",
+    "photos": [
+      {
+        "id": "photo-uuid",
+        "previewUrl": "https://...",
+        "thumbUrl": "https://...",
+        "width": 2400,
+        "height": 1600
+      }
+    ],
+    "photographer": {
+      "name": "Иван Иванов",
+      "studioName": "Ivanov Photography",
+      "avatarUrl": "https://..."
+    }
+  }
+}
+```
+- **Response (403 Forbidden — TIER_RESTRICTED)**:
+  - Возвращается, если фотограф находится на бесплатном тарифе «Старт», с безопасным `redirectUrl` на техническую ссылку `/g/{accessToken}`.
+```json
+{
+  "error": "TIER_RESTRICTED",
+  "message": "Персональні красиві посилання (/нікнейм/зйомка) доступні виключно на тарифах «Профі» та «Студія».",
+  "accessToken": "random-hash",
+  "redirectUrl": "/g/random-hash"
+}
+```
+
+### Публичные данные галереи по техническому токену (для клиентов)
 - **Метод**: `GET`
 - **URL**: `/api/client/g/[accessToken]`
 - **Авторизация**: Token
@@ -363,7 +517,7 @@ formData.append("sectionId", "uuid");
 }
 ```
 
-### Блокировка доступа клиентом (пин-код или пароль)
+### Блокировка / разблокировка доступа клиентом (PIN-код или пароль)
 - **Метод**: `POST`
 - **URL**: `/api/client/g/[accessToken]/lock`
 - **Авторизация**: Token
@@ -471,22 +625,50 @@ formData.append("sectionId", "uuid");
 { "success": true }
 ```
 
-### Экспорт имен файлов для Lightroom (Копирование списка)
+### Экспорт отбора для Adobe Lightroom в 1 клик
 - **Метод**: `GET`
-- **URL**: `/api/admin/galleries/[id]/selections/[selectionId]/export`
+- **URL**: `/api/admin/galleries/[id]/selections/[selectionId]/export?format={txt|csv|json}`
 - **Авторизация**: Session Cookie
-- **Response (200 OK)**:
+- **Требование тарифа**: **PRO** или **STUDIO** (на тарифе **START** возвращает `403 TIER_RESTRICTED`).
+- **Query Parameters**:
+  - `format` (optional, default `"txt"`):
+    - `"txt"`: Текстовый файл с именами фото через запятую/пробел, оптимизированный для вставки в строку фильтра/поиска Adobe Lightroom Library Filter (`IMG_001.CR3, IMG_002.CR3`). Заголовок `Content-Disposition: attachment; filename="lightroom_selection_Anna.txt"`.
+    - `"csv"`: Таблица `Index,OriginalFileName,PhotoId,FileSizeBytes` для отчетности и студийного учета.
+    - `"json"`: Массив объектов фото `{ id, originalName, fileSize }`.
+- **Response (200 OK — format=json)**:
 ```json
-{
-  "filenames": ["IMG_001.jpg", "IMG_002.jpg"]
-}
+[
+  {
+    "id": "photo-uuid-1",
+    "originalName": "IMG_4821.CR3",
+    "fileSize": 32541000
+  },
+  {
+    "id": "photo-uuid-2",
+    "originalName": "IMG_4822.CR3",
+    "fileSize": 29810000
+  }
+]
 ```
 
 ---
 
-## Billing & Webhooks
+## Billing & Subscription Tiers
 
-### Создать Stripe Checkout Session для оплаты
+### Сетка тарифных планов и жесткие лимиты
+
+| Функция | Тариф «Старт» (Бесплатный) | Тариф «Профи» ($19/mo — Хит) | Тариф «Студия» ($39/mo) |
+| :--- | :--- | :--- | :--- |
+| **Объем хранилища** | **15 ГБ** | **250 ГБ** | **1 ТБ (1000 ГБ)** |
+| **Число активных галерей** | До 5 галерей | **Неограниченно** | **Неограниченно** |
+| **Срок жизни галереи** | **30 дней** (авто-архивация) | **Без ограничений** | **Без ограничений** |
+| **Водяной знак** | Системный Pixora на всех превью | Отключаемый / Свой логотип | Полное удаление копирайтов |
+| **Персональные ссылки** | Только `/g/random-hash` | **Свой никнейм `/ivanov/slug`** | **`/ivanov/slug` + White-label** |
+| **Экспорт в Lightroom в 1 клик** | ❌ Заблокирован | ✅ **Разблокирован** | ✅ **Разблокирован** |
+| **Защита паролем / PIN** | ❌ Нет | ✅ **Да** | ✅ **Да** |
+| **Приоритет отдачи CDN** | Стандартный | Стандартный | ⚡ **Высокий приоритет CDN** |
+
+### Создать Stripe Checkout Session для оплаты подписки
 - **Метод**: `POST`
 - **URL**: `/api/admin/billing/checkout`
 - **Авторизация**: Session Cookie
@@ -500,22 +682,22 @@ formData.append("sectionId", "uuid");
 - **Response (200 OK)**:
 ```json
 {
-  "url": "https://checkout.stripe.com/..."
+  "url": "https://checkout.stripe.com/c/pay/cs_test_..."
 }
 ```
 
-### Генерация ссылки на Stripe Portal для управления картой
+### Генерация ссылки на Stripe Customer Portal
 - **Метод**: `POST`
 - **URL**: `/api/admin/billing/portal`
 - **Авторизация**: Session Cookie
 - **Response (200 OK)**:
 ```json
 {
-  "url": "https://billing.stripe.com/..."
+  "url": "https://billing.stripe.com/p/session/test_..."
 }
 ```
 
-### Текущий статус подписки фотографа
+### Текущий статус подписки фотографа и лимиты
 - **Метод**: `GET`
 - **URL**: `/api/admin/billing/status`
 - **Авторизация**: Session Cookie
@@ -524,7 +706,11 @@ formData.append("sectionId", "uuid");
 {
   "tier": "PRO",
   "active": true,
-  "expiresAt": "2024-12-31T00:00:00Z"
+  "expiresAt": "2026-12-31T00:00:00Z",
+  "usedBytes": 42949672960,
+  "limitBytes": 268435456000,
+  "activeGalleriesCount": 12,
+  "maxGalleries": null
 }
 ```
 
@@ -537,22 +723,24 @@ formData.append("sectionId", "uuid");
 { "success": true }
 ```
 
-### Перерасчет и синхронизация использованного места (Storage)
+### Перерасчет и синхронизация использованного дискового пространства
 - **Метод**: `POST`
 - **URL**: `/api/admin/billing/sync-storage`
 - **Авторизация**: Session Cookie
 - **Response (200 OK)**:
 ```json
 {
-  "usedBytes": 10485760,
-  "limitBytes": 107374182400
+  "usedBytes": 42949672960,
+  "limitBytes": 268435456000,
+  "percentage": 16.0
 }
 ```
 
-### Обработчик событий от Stripe (invoice.paid, etc)
+### Обработчик вебхуков Stripe (Stripe Webhook Handler)
 - **Метод**: `POST`
 - **URL**: `/api/webhooks/stripe`
-- **Авторизация**: Public
+- **Авторизация**: Stripe Signature Header (`stripe-signature`)
+- **События**: `checkout.session.completed`, `customer.subscription.updated`, `customer.subscription.deleted`, `invoice.payment_succeeded`, `invoice.payment_failed`.
 
 ---
 
