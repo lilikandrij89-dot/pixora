@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { useParams } from "next/navigation";
+import confetti from "canvas-confetti";
 import { 
   Download, 
   Share2, 
@@ -19,9 +20,12 @@ import {
   AtSign,
   Phone,
   Globe,
-  Monitor,
-  Mail,
-  Cloud
+  Search,
+  Sparkles,
+  Layers,
+  ArrowDown,
+  Trash2,
+  ExternalLink
 } from "lucide-react";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -76,19 +80,35 @@ interface GalleryData {
 }
 
 // ─── Expired Screen ───────────────────────────────────────────────────────────
-function ExpiredScreen({ dateString }: { dateString: string | null | undefined }) {
+function ExpiredScreen({ dateString, photographer }: { dateString: string | null | undefined; photographer?: GalleryData['photographer'] }) {
+  const [showContacts, setShowContacts] = useState(false);
   const d = dateString
     ? new Date(dateString).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })
     : "невідомо";
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-brand-bg font-sans">
-      <div className="bg-white border border-brand-border rounded-2xl p-10 w-full max-w-sm text-center shadow-xl">
-        <div className="mb-4 flex justify-center text-[#5C2434]"><Clock className="w-12 h-12" /></div>
-        <h1 className="text-xl font-bold text-brand-text mb-2">Доступ до галереї закрито</h1>
-        <p className="text-brand-muted text-sm leading-relaxed">
-          Термін доступу закінчився {d}.<br />Зверніться до фотографа для продовження.
+    <div className="min-h-screen flex items-center justify-center bg-[#090A0F] font-sans px-4">
+      <div className="bg-[#0F1117] border border-white/10 rounded-3xl p-8 sm:p-10 w-full max-w-md text-center shadow-2xl relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-rose-500 via-amber-500 to-indigo-500" />
+        <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6 text-rose-400">
+          <Clock className="w-8 h-8" />
+        </div>
+        <h1 className="text-2xl font-serif font-bold text-white mb-3">Доступ до галереї закрито</h1>
+        <p className="text-slate-400 text-sm leading-relaxed mb-6">
+          Термін активного доступу закінчився {d}. Зверніться до фотографа для поновлення посилання або завантаження архіву.
         </p>
+        {photographer && (
+          <button
+            onClick={() => setShowContacts(true)}
+            className="w-full py-3.5 px-6 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2"
+          >
+            <MessageCircle className="w-4 h-4" /> Зв&apos;язатися з фотографом
+          </button>
+        )}
       </div>
+      {showContacts && photographer && (
+        <ContactsModal photographer={photographer} onClose={() => setShowContacts(false)} />
+      )}
     </div>
   );
 }
@@ -102,48 +122,113 @@ function ContactsModal({ photographer, onClose }: { photographer: GalleryData['p
     return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
   }, [onClose]);
 
+  const studioName = photographer.studioName || photographer.name || "Фотограф";
+
   return (
-    <div onClick={onClose} className="fixed inset-0 z-[2000] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl">
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-bold text-brand-text">Контакти</h2>
-          <button onClick={onClose} className="text-brand-muted hover:text-brand-text transition-colors"><X className="w-6 h-6" /></button>
+    <div onClick={onClose} className="fixed inset-0 z-[2000] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
+      <div onClick={(e) => e.stopPropagation()} className="bg-[#0F1117] border border-white/10 rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-2xl relative overflow-hidden">
+        <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
+          <div className="flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-rose-400" />
+            <h2 className="text-lg font-semibold text-white tracking-wide">Контакти фотографа</h2>
+          </div>
+          <button 
+            onClick={onClose} 
+            className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
         
-        <div className="flex flex-col items-center mb-6">
+        <div className="flex flex-col items-center mb-6 text-center">
           {photographer.avatarUrl ? (
-            <img src={photographer.avatarUrl} className="w-20 h-20 rounded-full object-cover mb-4 ring-2 ring-brand-border" alt={photographer.name} />
+            <img 
+              src={photographer.avatarUrl} 
+              className="w-20 h-20 rounded-full object-cover mb-3 ring-2 ring-rose-500/30 shadow-lg shadow-black/50" 
+              alt={photographer.name} 
+            />
+          ) : photographer.logoUrl ? (
+            <img 
+              src={photographer.logoUrl} 
+              className="h-16 max-w-[180px] object-contain mb-3" 
+              alt={photographer.name} 
+            />
           ) : (
-            <div className="w-20 h-20 rounded-full bg-[#5C2434] text-white flex items-center justify-center text-3xl font-bold mb-4">
-              {(photographer.studioName || photographer.name || "?").charAt(0).toUpperCase()}
+            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-rose-900 to-indigo-900 border border-white/15 text-white flex items-center justify-center text-2xl font-serif font-bold mb-3 shadow-lg">
+              {studioName.charAt(0).toUpperCase()}
             </div>
           )}
-          <h3 className="text-lg font-bold text-brand-text">{photographer.studioName || photographer.name}</h3>
+          <h3 className="text-xl font-serif font-bold text-white">{studioName}</h3>
+          {photographer.studioName && photographer.name && (
+            <p className="text-xs text-slate-400 mt-0.5">{photographer.name}</p>
+          )}
         </div>
 
-        <div className="space-y-3">
+        <div className="space-y-2.5">
           {photographer.instagram && (
-            <a href={`https://instagram.com/${photographer.instagram.replace('@', '')}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 rounded-xl bg-brand-bg hover:bg-brand-border/50 transition-colors text-brand-text font-medium">
-              <AtSign className="w-5 h-5 text-brand-primary" /> {photographer.instagram}
+            <a 
+              href={`https://instagram.com/${photographer.instagram.replace('@', '')}`} 
+              target="_blank" 
+              rel="noreferrer" 
+              className="flex items-center justify-between p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors text-white group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-pink-400">
+                  <AtSign className="w-4 h-4" />
+                </div>
+                <span className="text-sm font-medium">{photographer.instagram}</span>
+              </div>
+              <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-slate-300 transition-colors" />
             </a>
           )}
           {photographer.telegram && (
-            <a href={`https://t.me/${photographer.telegram.replace('@', '')}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 rounded-xl bg-brand-bg hover:bg-brand-border/50 transition-colors text-brand-text font-medium">
-              <Send className="w-5 h-5 text-brand-primary" /> {photographer.telegram}
+            <a 
+              href={`https://t.me/${photographer.telegram.replace('@', '')}`} 
+              target="_blank" 
+              rel="noreferrer" 
+              className="flex items-center justify-between p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors text-white group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
+                  <Send className="w-4 h-4" />
+                </div>
+                <span className="text-sm font-medium">{photographer.telegram}</span>
+              </div>
+              <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-slate-300 transition-colors" />
             </a>
           )}
           {photographer.phone && (
-            <a href={`tel:${photographer.phone.replace(/[^0-9+]/g, '')}`} className="flex items-center gap-3 p-3 rounded-xl bg-brand-bg hover:bg-brand-border/50 transition-colors text-brand-text font-medium">
-              <Phone className="w-5 h-5 text-brand-primary" /> {photographer.phone}
+            <a 
+              href={`tel:${photographer.phone.replace(/[^0-9+]/g, '')}`} 
+              className="flex items-center justify-between p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors text-white group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                  <Phone className="w-4 h-4" />
+                </div>
+                <span className="text-sm font-medium">{photographer.phone}</span>
+              </div>
+              <span className="text-xs text-slate-400">Зателефонувати</span>
             </a>
           )}
           {photographer.website && (
-            <a href={photographer.website.startsWith('http') ? photographer.website : `https://${photographer.website}`} target="_blank" rel="noreferrer" className="flex items-center gap-3 p-3 rounded-xl bg-brand-bg hover:bg-brand-border/50 transition-colors text-brand-text font-medium">
-              <Globe className="w-5 h-5 text-brand-primary" /> Вебсайт
+            <a 
+              href={photographer.website.startsWith('http') ? photographer.website : `https://${photographer.website}`} 
+              target="_blank" 
+              rel="noreferrer" 
+              className="flex items-center justify-between p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors text-white group"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+                  <Globe className="w-4 h-4" />
+                </div>
+                <span className="text-sm font-medium">{photographer.website.replace(/^https?:\/\//, '')}</span>
+              </div>
+              <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-slate-300 transition-colors" />
             </a>
           )}
           {!photographer.instagram && !photographer.telegram && !photographer.phone && !photographer.website && (
-            <p className="text-center text-brand-muted text-sm py-4">Контакти не вказано</p>
+            <p className="text-center text-slate-500 text-sm py-4">Контакти не вказано</p>
           )}
         </div>
       </div>
@@ -156,15 +241,15 @@ function PhotoGrid({ photos, allPhotos, selectedIds, onToggle, onOpen }: {
   photos: Photo[]; allPhotos: Photo[]; selectedIds: Set<string>;
   onToggle: (id: string) => void; onOpen: (idx: number) => void;
 }) {
-  const [visibleCount, setVisibleCount] = useState(30);
+  const [visibleCount, setVisibleCount] = useState(32);
   const observerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => {
       if (entries[0].isIntersecting) {
-        setVisibleCount((c) => Math.min(c + 30, photos.length));
+        setVisibleCount((c) => Math.min(c + 32, photos.length));
       }
-    }, { rootMargin: "500px" });
+    }, { rootMargin: "600px" });
     
     const current = observerRef.current;
     if (current) observer.observe(current);
@@ -172,49 +257,72 @@ function PhotoGrid({ photos, allPhotos, selectedIds, onToggle, onOpen }: {
   }, [photos.length]);
 
   useEffect(() => {
-    setVisibleCount(30);
+    setVisibleCount(32);
   }, [photos]);
 
   return (
     <>
-      <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4 px-3 sm:px-8 py-6">
+      <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4">
         {photos.slice(0, visibleCount).map((photo) => {
           const globalIdx = allPhotos.findIndex((p) => p.id === photo.id);
           const isFav = selectedIds.has(photo.id);
           const srcUrl = photo.previewUrl || photo.thumbUrl || "";
           
           return (
-            <div key={photo.id} onClick={() => onOpen(globalIdx)}
-              className={`break-inside-avoid relative rounded-2xl overflow-hidden group bg-white shadow-xs hover:shadow-md transition-all duration-300 cursor-zoom-in border-[3px] ${isFav ? "border-primary" : "border-transparent"}`}>
+            <div 
+              key={photo.id} 
+              onClick={() => onOpen(globalIdx)}
+              className={`break-inside-avoid relative rounded-2xl overflow-hidden group bg-slate-900 border transition-all duration-300 cursor-zoom-in ${
+                isFav 
+                  ? "border-rose-500 ring-2 ring-rose-500/30 shadow-lg shadow-rose-950/40" 
+                  : "border-white/10 hover:border-white/20 shadow-sm hover:shadow-xl"
+              }`}
+            >
               {srcUrl ? (
-                <img src={srcUrl} alt={photo.originalName} loading="lazy" decoding="async"
+                <img 
+                  src={srcUrl} 
+                  alt={photo.originalName} 
+                  loading="lazy" 
+                  decoding="async"
                   style={{ aspectRatio: photo.width && photo.height ? `${photo.width}/${photo.height}` : 'auto' }}
-                  className="w-full h-auto object-cover block transition-transform duration-500 group-hover:scale-[1.02]" />
+                  className="w-full h-auto object-cover block transition-transform duration-500 group-hover:scale-[1.025]" 
+                />
               ) : (
-                <div className="w-full aspect-[3/2] flex items-center justify-center text-muted-foreground text-xs">
-                  Без фото
+                <div className="w-full aspect-[3/2] flex items-center justify-center text-slate-500 text-xs">
+                  Без прев&apos;ю
                 </div>
               )}
               
+              {/* Subtle Vignette Gradient on Hover */}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none" />
+
+              {/* Bottom filename badge on hover */}
+              <div className="absolute bottom-3 left-3 right-12 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none">
+                <span className="text-[11px] font-medium text-white/80 truncate block drop-shadow-md">
+                  {photo.originalName}
+                </span>
+              </div>
+
+              {/* Heart Button */}
               <button
                 type="button"
                 onClick={(e) => { e.stopPropagation(); onToggle(photo.id); }}
                 aria-label={isFav ? "Видалити з обраних" : "Додати до обраних"}
-                className={`absolute top-3 right-3 min-h-[44px] min-w-[44px] w-11 h-11 rounded-full transition-all duration-200 z-10 flex items-center justify-center cursor-pointer shadow-md ${
+                className={`absolute top-3 right-3 min-h-[44px] min-w-[44px] w-11 h-11 rounded-full transition-all duration-200 z-10 flex items-center justify-center cursor-pointer shadow-lg backdrop-blur-md ${
                   isFav 
-                    ? "bg-primary text-white scale-105" 
-                    : "bg-black/35 backdrop-blur-md text-white/90 hover:bg-black/60 md:opacity-0 md:group-hover:opacity-100"
+                    ? "bg-rose-600 text-white scale-105 shadow-rose-900/50" 
+                    : "bg-black/50 border border-white/15 text-white/80 hover:text-white hover:bg-black/75 md:opacity-0 md:group-hover:opacity-100"
                 }`}
               >
-                <Heart className={`w-5 h-5 ${isFav ? "fill-white" : ""}`} />
+                <Heart className={`w-5 h-5 ${isFav ? "fill-white text-white" : ""}`} />
               </button>
             </div>
           );
         })}
       </div>
       {visibleCount < photos.length && (
-        <div ref={observerRef} className="h-20 w-full flex items-center justify-center">
-          <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+        <div ref={observerRef} className="h-24 w-full flex items-center justify-center">
+          <div className="w-6 h-6 border-2 border-rose-500 border-t-transparent rounded-full animate-spin" />
         </div>
       )}
     </>
@@ -265,21 +373,28 @@ function Lightbox({ photos, index, selectedIds, onToggleFavorite, galleryToken, 
       onClick={onClose}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
-      className="fixed inset-0 z-[1000] bg-slate-950/95 backdrop-blur-xl flex items-center justify-center select-none"
+      className="fixed inset-0 z-[2500] bg-black/95 backdrop-blur-2xl flex items-center justify-center select-none"
     >
       {/* Top Header Bar */}
       <div
-        className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 sm:px-6 py-4 z-20"
+        className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 sm:px-8 py-5 z-20 bg-gradient-to-b from-black/80 to-transparent"
         onClick={(e) => e.stopPropagation()}
       >
-        <span className="text-white/60 text-xs sm:text-sm font-medium tracking-wide">
-          {current + 1} / {photos.length}
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="text-white/60 text-xs sm:text-sm font-medium tracking-wide">
+            {current + 1} / {photos.length}
+          </span>
+          <span className="hidden sm:inline-block text-white/30">•</span>
+          <span className="hidden sm:inline-block text-white/50 text-xs truncate max-w-xs">
+            {photo.originalName}
+          </span>
+        </div>
+
         <div className="flex items-center gap-2 sm:gap-3">
           {allowDownload && (
             <a
               href={`/api/client/galleries/${galleryToken}/photos/${photo.id}/download`}
-              className="min-h-[44px] px-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center gap-2 text-xs font-semibold transition-colors"
+              className="min-h-[44px] px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center gap-2 text-xs font-semibold transition-colors"
             >
               <Download className="w-4 h-4" />
               <span className="hidden sm:inline">Завантажити</span>
@@ -288,9 +403,9 @@ function Lightbox({ photos, index, selectedIds, onToggleFavorite, galleryToken, 
           <button
             type="button"
             onClick={() => onToggleFavorite(photo.id)}
-            className={`min-h-[44px] px-3.5 rounded-xl border flex items-center gap-2 text-xs font-semibold transition-colors cursor-pointer ${
+            className={`min-h-[44px] px-4 rounded-xl border flex items-center gap-2 text-xs font-semibold transition-all cursor-pointer ${
               isFav
-                ? "bg-primary border-primary text-white shadow-md shadow-primary/30"
+                ? "bg-rose-600 border-rose-500 text-white shadow-lg shadow-rose-900/40"
                 : "bg-white/10 hover:bg-white/20 border-white/15 text-white"
             }`}
           >
@@ -313,27 +428,24 @@ function Lightbox({ photos, index, selectedIds, onToggleFavorite, galleryToken, 
         type="button"
         onClick={(e) => { e.stopPropagation(); prev(); }}
         aria-label="Попереднє фото"
-        className="absolute left-2 sm:left-4 z-20 min-h-[48px] min-w-[48px] w-12 h-12 rounded-full bg-black/40 hover:bg-black/70 border border-white/10 text-white flex items-center justify-center transition-colors cursor-pointer"
+        className="absolute left-3 sm:left-6 z-20 min-h-[48px] min-w-[48px] w-12 h-12 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md"
       >
         <ChevronLeft className="w-6 h-6" />
       </button>
       
       {/* Image container */}
-      <div onClick={(e) => e.stopPropagation()} className="mt-14 px-4 flex flex-col items-center">
+      <div onClick={(e) => e.stopPropagation()} className="px-4 max-h-[85vh] max-w-[92vw] flex flex-col items-center justify-center">
         {photo.previewUrl ? (
           <img
             src={photo.previewUrl}
             alt={photo.originalName}
-            className="max-w-[92vw] max-h-[80vh] object-contain rounded-lg shadow-2xl block"
+            className="max-w-[92vw] max-h-[82vh] object-contain rounded-xl shadow-2xl block"
           />
         ) : (
-          <div className="w-80 h-56 bg-white/5 rounded-lg flex items-center justify-center text-white/40 text-xs">
-            Немає прев'ю
+          <div className="w-80 h-56 bg-white/5 rounded-xl border border-white/10 flex items-center justify-center text-white/40 text-xs">
+            Немає зображення
           </div>
         )}
-        <p className="text-center text-white/40 text-xs mt-3 tracking-wide truncate max-w-xs sm:max-w-md">
-          {photo.originalName}
-        </p>
       </div>
       
       {/* Next Arrow */}
@@ -341,7 +453,7 @@ function Lightbox({ photos, index, selectedIds, onToggleFavorite, galleryToken, 
         type="button"
         onClick={(e) => { e.stopPropagation(); next(); }}
         aria-label="Наступне фото"
-        className="absolute right-2 sm:right-4 z-20 min-h-[48px] min-w-[48px] w-12 h-12 rounded-full bg-black/40 hover:bg-black/70 border border-white/10 text-white flex items-center justify-center transition-colors cursor-pointer"
+        className="absolute right-3 sm:right-6 z-20 min-h-[48px] min-w-[48px] w-12 h-12 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 text-white flex items-center justify-center transition-all cursor-pointer backdrop-blur-md"
       >
         <ChevronRight className="w-6 h-6" />
       </button>
@@ -369,58 +481,135 @@ function SubmissionModal({ selectedCount, galleryId, selectedIds, onClose }: {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!clientName.trim()) { setError("Введіть ваше ім'я"); return; }
-    setError(null); setIsSubmitting(true);
+    if (!clientName.trim()) { setError("Будь ласка, вкажіть ваше ім'я"); return; }
+    setError(null); 
+    setIsSubmitting(true);
     try {
       const res = await fetch(`/api/client/galleries/${galleryId}/selections`, {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ clientName: clientName.trim(), clientEmail: clientEmail.trim() || null, comment: comment.trim() || null, photoIds: Array.from(selectedIds) }),
+        method: "POST", 
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ 
+          clientName: clientName.trim(), 
+          clientEmail: clientEmail.trim() || null, 
+          comment: comment.trim() || null, 
+          photoIds: Array.from(selectedIds) 
+        }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json?.error || "Помилка при відправці");
+      if (!res.ok) throw new Error(json?.error || "Помилка при відправці відбору");
+      
+      // Fire celebration confetti!
+      confetti({
+        particleCount: 90,
+        spread: 70,
+        origin: { y: 0.6 },
+        colors: ["#E11D48", "#F59E0B", "#6366F1", "#10B981"]
+      });
+
       setSuccess(true);
-    } catch (err: any) { setError(err.message); }
-    finally { setIsSubmitting(false); }
+    } catch (err: any) { 
+      setError(err.message); 
+    } finally { 
+      setIsSubmitting(false); 
+    }
   };
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-[2000] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-3xl p-6 w-full max-w-md shadow-2xl">
+    <div onClick={onClose} className="fixed inset-0 z-[2200] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
+      <div onClick={(e) => e.stopPropagation()} className="bg-[#0F1117] border border-white/10 rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-2xl relative">
         {success ? (
           <div className="text-center py-6">
-            <div className="mb-4 flex justify-center text-green-500"><CheckCircle2 className="w-12 h-12" /></div>
-            <h2 className="text-xl font-bold text-brand-text mb-2">Підбірку надіслано!</h2>
-            <p className="text-brand-muted text-sm mb-6">Дякуємо! Фотограф отримає ваш вибір та зв&apos;яжеться з вами.</p>
-            <button onClick={onClose} className="bg-brand-primary text-white font-semibold px-8 py-3 rounded-2xl shadow-sm hover:bg-brand-primary-hover transition">Закрити</button>
+            <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-5">
+              <CheckCircle2 className="w-8 h-8" />
+            </div>
+            <h2 className="text-2xl font-serif font-bold text-white mb-2">Підбірку надіслано!</h2>
+            <p className="text-slate-400 text-sm leading-relaxed mb-6">
+              Фотограф отримав ваш список обраних знімків ({selectedCount} шт.) і невдовзі зв&apos;яжеться з вами щодо ретуші.
+            </p>
+            <button 
+              onClick={onClose} 
+              className="w-full py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold transition"
+            >
+              Закрити вікно
+            </button>
           </div>
         ) : (
-          <form >
-            <div className="flex items-start justify-between mb-5">
+          <form onSubmit={handleSubmit}>
+            <div className="flex items-start justify-between mb-5 pb-4 border-b border-white/10">
               <div>
-                <h2 className="text-xl font-bold text-brand-text">Надіслати підбірку</h2>
-                <p className="text-brand-muted text-sm mt-1">Обрано: <strong className="text-brand-primary">{selectedCount}</strong> фото</p>
+                <h2 className="text-xl font-serif font-bold text-white">Надіслати підбірку</h2>
+                <p className="text-slate-400 text-xs mt-1">Обрано: <strong className="text-rose-400">{selectedCount}</strong> фотографій</p>
               </div>
-              <button type="button" onClick={onClose} className="text-brand-muted hover:text-brand-text transition-colors">
-                <X className="w-6 h-6" />
+              <button 
+                type="button" 
+                onClick={onClose} 
+                className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+              >
+                <X className="w-5 h-5" />
               </button>
             </div>
+            
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-brand-muted uppercase tracking-wider mb-1.5">Ваше ім&apos;я *</label>
-                <input type="text" value={clientName} onChange={(e) => setClientName(e.target.value)} placeholder="Як до вас звертатися?" required className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all" />
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+                  Ваше ім&apos;я *
+                </label>
+                <input 
+                  type="text" 
+                  value={clientName} 
+                  onChange={(e) => setClientName(e.target.value)} 
+                  placeholder="Олена та Михайло" 
+                  required 
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-all text-sm" 
+                />
               </div>
+
               <div>
-                <label className="block text-xs font-semibold text-brand-muted uppercase tracking-wider mb-1.5">Email або Telegram</label>
-                <input type="text" value={clientEmail} onChange={(e) => setClientEmail(e.target.value)} placeholder="email@example.com або @username" className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all" />
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+                  Email або Telegram
+                </label>
+                <input 
+                  type="text" 
+                  value={clientEmail} 
+                  onChange={(e) => setClientEmail(e.target.value)} 
+                  placeholder="email@example.com або @username" 
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-all text-sm" 
+                />
               </div>
+
               <div>
-                <label className="block text-xs font-semibold text-brand-muted uppercase tracking-wider mb-1.5">Побажання</label>
-                <textarea value={comment} onChange={(e) => setComment(e.target.value)} placeholder="Що хочете виділити або підкреслити при ретуші..." rows={3} className="w-full bg-brand-bg border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all resize-none" />
+                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+                  Побажання до ретуші
+                </label>
+                <textarea 
+                  value={comment} 
+                  onChange={(e) => setComment(e.target.value)} 
+                  placeholder="Особливі побажання, корекція тонів, видалення деталей..." 
+                  rows={3} 
+                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-all text-sm resize-none" 
+                />
               </div>
             </div>
-            {error && <p className="mt-3 text-red-500 text-sm">{error}</p>}
-            <button type="submit" disabled={isSubmitting} className="mt-5 w-full flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-primary-hover text-white font-semibold py-3.5 rounded-2xl shadow-sm transition disabled:opacity-50">
-              {isSubmitting ? "Відправка..." : <><Send className="w-4 h-4" /> Надіслати фотографу</>}
+
+            {error && (
+              <p className="mt-3 text-rose-400 text-xs bg-rose-500/10 border border-rose-500/20 p-2.5 rounded-lg">{error}</p>
+            )}
+
+            <button 
+              type="submit" 
+              disabled={isSubmitting} 
+              className="mt-6 w-full flex items-center justify-center gap-2 bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-rose-950/50 transition disabled:opacity-50 text-sm"
+            >
+              {isSubmitting ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Відправка...
+                </>
+              ) : (
+                <>
+                  <Send className="w-4 h-4" /> Надіслати фотографу
+                </>
+              )}
             </button>
           </form>
         )}
@@ -429,12 +618,11 @@ function SubmissionModal({ selectedCount, galleryId, selectedIds, onClose }: {
   );
 }
 
-// ─── Download Modal (Bottom Sheet) ──────────────────────────────────────────────
+// ─── Download Modal ────────────────────────────────────────────────────────────
 function DownloadModal({ photos, sections, galleryId, favIds, onClose }: {
   photos: Photo[]; sections: Section[]; galleryId: string; favIds: Set<string>; onClose: () => void;
 }) {
   const [selectedOpt, setSelectedOpt] = useState<string>("all");
-  const [targetOpt, setTargetOpt] = useState<string>("device");
   const [isDownloading, setIsDownloading] = useState(false);
 
   useEffect(() => {
@@ -464,7 +652,6 @@ function DownloadModal({ photos, sections, galleryId, favIds, onClose }: {
     if (selectedOpt === "favorites" && favPhotos.length > 0) {
       url += `?photoIds=${favPhotos.map(p => p.id).join(",")}`;
     } else if (selectedOpt !== "all") {
-      // It's a section ID
       url += `?sectionId=${selectedOpt}`;
     }
 
@@ -476,33 +663,67 @@ function DownloadModal({ photos, sections, galleryId, favIds, onClose }: {
     setTimeout(() => {
       setIsDownloading(false);
       onClose();
-    }, 1000);
+    }, 1200);
   };
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-[2000] bg-black/40 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 transition-opacity">
-      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-t-3xl sm:rounded-3xl p-6 w-full max-w-md shadow-2xl animate-in slide-in-from-bottom-10 sm:slide-in-from-bottom-0 sm:zoom-in-95 duration-200">
-        <div className="flex items-center justify-between mb-5">
-          <h2 className="text-xl font-bold text-stone-900">Завантажити фотографії</h2>
-          <button onClick={onClose} className="text-stone-400 hover:text-stone-700 transition-colors p-1"><X className="w-6 h-6" /></button>
+    <div onClick={onClose} className="fixed inset-0 z-[2200] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
+      <div onClick={(e) => e.stopPropagation()} className="bg-[#0F1117] border border-white/10 rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-2xl relative">
+        <div className="flex items-center justify-between mb-5 pb-4 border-b border-white/10">
+          <div className="flex items-center gap-2">
+            <Download className="w-5 h-5 text-rose-400" />
+            <h2 className="text-xl font-serif font-bold text-white">Завантажити фотографії</h2>
+          </div>
+          <button 
+            onClick={onClose} 
+            className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
 
-        <div className="space-y-1 mb-6 max-h-[40vh] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-stone-200">
-          <label className="flex items-center justify-between p-3 rounded-2xl hover:bg-stone-50 cursor-pointer transition-colors border border-transparent has-[:checked]:bg-stone-50 has-[:checked]:border-stone-200">
+        <p className="text-xs text-slate-400 mb-4">
+          Оберіть, які знімки зберегти на свій пристрій у повнорозмірному ZIP-архіві:
+        </p>
+
+        <div className="space-y-2 mb-6 max-h-[45vh] overflow-y-auto pr-1">
+          <label className={`flex items-center justify-between p-3.5 rounded-xl cursor-pointer transition-all border ${
+            selectedOpt === "all" 
+              ? "bg-rose-500/10 border-rose-500/40 text-white" 
+              : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"
+          }`}>
             <div className="flex items-center gap-3">
-              <input type="radio" name="downloadOption" checked={selectedOpt === "all"} onChange={() => setSelectedOpt("all")} className="w-5 h-5 text-stone-900 focus:ring-stone-900" />
-              <span className="font-semibold text-stone-900 text-sm">Всі файли</span>
+              <input 
+                type="radio" 
+                name="downloadOption" 
+                checked={selectedOpt === "all"} 
+                onChange={() => setSelectedOpt("all")} 
+                className="w-4 h-4 text-rose-600 focus:ring-rose-500" 
+              />
+              <span className="font-semibold text-sm">Всі фотографії</span>
             </div>
-            <span className="text-xs text-stone-500 font-medium">{photos.length} шт, {formatBytes(totalSize)}</span>
+            <span className="text-xs text-slate-400 font-mono">{photos.length} шт • {formatBytes(totalSize)}</span>
           </label>
 
           {favPhotos.length > 0 && (
-            <label className="flex items-center justify-between p-3 rounded-2xl hover:bg-stone-50 cursor-pointer transition-colors border border-transparent has-[:checked]:bg-stone-50 has-[:checked]:border-stone-200">
+            <label className={`flex items-center justify-between p-3.5 rounded-xl cursor-pointer transition-all border ${
+              selectedOpt === "favorites" 
+                ? "bg-rose-500/10 border-rose-500/40 text-white" 
+                : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"
+            }`}>
               <div className="flex items-center gap-3">
-                <input type="radio" name="downloadOption" checked={selectedOpt === "favorites"} onChange={() => setSelectedOpt("favorites")} className="w-5 h-5 text-stone-900 focus:ring-stone-900" />
-                <span className="font-semibold text-stone-900 text-sm flex items-center gap-1.5"><Heart className="w-3.5 h-3.5 fill-current" /> Обрані фото</span>
+                <input 
+                  type="radio" 
+                  name="downloadOption" 
+                  checked={selectedOpt === "favorites"} 
+                  onChange={() => setSelectedOpt("favorites")} 
+                  className="w-4 h-4 text-rose-600 focus:ring-rose-500" 
+                />
+                <span className="font-semibold text-sm flex items-center gap-1.5">
+                  <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" /> Тільки обрані
+                </span>
               </div>
-              <span className="text-xs text-stone-500 font-medium">{favPhotos.length} шт, {formatBytes(favSize)}</span>
+              <span className="text-xs text-slate-400 font-mono">{favPhotos.length} шт • {formatBytes(favSize)}</span>
             </label>
           )}
 
@@ -512,37 +733,42 @@ function DownloadModal({ photos, sections, galleryId, favIds, onClose }: {
             const secSize = secPhotos.reduce((acc, p) => acc + (p.fileSize || 0), 0);
             
             return (
-              <label key={sec.id} className="flex items-center justify-between p-3 rounded-2xl hover:bg-stone-50 cursor-pointer transition-colors border border-transparent has-[:checked]:bg-stone-50 has-[:checked]:border-stone-200">
+              <label key={sec.id} className={`flex items-center justify-between p-3.5 rounded-xl cursor-pointer transition-all border ${
+                selectedOpt === sec.id 
+                  ? "bg-rose-500/10 border-rose-500/40 text-white" 
+                  : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"
+              }`}>
                 <div className="flex items-center gap-3">
-                  <input type="radio" name="downloadOption" checked={selectedOpt === sec.id} onChange={() => setSelectedOpt(sec.id)} className="w-5 h-5 text-stone-900 focus:ring-stone-900" />
-                  <span className="font-semibold text-stone-900 text-sm truncate max-w-[150px]">{sec.title}</span>
+                  <input 
+                    type="radio" 
+                    name="downloadOption" 
+                    checked={selectedOpt === sec.id} 
+                    onChange={() => setSelectedOpt(sec.id)} 
+                    className="w-4 h-4 text-rose-600 focus:ring-rose-500" 
+                  />
+                  <span className="font-semibold text-sm truncate max-w-[160px]">{sec.title}</span>
                 </div>
-                <span className="text-xs text-stone-500 font-medium">{secPhotos.length} шт, {formatBytes(secSize)}</span>
+                <span className="text-xs text-slate-400 font-mono">{secPhotos.length} шт • {formatBytes(secSize)}</span>
               </label>
             );
           })}
         </div>
 
-        <div className="mb-6">
-          <p className="text-xs font-semibold text-stone-400 uppercase tracking-wider mb-3">Завантажити куди:</p>
-          <div className="flex items-center gap-3">
-            <button onClick={() => setTargetOpt("device")} className={`flex-1 flex flex-col items-center gap-2 py-3 px-2 rounded-2xl border-2 transition-all ${targetOpt === "device" ? "border-stone-900 bg-stone-50" : "border-stone-100 bg-white hover:border-stone-200"}`}>
-              <Monitor className={`w-6 h-6 ${targetOpt === "device" ? "text-stone-900" : "text-stone-400"}`} />
-              <span className={`text-[11px] font-bold ${targetOpt === "device" ? "text-stone-900" : "text-stone-500"}`}>На пристрій</span>
-            </button>
-            <button disabled className="flex-1 flex flex-col items-center gap-2 py-3 px-2 rounded-2xl border-2 border-stone-50 bg-stone-50/50 opacity-60 cursor-not-allowed">
-              <Mail className="w-6 h-6 text-stone-400" />
-              <span className="text-[11px] font-bold text-stone-500">На пошту</span>
-            </button>
-            <button disabled className="flex-1 flex flex-col items-center gap-2 py-3 px-2 rounded-2xl border-2 border-stone-50 bg-stone-50/50 opacity-60 cursor-not-allowed">
-              <Cloud className="w-6 h-6 text-stone-400" />
-              <span className="text-[11px] font-bold text-stone-500">На хмару</span>
-            </button>
-          </div>
-        </div>
-
-        <button onClick={handleDownload} disabled={isDownloading} className="w-full bg-stone-900 hover:bg-stone-800 text-white font-semibold py-4 rounded-2xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-wait">
-          {isDownloading ? <span className="animate-pulse">Підготовка...</span> : "ЗАВАНТАЖИТИ"}
+        <button 
+          onClick={handleDownload} 
+          disabled={isDownloading} 
+          className="w-full bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-rose-950/50 transition-all flex items-center justify-center gap-2 disabled:opacity-70 text-sm"
+        >
+          {isDownloading ? (
+            <>
+              <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              Підготовка ZIP-архіву...
+            </>
+          ) : (
+            <>
+              <Download className="w-4 h-4" /> Завантажити вибраний архів
+            </>
+          )}
         </button>
       </div>
     </div>
@@ -559,8 +785,10 @@ function FavoritesSheet({ galleryId, photos, selectedIds, maxSelectionCount, all
   
   useEffect(() => {
     document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = ""; };
-  }, []);
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
+  }, [onClose]);
 
   const handleDownload = () => {
     if (selectedIds.size === 0) return;
@@ -570,33 +798,57 @@ function FavoritesSheet({ galleryId, photos, selectedIds, maxSelectionCount, all
     a.href = `/api/client/galleries/${galleryId}/download?photoIds=${photoIds}`;
     a.download = "selected.zip";
     a.click();
-    setIsDownloading(false);
-    onClose();
+    setTimeout(() => {
+      setIsDownloading(false);
+      onClose();
+    }, 1000);
   };
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-[2000] bg-black/40 backdrop-blur-sm flex items-end justify-center">
-      <div onClick={(e) => e.stopPropagation()} className="bg-white rounded-t-3xl w-full max-w-lg p-6 shadow-2xl max-h-[85vh] flex flex-col">
-        <div className="flex items-center justify-between mb-4">
+    <div onClick={onClose} className="fixed inset-0 z-[2100] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
+      <div onClick={(e) => e.stopPropagation()} className="bg-[#0F1117] border border-white/10 rounded-t-3xl sm:rounded-3xl w-full max-w-lg p-6 shadow-2xl max-h-[85vh] flex flex-col relative">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
           <div>
-            <h2 className="text-xl font-bold text-brand-text">Обрані фото</h2>
-            <p className="text-brand-muted text-sm">{selectedIds.size} {maxSelectionCount ? `/ ${maxSelectionCount}` : "фотографій"}</p>
+            <div className="flex items-center gap-2">
+              <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
+              <h2 className="text-lg font-serif font-bold text-white">Обрані фотографії</h2>
+            </div>
+            <p className="text-slate-400 text-xs mt-0.5">
+              {selectedIds.size} {maxSelectionCount ? `із ${maxSelectionCount} дозволених` : "фотографій"}
+            </p>
           </div>
-          <button onClick={onClose} className="text-brand-muted hover:text-brand-text transition-colors"><X className="w-6 h-6" /></button>
+          <button 
+            onClick={onClose} 
+            className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
         
         {favPhotos.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-brand-muted py-12 gap-3">
-            <Heart className="w-12 h-12 text-brand-border" />
-            <p className="text-sm text-center">Виберіть найкращі фотографії, щоб зберегти їх або завантажити</p>
+          <div className="flex-1 flex flex-col items-center justify-center text-slate-400 py-12 gap-3">
+            <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-500">
+              <Heart className="w-8 h-8" />
+            </div>
+            <p className="text-sm text-center max-w-xs text-slate-400">
+              Тисніть на сердечко на фотографіях, щоб зібрати улюблені кадри в цю колекцію
+            </p>
           </div>
         ) : (
-          <div className="flex-1 overflow-y-auto grid grid-cols-3 gap-2 mb-4">
+          <div className="flex-1 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 gap-2 mb-4 pr-1">
             {favPhotos.map((photo) => (
-              <div key={photo.id} className="relative rounded-xl overflow-hidden group bg-stone-100 aspect-square">
-                <img src={photo.thumbUrl || photo.previewUrl || ""} alt={photo.originalName} className="w-full h-full object-cover" />
-                <button onClick={() => onToggle(photo.id)} className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white font-bold">
-                  <X className="w-6 h-6" />
+              <div key={photo.id} className="relative rounded-xl overflow-hidden group bg-slate-900 border border-white/10 aspect-square">
+                <img 
+                  src={photo.thumbUrl || photo.previewUrl || ""} 
+                  alt={photo.originalName} 
+                  className="w-full h-full object-cover" 
+                />
+                <button 
+                  onClick={() => onToggle(photo.id)} 
+                  className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-rose-400"
+                  title="Видалити з обраних"
+                >
+                  <Trash2 className="w-6 h-6" />
                 </button>
               </div>
             ))}
@@ -604,21 +856,34 @@ function FavoritesSheet({ galleryId, photos, selectedIds, maxSelectionCount, all
         )}
         
         {favPhotos.length > 0 && (
-          <div className="pt-4 border-t border-brand-border space-y-3">
+          <div className="pt-4 border-t border-white/10 space-y-2.5">
             <div className="flex gap-2">
-              <button onClick={onClear} className="px-4 border border-brand-border text-brand-muted hover:bg-brand-bg py-3 rounded-2xl font-medium transition text-sm">Очистити</button>
-              <button onClick={handleDownload} disabled={isDownloading} className="flex-1 flex items-center justify-center gap-2 bg-brand-bg text-brand-text border border-brand-border hover:border-brand-primary py-3 rounded-2xl font-semibold transition disabled:opacity-50 text-sm">
-                <Download className="w-4 h-4" /> {isDownloading ? "Завантаження..." : "Завантажити вибрані фото"}
+              <button 
+                onClick={onClear} 
+                className="px-4 border border-white/10 text-slate-400 hover:text-white hover:bg-white/5 py-3 rounded-xl font-medium transition text-xs"
+              >
+                Очистити
+              </button>
+              <button 
+                onClick={handleDownload} 
+                disabled={isDownloading} 
+                className="flex-1 flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 text-white border border-white/10 py-3 rounded-xl font-semibold transition disabled:opacity-50 text-xs"
+              >
+                <Download className="w-4 h-4" /> 
+                {isDownloading ? "Завантаження..." : "Завантажити обрані (ZIP)"}
               </button>
             </div>
             
             {allowSelectionSubmission ? (
-              <button onClick={onSubmit} className="w-full flex items-center justify-center gap-2 bg-brand-primary hover:bg-brand-primary-hover text-white py-3 rounded-2xl font-semibold shadow-sm transition text-sm">
+              <button 
+                onClick={onSubmit} 
+                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white py-3.5 rounded-xl font-semibold shadow-lg shadow-rose-950/40 transition text-sm"
+              >
                 <Send className="w-4 h-4" /> Надіслати фотографу на ретуш
               </button>
             ) : (
-              <p className="text-xs text-center text-brand-muted font-medium py-2">
-                Збережено для вашого зручного перегляду та завантаження
+              <p className="text-[11px] text-center text-slate-400 py-1">
+                Відбір збережено локально на цьому пристрої для вашого комфорту
               </p>
             )}
           </div>
@@ -628,37 +893,62 @@ function FavoritesSheet({ galleryId, photos, selectedIds, maxSelectionCount, all
   );
 }
 
-// ─── Floating Action Bar ──────────────────────────────────────────────────────
-function FloatingBar({ selectedCount, allowDownload, onShare, onFavorites, onContacts, onDownload }: {
-  selectedCount: number; allowDownload: boolean; galleryId: string; activeSectionId: string;
-  onShare: () => void; onFavorites: () => void; onContacts: () => void; onDownload: () => void;
+// ─── Floating Action Dock ─────────────────────────────────────────────────────
+function FloatingDock({ 
+  selectedCount, 
+  allowDownload, 
+  onShare, 
+  onFavorites, 
+  onContacts, 
+  onDownload 
+}: {
+  selectedCount: number; 
+  allowDownload: boolean; 
+  onShare: () => void; 
+  onFavorites: () => void; 
+  onContacts: () => void; 
+  onDownload: () => void;
 }) {
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 bg-white/95 backdrop-blur-md border border-[#EEDCD5]/60 rounded-full shadow-2xl px-6 py-2.5">
-      <button onClick={onContacts} className="flex flex-col items-center gap-1 px-4 rounded-full hover:opacity-80 transition-opacity group min-w-[60px]">
-        <Menu className="w-5 h-5 text-[#5C2434]" />
-        <span className="text-[11px] font-medium text-[#7A846A] tracking-tight">Контакти</span>
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 sm:gap-2 glass-dock rounded-full px-4 sm:px-6 py-2">
+      <button 
+        onClick={onContacts} 
+        className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-all text-xs font-medium"
+      >
+        <MessageCircle className="w-4 h-4 text-slate-300" />
+        <span className="hidden sm:inline">Контакти</span>
       </button>
-      {(allowDownload ?? true) && (
+
+      {allowDownload && (
         <button
           onClick={onDownload}
-          className="flex flex-col items-center justify-center text-xs text-stone-700 hover:text-stone-900 transition px-3 py-1 font-medium group min-w-[60px]"
+          className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-all text-xs font-medium"
         >
-          <svg className="w-5 h-5 mb-0.5 text-[#5C2434]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          <span className="text-[11px] font-medium text-[#7A846A] tracking-tight">Завантажити</span>
+          <Download className="w-4 h-4 text-slate-300" />
+          <span className="hidden sm:inline">Завантажити</span>
         </button>
       )}
-      <button onClick={onShare} className="flex flex-col items-center gap-1 px-4 rounded-full hover:opacity-80 transition-opacity group min-w-[60px]">
-        <Share2 className="w-5 h-5 text-[#5C2434]" />
-        <span className="text-[11px] font-medium text-[#7A846A] tracking-tight">Поділитися</span>
+
+      <button 
+        onClick={onShare} 
+        className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-all text-xs font-medium"
+      >
+        <Share2 className="w-4 h-4 text-slate-300" />
+        <span className="hidden sm:inline">Поділитися</span>
       </button>
-      <button onClick={onFavorites} className="flex flex-col items-center gap-1 px-4 rounded-full hover:opacity-80 transition-opacity group min-w-[60px] relative">
-        <Heart className={`w-5 h-5 transition-colors ${selectedCount > 0 ? "fill-[#5C2434] text-[#5C2434]" : "text-[#5C2434]"}`} />
-        <span className="text-[11px] font-medium text-[#7A846A] tracking-tight">Обране</span>
+
+      <button 
+        onClick={onFavorites} 
+        className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full transition-all text-xs font-semibold relative ${
+          selectedCount > 0 
+            ? "bg-rose-600/90 hover:bg-rose-600 text-white shadow-lg shadow-rose-950/40" 
+            : "text-slate-300 hover:text-white hover:bg-white/10"
+        }`}
+      >
+        <Heart className={`w-4 h-4 ${selectedCount > 0 ? "fill-white text-white" : ""}`} />
+        <span>Обране</span>
         {selectedCount > 0 && (
-          <span className="absolute -top-1.5 right-2 bg-[#5C2434] text-white text-[9px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
+          <span className="ml-0.5 bg-white text-rose-700 text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
             {selectedCount}
           </span>
         )}
@@ -667,7 +957,7 @@ function FloatingBar({ selectedCount, allowDownload, onShare, onFavorites, onCon
   );
 }
 
-// ─── Main Page ────────────────────────────────────────────────────────────────
+// ─── Main Client Gallery Page ─────────────────────────────────────────────────
 export default function ClientGalleryPage() {
   const params = useParams();
   const token = params?.token as string;
@@ -678,6 +968,7 @@ export default function ClientGalleryPage() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const [activeSection, setActiveSection] = useState<string>("all");
+  const [searchQuery, setSearchQuery] = useState("");
   const [showSubmitModal, setShowSubmitModal] = useState(false);
   const [showDownloadModal, setShowDownloadModal] = useState(false);
   const [showFavoritesSheet, setShowFavoritesSheet] = useState(false);
@@ -689,7 +980,10 @@ export default function ClientGalleryPage() {
     if (!token) return;
     setLoading(true);
     fetch(`/api/client/galleries/${token}`)
-      .then(async (res) => { if (!res.ok) throw new Error("Галерею не знайдено або доступ обмежено"); return res.json(); })
+      .then(async (res) => { 
+        if (!res.ok) throw new Error("Галерею не знайдено або термін доступу закінчився"); 
+        return res.json(); 
+      })
       .then((json: GalleryData) => {
         setData(json);
         const title = json.photographer?.studioName
@@ -709,7 +1003,9 @@ export default function ClientGalleryPage() {
 
   useEffect(() => {
     if (!data) return;
-    try { localStorage.setItem(`gallery_fav_${data.id}`, JSON.stringify(Array.from(selectedIds))); } catch { /* ok */ }
+    try { 
+      localStorage.setItem(`gallery_fav_${data.id}`, JSON.stringify(Array.from(selectedIds))); 
+    } catch { /* ok */ }
   }, [selectedIds, data]);
 
   const toggleFavorite = useCallback((photoId: string) => {
@@ -719,7 +1015,7 @@ export default function ClientGalleryPage() {
         next.delete(photoId);
       } else {
         if (data?.maxSelectionCount && next.size >= data.maxSelectionCount) {
-          alert(`Досягнуто ліміт відбору (${data.maxSelectionCount} шт.)`);
+          alert(`Досягнуто ліміт відбору: максимум ${data.maxSelectionCount} фото`);
           return prev;
         }
         next.add(photoId);
@@ -731,229 +1027,352 @@ export default function ClientGalleryPage() {
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
     setShareCopied(true);
-    setTimeout(() => setShareCopied(false), 2000);
+    setTimeout(() => setShareCopied(false), 2400);
   };
 
-  const scrollToSection = (sectionId: string) => {
-    setActiveSection(sectionId);
-    if (sectionId === "all") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-    sectionRefs.current[sectionId]?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
+  // Filtered photos based on active tab and search query
+  const filteredPhotos = useMemo(() => {
+    if (!data) return [];
+    let list = data.photos;
+
+    if (activeSection === "favorites") {
+      list = list.filter((p) => selectedIds.has(p.id));
+    } else if (activeSection !== "all") {
+      list = list.filter((p) => p.sectionId === activeSection);
+    }
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase().trim();
+      list = list.filter((p) => p.originalName.toLowerCase().includes(q));
+    }
+
+    return list;
+  }, [data, activeSection, selectedIds, searchQuery]);
 
   if (loading) return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-brand-bg font-sans">
-      <div className="w-9 h-9 border-4 border-brand-border border-t-brand-primary rounded-full animate-spin" />
-      <span className="text-brand-muted text-sm">Завантаження галереї...</span>
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#090A0F] font-sans">
+      <div className="w-10 h-10 border-2 border-white/10 border-t-rose-500 rounded-full animate-spin" />
+      <span className="text-slate-400 text-sm tracking-wide">Завантаження галереї...</span>
     </div>
   );
 
   if (error || !data) return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-brand-bg font-sans text-center px-6">
-      <Camera className="w-16 h-16 text-brand-muted mb-2" />
-      <p className="text-brand-muted text-lg max-w-sm">{error || "Галерею не знайдено"}</p>
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#090A0F] font-sans text-center px-6">
+      <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-500 mb-2">
+        <Camera className="w-8 h-8" />
+      </div>
+      <h1 className="text-xl font-serif font-bold text-white">Галерею не знайдено</h1>
+      <p className="text-slate-400 text-sm max-w-sm">{error || "Можливо, посилання застаріло або було видалено автором."}</p>
     </div>
   );
 
-  if (data.isExpired) return <ExpiredScreen dateString={data.expiresAt} />;
+  if (data.isExpired) return <ExpiredScreen dateString={data.expiresAt} photographer={data.photographer} />;
 
   const shootDateStr = data.shootDate
     ? new Date(data.shootDate).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })
     : null;
 
   const sections = data.sections || [];
-  const displayPhotos = activeSection === "all" ? data.photos : data.photos.filter((p) => p.sectionId === activeSection);
-  const allTabs = [{ id: "all", label: "Всі фото" }, ...sections.map((s) => ({ id: s.id, label: s.title }))];
-
-  const photographerName = data.photographer.studioName || data.photographer.name;
+  const photographerName = data.photographer.studioName || data.photographer.name || "Фотограф";
 
   return (
-    <div className="min-h-screen bg-brand-bg font-sans">
-
-      {/* Clean Header based on Screenshot 1 */}
-      <div className="pt-8 px-6 max-w-[1400px] mx-auto">
-        <div className="flex items-center gap-3 mb-6">
-          {data.photographer.logoUrl ? (
-            <img src={data.photographer.logoUrl} className="h-8 object-contain" alt={photographerName} />
-          ) : data.photographer.avatarUrl ? (
-            <img src={data.photographer.avatarUrl} className="w-8 h-8 rounded-full object-cover" alt={photographerName} />
-          ) : (
-            <div className="w-8 h-8 rounded-full bg-brand-primary text-white font-bold flex items-center justify-center text-xs">
-              {(photographerName || "?").charAt(0).toUpperCase()}
-            </div>
-          )}
-          {!data.photographer.logoUrl && (
-             <span className="text-brand-text font-serif font-bold tracking-widest text-lg">PIXORA</span>
-          )}
-        </div>
-
-        <h1 className="text-brand-primary font-serif text-3xl sm:text-4xl md:text-5xl mb-4 font-medium">{data.title}</h1>
-
-        {data.maxSelectionCount !== null ? (
-          <div className="flex flex-col gap-2 max-w-sm mb-8">
-            <div className="flex items-center gap-2 text-brand-primary text-sm font-semibold">
-              <Heart className="w-4 h-4 fill-current" />
-              <span>{selectedIds.size} з {data.maxSelectionCount}</span>
-            </div>
-            <div className="h-1.5 w-full bg-brand-border rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-brand-primary transition-all duration-300"
-                style={{ width: `${Math.min((selectedIds.size / data.maxSelectionCount) * 100, 100)}%` }}
-              />
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 text-brand-primary text-sm font-semibold mb-8">
-            <Heart className="w-4 h-4 fill-current" />
-            <span>{selectedIds.size} обрано</span>
-          </div>
-        )}
-      </div>
-
-      {/* Filters & Tabs */}
-      <div className="sticky top-0 z-40 bg-brand-bg/95 backdrop-blur-md pt-4 pb-2 border-b border-brand-border shadow-sm mb-6">
-        <div className="max-w-[1400px] mx-auto px-4 md:px-6 flex flex-col sm:flex-row items-center gap-4 justify-between">
+    <div className="min-h-screen bg-[#090A0F] text-slate-100 font-sans selection:bg-rose-500 selection:text-white">
+      {/* ─── Hero Cover Section ────────────────────────────────────────── */}
+      {data.coverUrl ? (
+        <div className="relative h-[65vh] sm:h-[75vh] w-full overflow-hidden flex items-end">
+          <img 
+            src={data.coverUrl} 
+            alt={data.title}
+            className="absolute inset-0 w-full h-full object-cover object-center transform scale-105" 
+          />
+          {/* Cinematic Vignette Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#090A0F] via-[#090A0F]/60 to-black/30" />
           
-          <div className="flex items-center gap-2 overflow-x-auto w-full sm:w-auto pb-2 sm:pb-0 scrollbar-hide">
+          <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-12 pb-16 w-full flex flex-col sm:flex-row sm:items-end justify-between gap-6">
+            <div className="space-y-3">
+              <div className="flex items-center gap-3">
+                {data.photographer.avatarUrl ? (
+                  <img src={data.photographer.avatarUrl} alt={photographerName} className="w-8 h-8 rounded-full object-cover ring-2 ring-white/20" />
+                ) : (
+                  <div className="w-8 h-8 rounded-full bg-rose-900 border border-white/20 text-white font-bold flex items-center justify-center text-xs">
+                    {photographerName.charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <span className="text-xs uppercase tracking-widest text-slate-300 font-medium">
+                  {photographerName}
+                </span>
+              </div>
+
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-bold text-white tracking-tight drop-shadow-md">
+                {data.title}
+              </h1>
+
+              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-300 font-medium pt-1">
+                {data.clientName && <span>Клієнт: {data.clientName}</span>}
+                {data.clientName && shootDateStr && <span>•</span>}
+                {shootDateStr && <span>Дата зйомки: {shootDateStr}</span>}
+                <span>•</span>
+                <span>{data.photos.length} фотографій</span>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <button
+                onClick={() => {
+                  window.scrollTo({ top: window.innerHeight * 0.65, behavior: "smooth" });
+                }}
+                className="px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-white text-xs font-semibold flex items-center gap-2 transition"
+              >
+                <span>Дивитися фото</span>
+                <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : (
+        /* Editorial Clean Header (no cover image) */
+        <div className="pt-12 pb-8 px-6 sm:px-12 max-w-7xl mx-auto border-b border-white/10">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8">
+            <div className="flex items-center gap-3">
+              {data.photographer.logoUrl ? (
+                <img src={data.photographer.logoUrl} className="h-9 object-contain" alt={photographerName} />
+              ) : data.photographer.avatarUrl ? (
+                <img src={data.photographer.avatarUrl} className="w-10 h-10 rounded-full object-cover ring-1 ring-white/20" alt={photographerName} />
+              ) : (
+                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-rose-900 to-indigo-900 border border-white/15 text-white font-bold flex items-center justify-center text-sm">
+                  {photographerName.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div>
+                <span className="text-xs uppercase tracking-widest text-slate-400 font-semibold block">
+                  {photographerName}
+                </span>
+                <span className="text-[11px] text-slate-500">Приватна клієнтська галерея</span>
+              </div>
+            </div>
+
+            {/* Selection Progress Pill */}
+            {data.allowSelection && (
+              <div className="flex items-center gap-3 px-4 py-2 rounded-2xl bg-white/5 border border-white/10">
+                <Heart className={`w-4 h-4 ${selectedIds.size > 0 ? "fill-rose-500 text-rose-500" : "text-slate-400"}`} />
+                <span className="text-xs font-medium text-slate-300">
+                  Обрано: <strong className="text-white">{selectedIds.size}</strong> {data.maxSelectionCount ? `/ ${data.maxSelectionCount}` : "фото"}
+                </span>
+              </div>
+            )}
+          </div>
+
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-white mb-3">
+            {data.title}
+          </h1>
+
+          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 font-medium">
+            {data.clientName && <span>Клієнт: {data.clientName}</span>}
+            {data.clientName && shootDateStr && <span>•</span>}
+            {shootDateStr && <span>Дата: {shootDateStr}</span>}
+            <span>•</span>
+            <span>{data.photos.length} фотографій</span>
+          </div>
+        </div>
+      )}
+
+      {/* ─── Sticky Filter Bar ─────────────────────────────────────────── */}
+      <div className="sticky top-0 z-40 glass-header py-3.5 mb-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col md:flex-row items-center gap-3 justify-between">
+          
+          {/* Section pills */}
+          <div className="flex items-center gap-1.5 overflow-x-auto w-full md:w-auto pb-1 md:pb-0 scrollbar-none">
             <button
               onClick={() => setActiveSection("all")}
-              className={`px-6 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap border ${
+              className={`px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap border ${
                 activeSection === "all"
-                  ? "bg-brand-primary text-white border-brand-primary shadow-md"
-                  : "bg-white text-brand-text border-brand-border hover:border-brand-primary/50"
+                  ? "bg-rose-600 text-white border-rose-500 shadow-lg shadow-rose-950/40"
+                  : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 hover:text-white"
               }`}
             >
-              Усі
+              Всі фото ({data.photos.length})
             </button>
+
             <button
               onClick={() => setActiveSection("favorites")}
-              className={`px-6 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap flex items-center gap-2 border ${
+              className={`px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 border ${
                 activeSection === "favorites"
-                  ? "bg-brand-primary text-white border-brand-primary shadow-md"
-                  : "bg-white text-brand-text border-brand-border hover:border-brand-primary/50"
+                  ? "bg-rose-600 text-white border-rose-500 shadow-lg shadow-rose-950/40"
+                  : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 hover:text-white"
               }`}
             >
-              <Heart className="w-4 h-4" /> Обрані
+              <Heart className={`w-3.5 h-3.5 ${selectedIds.size > 0 ? "fill-rose-400" : ""}`} /> 
+              <span>Обрані ({selectedIds.size})</span>
             </button>
             
-            {sections.map((s) => (
-              <button key={s.id} onClick={() => setActiveSection(s.id)}
-                className={`px-6 py-2 rounded-full text-sm font-semibold transition whitespace-nowrap border ${
-                  activeSection === s.id
-                    ? "bg-brand-primary text-white border-brand-primary shadow-md"
-                    : "bg-white text-brand-text border-brand-border hover:border-brand-primary/50"
-                }`}>
-                {s.title}
-              </button>
-            ))}
+            {sections.map((s) => {
+              const count = data.photos.filter((p) => p.sectionId === s.id).length;
+              return (
+                <button 
+                  key={s.id} 
+                  onClick={() => setActiveSection(s.id)}
+                  className={`px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap border ${
+                    activeSection === s.id
+                      ? "bg-rose-600 text-white border-rose-500 shadow-lg shadow-rose-950/40"
+                      : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  {s.title} ({count})
+                </button>
+              );
+            })}
           </div>
 
-          <div className="flex items-center gap-3 w-full sm:w-auto">
-             <div className="relative w-full sm:w-64">
-               <input type="text" placeholder="Пошук за назвою..." className="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-brand-border text-sm focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary" />
-               <svg className="w-4 h-4 absolute left-4 top-1/2 -translate-y-1/2 text-brand-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
-             </div>
+          {/* Search Input */}
+          <div className="relative w-full md:w-64">
+            <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input 
+              type="text" 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Пошук за назвою..." 
+              className="w-full pl-9 pr-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-all" 
+            />
+            {searchQuery && (
+              <button 
+                onClick={() => setSearchQuery("")}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
       </div>
 
-      {/* Photo Grid */}
-      <div className="max-w-[1400px] mx-auto px-4 py-8 pb-32">
-        {sections.length > 0 && activeSection === "all" ? (
-          <div className="space-y-12">
-            {sections.map((section) => {
-              const sp = data.photos.filter((p) => p.sectionId === section.id);
-              if (sp.length === 0) return null;
-              return (
-                <div key={section.id} ref={(el) => { sectionRefs.current[section.id] = el; }}>
-                  <h2 className="text-2xl font-bold text-brand-text mb-6 pb-3 border-b border-brand-border">{section.title}</h2>
-                  <PhotoGrid photos={sp} allPhotos={data.photos} selectedIds={selectedIds} onToggle={toggleFavorite} onOpen={setLightboxIndex} />
-                </div>
-              );
-            })}
-            {(() => {
-              const un = data.photos.filter((p) => !p.sectionId);
-              if (!un.length) return null;
-              return (
-                <div>
-                  <h2 className="text-2xl font-bold text-brand-text mb-6 pb-3 border-b border-brand-border">Інші фото</h2>
-                  <PhotoGrid photos={un} allPhotos={data.photos} selectedIds={selectedIds} onToggle={toggleFavorite} onOpen={setLightboxIndex} />
-                </div>
-              );
-            })()}
+      {/* ─── Gallery Photos Section ────────────────────────────────────── */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 pb-32">
+        {filteredPhotos.length === 0 ? (
+          <div className="py-24 text-center">
+            <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-500 mx-auto mb-4">
+              <Camera className="w-8 h-8" />
+            </div>
+            <h3 className="text-lg font-serif font-bold text-white mb-1">Немає фотографій</h3>
+            <p className="text-slate-400 text-xs max-w-sm mx-auto">
+              {searchQuery ? "За вашим пошуковим запитом нічого не знайдено." : "У цьому розділі наразі немає фотографій."}
+            </p>
           </div>
-        ) : displayPhotos.length === 0 ? (
-          <p className="text-center text-brand-muted py-20">Немає фотографій у цьому розділі</p>
         ) : (
-          <PhotoGrid photos={displayPhotos} allPhotos={data.photos} selectedIds={selectedIds} onToggle={toggleFavorite} onOpen={setLightboxIndex} />
+          <PhotoGrid 
+            photos={filteredPhotos} 
+            allPhotos={data.photos} 
+            selectedIds={selectedIds} 
+            onToggle={toggleFavorite} 
+            onOpen={setLightboxIndex} 
+          />
         )}
       </div>
 
-      {/* Footer */}
-      <div className="border-t border-brand-border bg-white py-12 text-center px-6">
-        <div className="max-w-lg mx-auto">
-          <p className="text-brand-muted text-xs uppercase tracking-widest font-semibold mb-4">ЗАЛИШІТЬ ВІДГУК АБО НАПИШІТЬ НАМ</p>
-          <button onClick={() => setShowContactsModal(true)}
-            className="inline-flex items-center gap-2 bg-brand-primary hover:bg-brand-primary-hover text-white font-semibold px-8 py-3 rounded-full shadow-sm transition mb-12">
-            <MessageCircle className="w-4 h-4" /> Контакти
+      {/* ─── Editorial Luxury Footer ───────────────────────────────────── */}
+      <footer className="border-t border-white/10 bg-[#0C0E14] py-16 text-center px-6">
+        <div className="max-w-md mx-auto space-y-6">
+          <p className="text-slate-400 text-xs uppercase tracking-widest font-semibold">
+            {photographerName}
+          </p>
+          
+          <button 
+            onClick={() => setShowContactsModal(true)}
+            className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold text-xs px-6 py-3 rounded-full transition shadow-md"
+          >
+            <MessageCircle className="w-4 h-4 text-rose-400" />
+            <span>Контакти та зв&apos;язок</span>
           </button>
           
-          <div className="flex flex-col items-center gap-3">
-            {data.photographer.logoUrl ? (
-              <img src={data.photographer.logoUrl} className="h-12 object-contain opacity-70" alt={photographerName} />
-            ) : data.photographer.avatarUrl ? (
-              <img src={data.photographer.avatarUrl} className="w-12 h-12 rounded-full opacity-80" alt={photographerName} />
-            ) : (
-              <img src="/logo.png" width={40} height={40} className="rounded-full shadow-sm opacity-60" alt="Pixora" />
-            )}
-            <p className="text-brand-muted text-xs font-medium">
+          <div className="pt-4 border-t border-white/5 flex flex-col items-center gap-2">
+            <p className="text-slate-500 text-xs">
               {data.photographer.customFooter || `© ${new Date().getFullYear()} ${photographerName}. Всі права захищено.`}
             </p>
             {data.expiresAt && (
-              <p className="text-brand-muted/70 text-[10px] mt-1">
-                Фото зберігаються до {new Date(data.expiresAt).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })}
+              <p className="text-slate-600 text-[11px]">
+                Термін зберігання файлів: до {new Date(data.expiresAt).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })}
               </p>
             )}
           </div>
-            {data.photographer.subscriptionTier === "FREE" || !data.photographer.subscriptionTier ? (
-              <div className="flex flex-col items-center gap-1 mt-4">
-                <a href="https://pixora.app" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-stone-100 hover:bg-stone-200 transition text-brand-muted text-[10px] font-semibold uppercase tracking-wider">
-                  <img src="/logo.png" width={14} height={14} alt="Pixora" className="opacity-80" />
-                  Powered by Pixora
-                </a>
-              </div>
-            ) : null}
-        </div>
-      </div>
 
-      {/* Lightbox */}
+          {/* Powered by Pixora pill */}
+          <div className="pt-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/5 text-[10px] font-semibold text-slate-500 tracking-wider uppercase">
+              <span className="w-1.5 h-1.5 rounded-full bg-rose-500" /> Powered by Pixora
+            </span>
+          </div>
+        </div>
+      </footer>
+
+      {/* ─── Lightbox Modal ────────────────────────────────────────────── */}
       {lightboxIndex !== null && (
-        <Lightbox photos={data.photos} index={lightboxIndex} selectedIds={selectedIds}
-          onToggleFavorite={toggleFavorite} onClose={() => setLightboxIndex(null)}
-          galleryToken={token} allowDownload={data.allowDownload} />
+        <Lightbox 
+          photos={data.photos} 
+          index={lightboxIndex} 
+          selectedIds={selectedIds}
+          onToggleFavorite={toggleFavorite} 
+          onClose={() => setLightboxIndex(null)}
+          galleryToken={token} 
+          allowDownload={data.allowDownload} 
+        />
       )}
 
-      {/* Floating Bar */}
-      <FloatingBar selectedCount={selectedIds.size} allowDownload={data.allowDownload} galleryId={data.id} activeSectionId={activeSection === "all" ? "" : activeSection} onShare={handleShare} onFavorites={() => setShowFavoritesSheet(true)} onContacts={() => setShowContactsModal(true)} onDownload={() => setShowDownloadModal(true)} />
+      {/* ─── Floating Action Dock ──────────────────────────────────────── */}
+      <FloatingDock 
+        selectedCount={selectedIds.size} 
+        allowDownload={data.allowDownload} 
+        onShare={handleShare} 
+        onFavorites={() => setShowFavoritesSheet(true)} 
+        onContacts={() => setShowContactsModal(true)} 
+        onDownload={() => setShowDownloadModal(true)} 
+      />
 
-      {/* Share toast */}
+      {/* ─── Link Copied Toast ─────────────────────────────────────────── */}
       {shareCopied && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-brand-text text-white px-5 py-2.5 rounded-full text-sm font-medium shadow-xl flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-green-400" /> Посилання скопійовано!
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border border-white/15 text-white px-5 py-2.5 rounded-full text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-4 duration-200">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400" /> 
+          <span>Посилання на галерею скопійовано!</span>
         </div>
       )}
 
-      {/* Modals */}
+      {/* ─── Modals ────────────────────────────────────────────────────── */}
       {showContactsModal && (
-        <ContactsModal photographer={data.photographer} onClose={() => setShowContactsModal(false)} />
+        <ContactsModal 
+          photographer={data.photographer} 
+          onClose={() => setShowContactsModal(false)} 
+        />
       )}
+
       {showSubmitModal && (
-        <SubmissionModal selectedCount={selectedIds.size} galleryId={data.id} selectedIds={selectedIds} onClose={() => setShowSubmitModal(false)} />
+        <SubmissionModal 
+          selectedCount={selectedIds.size} 
+          galleryId={data.id} 
+          selectedIds={selectedIds} 
+          onClose={() => setShowSubmitModal(false)} 
+        />
       )}
+
       {showDownloadModal && (
-        <DownloadModal photos={data.photos} sections={sections} galleryId={data.id} favIds={selectedIds} onClose={() => setShowDownloadModal(false)} />
+        <DownloadModal 
+          photos={data.photos} 
+          sections={sections} 
+          galleryId={data.id} 
+          favIds={selectedIds} 
+          onClose={() => setShowDownloadModal(false)} 
+        />
       )}
+
       {showFavoritesSheet && (
-        <FavoritesSheet galleryId={data.id} photos={data.photos} selectedIds={selectedIds} maxSelectionCount={data.maxSelectionCount} allowSelectionSubmission={data.allowSelection && !data.isSelectionLocked} onToggle={toggleFavorite} onSubmit={() => { setShowFavoritesSheet(false); setShowSubmitModal(true); }} onClear={() => { setSelectedIds(new Set()); setShowFavoritesSheet(false); }} onClose={() => setShowFavoritesSheet(false)} />
+        <FavoritesSheet 
+          galleryId={data.id} 
+          photos={data.photos} 
+          selectedIds={selectedIds} 
+          maxSelectionCount={data.maxSelectionCount} 
+          allowSelectionSubmission={data.allowSelection && !data.isSelectionLocked} 
+          onToggle={toggleFavorite} 
+          onSubmit={() => { setShowFavoritesSheet(false); setShowSubmitModal(true); }} 
+          onClear={() => { setSelectedIds(new Set()); setShowFavoritesSheet(false); }} 
+          onClose={() => setShowFavoritesSheet(false)} 
+        />
       )}
     </div>
   );

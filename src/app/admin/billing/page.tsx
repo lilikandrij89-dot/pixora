@@ -1,18 +1,34 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Check, Star, Zap, Loader2, CheckCircle, AlertTriangle, X } from "lucide-react";
+import { Check, Star, Zap, Loader2, CheckCircle, AlertTriangle, X, Database, CreditCard, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
+import { useToast } from "@/components/ui/Toast";
+
+function formatBytes(bytes: number | string | bigint, decimals = 1): string {
+  const b = Number(bytes);
+  if (!b || b === 0) return "0 Б";
+  const k = 1024;
+  const dm = decimals < 0 ? 0 : decimals;
+  const sizes = ["Б", "КБ", "МБ", "ГБ", "ТБ"];
+  const i = Math.floor(Math.log(b) / Math.log(k));
+  return parseFloat((b / Math.pow(k, i)).toFixed(dm)) + " " + sizes[i];
+}
 
 export default function BillingPage() {
   const [user, setUser] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [processingPlan, setProcessingPlan] = useState<string | null>(null);
+  const [portalLoading, setPortalLoading] = useState(false);
   
   const [showSuccess, setShowSuccess] = useState(false);
   const [showCanceled, setShowCanceled] = useState(false);
   const router = useRouter();
+  const { showToast } = useToast();
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -29,7 +45,6 @@ export default function BillingPage() {
     };
     fetchUser();
 
-    // Check URL params
     const params = new URLSearchParams(window.location.search);
     if (params.get("success") === "true") {
       setShowSuccess(true);
@@ -40,7 +55,7 @@ export default function BillingPage() {
     }
   }, [router]);
 
-  const handleCheckout = async (priceId: string, planName: string) => {
+  const handleCheckout = async (planName: string) => {
     setProcessingPlan(planName);
     try {
       const res = await fetch("/api/admin/billing/checkout", {
@@ -56,240 +71,301 @@ export default function BillingPage() {
       if (res.ok && data.url) {
         window.location.href = data.url;
       } else {
-        alert(data.error || "Помилка при створенні сесії оплати");
+        showToast(data.error || "Помилка при створенні сесії оплати", "error");
         setProcessingPlan(null);
       }
     } catch (err) {
       console.error(err);
-      alert("Не вдалося підключитися до сервера оплати");
+      showToast("Не вдалося підключитися до сервера оплати", "error");
       setProcessingPlan(null);
+    }
+  };
+
+  const handleOpenPortal = async () => {
+    setPortalLoading(true);
+    try {
+      const res = await fetch("/api/admin/billing/portal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+      const data = await res.json();
+      if (res.ok && data.url) {
+        window.location.href = data.url;
+      } else {
+        showToast(data.error || "Не вдалося відкрити портал керування", "error");
+      }
+    } catch (err) {
+      console.error(err);
+      showToast("Помилка зв'язку зі Stripe", "error");
+    } finally {
+      setPortalLoading(false);
     }
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-brand-bg flex items-center justify-center">
-        <Loader2 className="w-8 h-8 text-brand-primary animate-spin" />
+      <div className="flex items-center justify-center min-h-[400px]">
+        <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
       </div>
     );
   }
 
   const currentPlan = user?.subscriptionTier?.toUpperCase() || "FREE";
+  const usedBytes = Number(user?.storageUsedBytes || 0);
+  const limitBytes = Number(user?.storageLimitBytes || 5368709120);
+  const storagePercent = Math.min(100, Math.round((usedBytes / limitBytes) * 100));
 
   return (
-    <div className="min-h-screen bg-brand-bg py-12 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="max-w-7xl mx-auto">
-        {showSuccess && (
-          <div className="max-w-3xl mx-auto bg-green-50 rounded-3xl p-8 md:p-12 shadow-sm border border-green-200 mb-12 text-center relative transition-all">
-            <button onClick={() => { setShowSuccess(false); window.history.replaceState({}, document.title, window.location.pathname); }} className="absolute top-4 right-4 text-green-600 hover:text-green-800">
-              <X className="w-6 h-6" />
-            </button>
-            <div className="flex justify-center mb-6">
-              <CheckCircle className="w-20 h-20 text-green-500 animate-bounce" />
-            </div>
-            <h2 className="text-3xl font-extrabold text-green-900 mb-4">Вітаємо! Ваш тариф успішно активовано!</h2>
-            <p className="text-lg text-green-800 mb-8">Дякуємо за підписку. Тепер вам доступні всі можливості розширеного тарифу:</p>
-            
-            <ul className="text-left max-w-md mx-auto space-y-4 mb-10 text-green-900 font-medium">
-              <li className="flex items-center gap-3"><Check className="text-green-600" /> 100 GB (або 1 TB) швидкого хмарного сховища</li>
-              <li className="flex items-center gap-3"><Check className="text-green-600" /> Необмежена кількість фотогалерей</li>
-              <li className="flex items-center gap-3"><Check className="text-green-600" /> Завантаження повнорозмірних оригіналів клієнтами</li>
-              <li className="flex items-center gap-3"><Check className="text-green-600" /> Власний водяний знак та персональний брендинг</li>
-            </ul>
-
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link href="/admin/galleries" className="bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-xl font-bold transition-colors w-full sm:w-auto text-center shadow-sm">
-                Перейти до моїх галерей
-              </Link>
-              <Link href="/admin/settings" className="bg-green-100 hover:bg-green-200 text-green-800 px-8 py-3 rounded-xl font-bold transition-colors w-full sm:w-auto text-center border border-green-200">
-                Налаштування бренду
-              </Link>
-            </div>
-          </div>
-        )}
-
-        {showCanceled && (
-          <div className="max-w-3xl mx-auto bg-red-50 rounded-3xl p-6 md:p-8 shadow-sm border border-red-200 mb-12 flex flex-col sm:flex-row items-start sm:items-center gap-6 relative transition-all">
-            <button onClick={() => { setShowCanceled(false); window.history.replaceState({}, document.title, window.location.pathname); }} className="absolute top-4 right-4 text-red-600 hover:text-red-800">
-              <X className="w-5 h-5" />
-            </button>
-            <div className="bg-red-100 p-4 rounded-full shrink-0">
-              <AlertTriangle className="w-8 h-8 text-red-600" />
-            </div>
-            <div className="flex-1">
-              <h2 className="text-xl font-bold text-red-900 mb-2">Оплату не було завершено</h2>
-              <p className="text-red-800 mb-4 text-sm md:text-base">Процес оформлення підписки було перервано або скасовано. Кошти з вашої картки не списувалися. Ви можете спробувати ще раз або повернутися до роботи на безкоштовному тарифі.</p>
-              <div className="flex items-center gap-3">
-                <button onClick={() => { setShowCanceled(false); window.history.replaceState({}, document.title, window.location.pathname); }} className="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-lg font-medium text-sm transition-colors shadow-sm">
-                  Спробувати знову
-                </button>
-                <Link href="/admin/galleries" className="text-red-700 hover:text-red-900 font-medium text-sm transition-colors">
-                  Повернутися до галерей
-                </Link>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {!showSuccess && (
-          <div className="text-center mb-16">
-            <h1 className="text-4xl font-extrabold text-brand-text mb-4">Тарифи та підписки</h1>
-            <p className="text-xl text-brand-muted max-w-2xl mx-auto">
-              Оберіть план, який ідеально підходить для розвитку вашого фотобізнесу.
+    <div className="w-full flex flex-col gap-10 pb-16">
+      {/* Top Banner Notifications */}
+      {showSuccess && (
+        <div className="p-6 sm:p-8 rounded-3xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 relative flex items-start gap-4">
+          <CheckCircle className="w-8 h-8 text-emerald-400 shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <h2 className="text-xl font-bold text-white mb-1">Підписку успішно активовано!</h2>
+            <p className="text-sm text-emerald-200/90 leading-relaxed">
+              Дякуємо! Новий обсяг сховища та преміальні функції активовано для вашого акаунту.
             </p>
           </div>
+          <button
+            type="button"
+            onClick={() => {
+              setShowSuccess(false);
+              window.history.replaceState({}, document.title, window.location.pathname);
+            }}
+            className="text-emerald-400 hover:text-white p-1"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+      )}
+
+      {showCanceled && (
+        <div className="p-6 rounded-3xl bg-rose-500/15 border border-rose-500/30 text-rose-300 relative flex items-start gap-4">
+          <AlertTriangle className="w-6 h-6 text-rose-400 shrink-0 mt-0.5" />
+          <div className="flex-1">
+            <h2 className="text-base font-bold text-white mb-0.5">Оплату було скасовано</h2>
+            <p className="text-xs text-rose-200/80 leading-relaxed">
+              Кошти не списувалися. Ви можете продовжити на безкоштовному тарифі або спробувати знову.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setShowCanceled(false);
+              window.history.replaceState({}, document.title, window.location.pathname);
+            }}
+            className="text-rose-400 hover:text-white p-1"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+      )}
+
+      {/* Header & Storage Quota Overview */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-slate-800">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            Тарифи та хмарне сховище
+          </h1>
+          <p className="text-sm text-slate-400 mt-1">
+            Керуйте планом підписки, обсягом сховища та платіжними даними Stripe
+          </p>
+        </div>
+
+        {user?.stripeCustomerId && (
+          <Button
+            variant="secondary"
+            size="md"
+            loading={portalLoading}
+            leftIcon={<CreditCard className="w-4 h-4" />}
+            onClick={handleOpenPortal}
+          >
+            Керувати підпискою в Stripe
+          </Button>
         )}
+      </div>
 
-        {!showSuccess && (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {/* FREE PLAN */}
-          <div className="bg-white rounded-3xl p-8 shadow-sm border border-brand-border flex flex-col relative">
-            <h3 className="text-xl font-bold text-brand-text mb-2">Free / Старт</h3>
-            <p className="text-brand-muted text-sm mb-6">Для тих, хто тільки починає</p>
-            <div className="mb-6">
-              <span className="text-4xl font-extrabold text-brand-text">$0</span>
-              <span className="text-brand-muted">/міс</span>
-              <p className="text-xs text-brand-muted mt-1 opacity-70">Оплата у валюті вашої картки за курсом банку</p>
+      {/* Storage Progress Plaque */}
+      <div className="p-6 sm:p-8 rounded-3xl bg-slate-900 border border-slate-800 shadow-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center text-blue-400">
+              <Database className="w-5 h-5" />
             </div>
-            
-            <ul className="space-y-4 mb-8 flex-1">
-              <li className="flex items-start gap-3 text-brand-text">
-                <Check className="w-5 h-5 text-green-500 shrink-0" />
-                <span>5 GB сховища</span>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-white">Використано сховища:</span>
+                <span className="font-mono text-blue-400 font-bold">{formatBytes(usedBytes)}</span>
+                <span className="text-slate-400 text-xs">з {formatBytes(limitBytes)}</span>
+              </div>
+              <p className="text-xs text-slate-400 mt-0.5">
+                Поточний план: <span className="font-bold text-white uppercase">{currentPlan}</span>
+              </p>
+            </div>
+          </div>
+          <Badge variant={storagePercent > 85 ? "destructive" : "default"} size="md">
+            {storagePercent}% заповнено
+          </Badge>
+        </div>
+
+        <div className="w-full h-2.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+          <div
+            className={`h-full transition-all duration-500 rounded-full ${
+              storagePercent > 85 ? "bg-rose-500" : "bg-blue-600"
+            }`}
+            style={{ width: `${storagePercent}%` }}
+          />
+        </div>
+      </div>
+
+      {/* Pricing Plans Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        {/* FREE PLAN */}
+        <div className="bg-slate-900 rounded-3xl p-8 border border-slate-800 flex flex-col justify-between shadow-xl">
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-xl font-bold text-white">Старт</h3>
+              {currentPlan === "FREE" && <Badge variant="default" size="sm">Поточний</Badge>}
+            </div>
+            <p className="text-xs text-slate-400 mb-6">Для початківців та знайомства</p>
+            <div className="mb-6">
+              <span className="text-4xl font-extrabold text-white font-mono">$0</span>
+              <span className="text-xs text-slate-400"> / назавжди</span>
+            </div>
+
+            <ul className="space-y-3.5 text-xs text-slate-300">
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-blue-400" />
+                <span>5 ГБ надійного сховища</span>
               </li>
-              <li className="flex items-start gap-3 text-brand-text">
-                <Check className="w-5 h-5 text-green-500 shrink-0" />
-                <span>Максимум 3 галереї</span>
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-blue-400" />
+                <span>До 3 активних галерей</span>
               </li>
-              <li className="flex items-start gap-3 text-brand-text">
-                <Check className="w-5 h-5 text-green-500 shrink-0" />
-                <span>Стандартний брендинг</span>
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-blue-400" />
+                <span>Відбір фото клієнтом</span>
               </li>
-              <li className="flex items-start gap-3 text-brand-text">
-                <Check className="w-5 h-5 text-green-500 shrink-0" />
-                <span>Швидка генерація ZIP</span>
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-blue-400" />
+                <span>Базовий водяний знак</span>
               </li>
             </ul>
+          </div>
 
-            <button
+          <div className="pt-8 mt-8 border-t border-slate-800">
+            <Button
+              variant="secondary"
+              fullWidth
+              size="md"
               disabled={currentPlan === "FREE"}
-              className={`w-full py-3 rounded-xl font-bold transition-all ${
-                currentPlan === "FREE"
-                  ? "bg-brand-bg text-brand-muted cursor-not-allowed"
-                  : "bg-brand-primary text-white hover:bg-brand-primary-hover"
-              }`}
             >
-              {currentPlan === "FREE" ? "Поточний план" : "Перейти"}
-            </button>
-          </div>
-
-          {/* PRO PLAN */}
-          <div className="bg-[#5C2434] rounded-3xl p-8 shadow-xl border border-[#451A26] flex flex-col relative transform md:-translate-y-4">
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-yellow-400 text-yellow-900 px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest flex items-center gap-1">
-              <Star className="w-3 h-3" /> Рекомендований
-            </div>
-            
-            <h3 className="text-xl font-bold text-white mb-2">Pro</h3>
-            <p className="text-white/70 text-sm mb-6">Для активних фотографів</p>
-            <div className="mb-6">
-              <span className="text-4xl font-extrabold text-white">$15</span>
-              <span className="text-white/70">/міс</span>
-              <p className="text-xs text-white/50 mt-1">Оплата у валюті вашої картки за курсом банку</p>
-            </div>
-            
-            <ul className="space-y-4 mb-8 flex-1">
-              <li className="flex items-start gap-3 text-white">
-                <Check className="w-5 h-5 text-green-400 shrink-0" />
-                <span>100 GB сховища</span>
-              </li>
-              <li className="flex items-start gap-3 text-white">
-                <Check className="w-5 h-5 text-green-400 shrink-0" />
-                <span>Необмежена кількість галерей</span>
-              </li>
-              <li className="flex items-start gap-3 text-white">
-                <Check className="w-5 h-5 text-green-400 shrink-0" />
-                <span>Власний водяний знак</span>
-              </li>
-              <li className="flex items-start gap-3 text-white">
-                <Check className="w-5 h-5 text-green-400 shrink-0" />
-                <span>Завантаження оригіналів без обмежень</span>
-              </li>
-              <li className="flex items-start gap-3 text-white">
-                <Check className="w-5 h-5 text-green-400 shrink-0" />
-                <span>Швидка генерація ZIP</span>
-              </li>
-            </ul>
-
-            <button
-              onClick={() => handleCheckout("price_pro_example", "PRO")}
-              disabled={currentPlan === "PRO" || processingPlan === "PRO"}
-              className={`w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2 ${
-                currentPlan === "PRO"
-                  ? "bg-white/10 text-white/50 cursor-not-allowed"
-                  : "bg-white text-[#5C2434] hover:bg-gray-100 shadow-lg"
-              }`}
-            >
-              {processingPlan === "PRO" ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : currentPlan === "PRO" ? (
-                "Поточний план"
-              ) : (
-                "Перейти на Pro"
-              )}
-            </button>
-          </div>
-
-          {/* STUDIO PLAN */}
-          <div className="bg-stone-900 rounded-3xl p-8 shadow-sm border border-stone-800 flex flex-col relative">
-            <h3 className="text-xl font-bold text-white mb-2">Studio</h3>
-            <p className="text-stone-400 text-sm mb-6">Для великих студій та команд</p>
-            <div className="mb-6">
-              <span className="text-4xl font-extrabold text-white">$45</span>
-              <span className="text-stone-400">/міс</span>
-              <p className="text-xs text-neutral-500 mt-1">Оплата у валюті вашої картки за курсом банку</p>
-            </div>
-            
-            <ul className="space-y-4 mb-8 flex-1">
-              <li className="flex items-start gap-3 text-white">
-                <Check className="w-5 h-5 text-green-500 shrink-0" />
-                <span>1 TB (1000 GB) сховища</span>
-              </li>
-              <li className="flex items-start gap-3 text-white">
-                <Check className="w-5 h-5 text-green-500 shrink-0" />
-                <span>Всі переваги Pro</span>
-              </li>
-              <li className="flex items-start gap-3 text-white">
-                <Check className="w-5 h-5 text-green-500 shrink-0" />
-                <span>Пріоритетна швидкість ZIP-генерації</span>
-              </li>
-              <li className="flex items-start gap-3 text-white">
-                <Check className="w-5 h-5 text-green-500 shrink-0" />
-                <span>Кастомний домен (незабаром)</span>
-              </li>
-            </ul>
-
-            <button
-              onClick={() => handleCheckout("price_studio_example", "STUDIO")}
-              disabled={currentPlan === "STUDIO" || processingPlan === "STUDIO"}
-              className={`w-full py-3 rounded-xl font-bold transition-all flex items-center justify-center gap-2 ${
-                currentPlan === "STUDIO"
-                  ? "bg-stone-800 text-stone-500 cursor-not-allowed"
-                  : "bg-white text-stone-900 hover:bg-stone-200"
-              }`}
-            >
-              {processingPlan === "STUDIO" ? (
-                <Loader2 className="w-5 h-5 animate-spin" />
-              ) : currentPlan === "STUDIO" ? (
-                "Поточний план"
-              ) : (
-                <>
-                  <Zap className="w-4 h-4" /> Перейти на Studio
-                </>
-              )}
-            </button>
+              {currentPlan === "FREE" ? "Ваш поточний план" : "Перейти на Free"}
+            </Button>
           </div>
         </div>
-        )}
+
+        {/* PRO PLAN */}
+        <div className="bg-slate-900 rounded-3xl p-8 border-2 border-blue-500 shadow-2xl shadow-blue-600/20 flex flex-col justify-between relative">
+          <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-blue-600 text-white text-[11px] font-bold tracking-wide uppercase">
+            Рекомендований
+          </div>
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-xl font-bold text-white">Pro</h3>
+              {currentPlan === "PRO" && <Badge variant="success" size="sm">Поточний</Badge>}
+            </div>
+            <p className="text-xs text-slate-400 mb-6">Для регулярних комерційних зйомок</p>
+            <div className="mb-6">
+              <span className="text-4xl font-extrabold text-white font-mono">$19</span>
+              <span className="text-xs text-slate-400"> / місяць</span>
+            </div>
+
+            <ul className="space-y-3.5 text-xs text-slate-200">
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-blue-400" />
+                <span className="font-semibold">50 ГБ хмарного сховища</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-blue-400" />
+                <span>Необмежено клієнтських галерей</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-blue-400" />
+                <span>Експорт списку в Adobe Lightroom</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-blue-400" />
+                <span>Персональний логотип і контакти студії</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-blue-400" />
+                <span>Аналітика переглядів та завантажень</span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="pt-8 mt-8 border-t border-slate-800">
+            <Button
+              variant="primary"
+              fullWidth
+              size="md"
+              disabled={currentPlan === "PRO" || processingPlan === "PRO"}
+              loading={processingPlan === "PRO"}
+              onClick={() => handleCheckout("PRO")}
+            >
+              {currentPlan === "PRO" ? "Ваш поточний план" : "Перейти на Pro"}
+            </Button>
+          </div>
+        </div>
+
+        {/* STUDIO PLAN */}
+        <div className="bg-slate-900 rounded-3xl p-8 border border-slate-800 flex flex-col justify-between shadow-xl">
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <h3 className="text-xl font-bold text-white">Studio</h3>
+              {currentPlan === "STUDIO" && <Badge variant="success" size="sm">Поточний</Badge>}
+            </div>
+            <p className="text-xs text-slate-400 mb-6">Для фотостудій та команд</p>
+            <div className="mb-6">
+              <span className="text-4xl font-extrabold text-white font-mono">$39</span>
+              <span className="text-xs text-slate-400"> / місяць</span>
+            </div>
+
+            <ul className="space-y-3.5 text-xs text-slate-300">
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-blue-400" />
+                <span className="font-semibold">250 ГБ швидкого сховища S3</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-blue-400" />
+                <span>Усі переваги тарифу Pro</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-blue-400" />
+                <span>Пріоритетна конвертація прев&apos;ю</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-blue-400" />
+                <span>Пряма підтримка 24/7</span>
+              </li>
+            </ul>
+          </div>
+
+          <div className="pt-8 mt-8 border-t border-slate-800">
+            <Button
+              variant="secondary"
+              fullWidth
+              size="md"
+              disabled={currentPlan === "STUDIO" || processingPlan === "STUDIO"}
+              loading={processingPlan === "STUDIO"}
+              onClick={() => handleCheckout("STUDIO")}
+            >
+              {currentPlan === "STUDIO" ? "Ваш поточний план" : "Перейти на Studio"}
+            </Button>
+          </div>
+        </div>
       </div>
     </div>
   );

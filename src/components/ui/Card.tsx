@@ -12,12 +12,12 @@ export function Card({
   children,
   ...props
 }: CardProps) {
-  const baseStyle = "rounded-2xl transition-all duration-200 border";
+  const baseStyle = "rounded-2xl transition-all duration-300 border";
   const appearanceStyle = glass
-    ? "glass-card shadow-sm"
-    : "bg-white border-border shadow-sm";
+    ? "glass-card shadow-xl shadow-black/40"
+    : "bg-slate-900/90 border-slate-800/80 text-slate-100 shadow-xl shadow-black/40";
   const hoverStyle = hoverable
-    ? "hover:shadow-md hover:border-slate-300 hover:-translate-y-0.5 cursor-pointer"
+    ? "hover:shadow-2xl hover:border-slate-700 hover:-translate-y-1 hover:shadow-black/60 cursor-pointer"
     : "";
 
   return (
@@ -49,7 +49,7 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={`text-lg font-semibold text-foreground tracking-tight ${className}`}
+      className={`text-lg font-semibold text-white tracking-tight ${className}`}
       {...props}
     >
       {children}
@@ -63,7 +63,7 @@ export function CardDescription({
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={`text-sm text-muted-foreground leading-relaxed ${className}`} {...props}>
+    <p className={`text-sm text-slate-400 leading-relaxed ${className}`} {...props}>
       {children}
     </p>
   );
@@ -88,7 +88,7 @@ export function CardFooter({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={`p-6 pt-0 flex items-center justify-between border-t border-border/60 mt-4 ${className}`}
+      className={`p-6 pt-0 flex items-center justify-between border-t border-slate-800/80 mt-4 ${className}`}
       {...props}
     >
       {children}

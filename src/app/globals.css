@@ -1,67 +1,71 @@
 @import "tailwindcss";
 
 @theme {
-  /* Pixora Core Design System — Official Primary Brand Color: #4A1525 */
+  /* Pixora Core Design System — Primary Brand Color: #4A1525 (Deep Wine) & Royal Indigo #2563EB */
   --color-primary: #4A1525;
   --color-primary-hover: #380F1B;
   --color-primary-light: #5E1D31;
   --color-secondary: #7A846A;
   --color-secondary-hover: #636D54;
-  --color-accent: #B45309;
-  --color-accent-hover: #92400E;
-  --color-background: #FAF7F2;
-  --color-foreground: #2B181E;
-  --color-card: #FFFFFF;
-  --color-card-foreground: #2B181E;
-  --color-muted: #F4EDE8;
-  --color-muted-foreground: #7E6A71;
-  --color-border: #E8DFDA;
-  --color-destructive: #DC2626;
-  --color-destructive-hover: #B91C1C;
-  --color-ring: #4A1525;
+  --color-accent: #2563EB;
+  --color-accent-hover: #1D4ED8;
+  --color-background: #090A0F;
+  --color-foreground: #F8FAFC;
+  --color-card: #0F1117;
+  --color-card-foreground: #F8FAFC;
+  --color-muted: #1A1D27;
+  --color-muted-foreground: #94A3B8;
+  --color-border: #1E2330;
+  --color-destructive: #EF4444;
+  --color-destructive-hover: #DC2626;
+  --color-ring: #3B82F6;
 
-  /* Photography / Editorial Warm Accents */
+  /* Editorial warm palette */
   --color-brand-primary: #4A1525;
-  --color-brand-primary-hover: #380F1B;
-  --color-brand-sage: #7A846A;
-  --color-brand-bg: #FAF7F2;
-  --color-brand-surface: #FFFFFF;
-  --color-brand-border: #E8DFDA;
-  --color-brand-text: #2B181E;
-  --color-brand-muted: #846F75;
-  --color-brand-accent: #E5C3BE;
+  --color-brand-wine: #6B1D35;
+  --color-brand-gold: #D4AF37;
+  --color-brand-sand: #FAF7F2;
 
   /* Typography */
   --font-sans: var(--font-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-serif: var(--font-serif), ui-serif, Georgia, Cambria, "Times New Roman", Times, serif;
 
   /* Elevation */
-  --shadow-sm: 0 1px 2px 0 rgba(74, 21, 37, 0.04);
-  --shadow-md: 0 4px 6px -1px rgba(74, 21, 37, 0.06), 0 2px 4px -2px rgba(74, 21, 37, 0.04);
-  --shadow-lg: 0 10px 15px -3px rgba(74, 21, 37, 0.08), 0 4px 6px -4px rgba(74, 21, 37, 0.04);
-  --shadow-xl: 0 20px 25px -5px rgba(74, 21, 37, 0.1), 0 8px 10px -6px rgba(74, 21, 37, 0.04);
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.7), 0 8px 10px -6px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 50px -10px rgba(59, 130, 246, 0.25);
 }
 
-/* Glassmorphism helpers for Pixora Warm Editorial Aesthetic */
+/* Glassmorphism helpers for Pixora Luxury Dark Aesthetic */
 .glass-panel {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(232, 223, 218, 0.8);
+  background: rgba(15, 17, 23, 0.75);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .glass-header {
-  background: rgba(250, 247, 242, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(232, 223, 218, 0.9);
+  background: rgba(9, 10, 15, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .glass-card {
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(232, 223, 218, 0.9);
+  background: rgba(18, 20, 29, 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.glass-dock {
+  background: rgba(15, 17, 23, 0.88);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.05);
 }
 
 /* Global resets & typography */
@@ -70,6 +74,35 @@ body {
   color: var(--color-foreground);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom Sleek Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #090a0f;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e2330;
+  border-radius: 9999px;
+  border: 2px solid #090a0f;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+/* Hide scrollbar for clean horizontal tab lists */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Interactive touch targets & accessibility focus */

@@ -1,7 +1,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Image as ImageIcon, Settings, CreditCard, LogOut, ChevronDown } from "lucide-react";
+import { Image as ImageIcon, Settings, CreditCard, LogOut } from "lucide-react";
 import { getServerUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 
@@ -10,38 +10,38 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (!user) redirect("/login");
 
   return (
-    <div className="min-h-screen bg-background flex flex-col font-sans text-foreground">
+    <div className="min-h-screen bg-slate-950 flex flex-col font-sans text-slate-100 selection:bg-blue-600/30 selection:text-blue-300">
       {/* Top Header */}
-      <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-xl border-b border-slate-200/80 shadow-xs">
+      <header className="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-2xl border-b border-white/10 shadow-2xl shadow-black/50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-8">
             {/* Logo */}
             <Link href="/admin/galleries" className="flex items-center gap-3 group">
-              <div className="w-9 h-9 rounded-xl bg-white shadow-xs border border-slate-100 flex items-center justify-center p-1 transition-transform group-hover:scale-105">
-                <Image src="/logo.png" width={32} height={32} alt="Pixora" className="object-contain" priority />
+              <div className="w-9 h-9 rounded-xl bg-slate-900 border border-white/15 flex items-center justify-center p-1.5 transition-transform group-hover:scale-105 group-hover:border-blue-500/50 shadow-md">
+                <Image src="/logo.png" width={28} height={28} alt="Pixora" className="object-contain" priority />
               </div>
-              <span className="font-sans font-bold text-xl tracking-tight text-slate-900 group-hover:text-primary transition-colors hidden sm:block">
+              <span className="font-sans font-bold text-xl tracking-tight text-white group-hover:text-blue-400 transition-colors hidden sm:block">
                 Pixora
               </span>
             </Link>
 
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-1">
+            <nav className="hidden md:flex items-center gap-1.5">
               <Link
                 href="/admin/galleries"
-                className="px-3.5 py-1.5 rounded-lg text-sm font-semibold text-slate-900 bg-slate-100/80 transition-colors"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-white/10 border border-white/10 shadow-xs transition-colors"
               >
                 Мої галереї
               </Link>
               <Link
                 href="/admin/billing"
-                className="px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/60 transition-colors"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/[0.05] transition-colors"
               >
                 Тарифи та сховище
               </Link>
               <Link
                 href="/admin/settings"
-                className="px-3.5 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/60 transition-colors"
+                className="px-3.5 py-1.5 rounded-xl text-xs font-medium text-slate-400 hover:text-white hover:bg-white/[0.05] transition-colors"
               >
                 Налаштування
               </Link>
@@ -52,16 +52,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
             {/* User Profile Pill */}
             <Link
               href="/admin/settings"
-              className="flex items-center gap-2.5 bg-slate-100/80 hover:bg-slate-200/80 border border-slate-200/60 pl-1.5 pr-3 py-1 rounded-full text-slate-800 transition-colors shadow-xs"
+              className="flex items-center gap-2.5 bg-slate-900 hover:bg-slate-800 border border-white/10 pl-1.5 pr-3.5 py-1 rounded-full text-slate-200 transition-colors shadow-sm"
             >
               {user.avatarUrl ? (
-                <img src={user.avatarUrl} className="w-7 h-7 rounded-full object-cover" alt="Avatar" />
+                <img src={user.avatarUrl} className="w-7 h-7 rounded-full object-cover border border-white/20" alt="Avatar" />
               ) : (
-                <div className="w-7 h-7 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs">
+                <div className="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-inner">
                   {(user.studioName || user.name || "?").charAt(0).toUpperCase()}
                 </div>
               )}
-              <span className="text-xs font-semibold max-w-[120px] truncate">{user.name?.split(" ")[0] || "Профіль"}</span>
+              <span className="text-xs font-semibold max-w-[130px] truncate">{user.name?.split(" ")[0] || "Профіль"}</span>
             </Link>
 
             {/* Logout button */}
@@ -70,7 +70,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
                 type="submit"
                 aria-label="Вийти з акаунту"
                 title="Вийти з акаунту"
-                className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-full flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                className="min-h-[40px] min-w-[40px] w-10 h-10 rounded-full flex items-center justify-center text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer border border-transparent hover:border-rose-500/20"
               >
                 <LogOut className="w-4 h-4" />
               </button>
@@ -79,26 +79,26 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         </div>
 
         {/* Mobile Navigation Bar */}
-        <div className="md:hidden border-t border-slate-200/80 bg-white/95 backdrop-blur-md py-1.5 px-4 flex justify-around">
+        <div className="md:hidden border-t border-white/10 bg-slate-950/95 backdrop-blur-xl py-1.5 px-4 flex justify-around">
           <Link
             href="/admin/galleries"
-            className="flex flex-col items-center gap-1 text-slate-900 py-1 px-3 rounded-lg min-h-[44px] justify-center"
+            className="flex flex-col items-center gap-1 text-white py-1 px-3 rounded-lg min-h-[44px] justify-center"
           >
-            <ImageIcon className="w-5 h-5 text-primary" />
+            <ImageIcon className="w-4 h-4 text-blue-400" />
             <span className="text-[11px] font-semibold">Галереї</span>
           </Link>
           <Link
             href="/admin/billing"
-            className="flex flex-col items-center gap-1 text-slate-600 hover:text-slate-900 py-1 px-3 rounded-lg min-h-[44px] justify-center"
+            className="flex flex-col items-center gap-1 text-slate-400 hover:text-white py-1 px-3 rounded-lg min-h-[44px] justify-center"
           >
-            <CreditCard className="w-5 h-5" />
+            <CreditCard className="w-4 h-4" />
             <span className="text-[11px] font-medium">Білінг</span>
           </Link>
           <Link
             href="/admin/settings"
-            className="flex flex-col items-center gap-1 text-slate-600 hover:text-slate-900 py-1 px-3 rounded-lg min-h-[44px] justify-center"
+            className="flex flex-col items-center gap-1 text-slate-400 hover:text-white py-1 px-3 rounded-lg min-h-[44px] justify-center"
           >
-            <Settings className="w-5 h-5" />
+            <Settings className="w-4 h-4" />
             <span className="text-[11px] font-medium">Налаштування</span>
           </Link>
         </div>
