@@ -112,16 +112,22 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
     }
 
     async function uploadWithRetry(file: File, retries = 2) {
+      if (file.size > 50 * 1024 * 1024) {
+        showToast(`Файл "${file.name}" перевищує ліміт 50 МБ`, "error");
+        return;
+      }
+
       for (let attempt = 0; attempt <= retries; attempt++) {
         try {
-          const res = await fetch(`/api/admin/galleries/${id}/photos/process`, {
+          const formData = new FormData();
+          formData.append("file", file);
+          if (activeSection !== "all") {
+            formData.append("sectionId", activeSection);
+          }
+
+          const res = await fetch(`/api/admin/galleries/${id}/photos`, {
             method: "POST",
-            headers: {
-              "Content-Type": file.type || "image/jpeg",
-              "x-filename": encodeURIComponent(file.name),
-              ...(activeSection !== "all" ? { "x-section-id": activeSection } : {}),
-            },
-            body: file,
+            body: formData,
           });
 
           if (!res.ok) {
@@ -130,13 +136,13 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
               showToast("Сховище переповнено. Оновіть тариф для збільшення пам'яті.", "error");
               throw new Error("QUOTA_EXCEEDED");
             }
-            throw new Error(`Upload failed for ${file.name}`);
+            throw new Error(errorData.error || `Upload failed for ${file.name}`);
           }
           return;
         } catch (error: any) {
           if (error.message === "QUOTA_EXCEEDED") throw error;
           if (attempt === retries) throw error;
-          await new Promise(r => setTimeout(r, 1000 * attempt));
+          await new Promise((r) => setTimeout(r, 1000 * attempt));
         }
       }
     }

@@ -5,42 +5,29 @@ import { requireGalleryOwner } from "@/lib/guards";
 import { getPresignedUploadUrl } from "@/lib/s3";
 import { assertStorageQuota, canUploadFile } from "@/lib/storage-quota";
 import { handleApiError } from "@/lib/api-error";
+import { MAX_PHOTO_FILE_SIZE, generateSafeStorageKey } from "@/lib/security/image-sanitizer";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Validation Schema
 // ─────────────────────────────────────────────────────────────────────────────
 
 const uploadUrlSchema = z.object({
-  filename: z.string().min(1, "Имя файла обязательно"),
+  filename: z.string().min(1, "Ім'я файлу обов'язкове"),
   mimeType: z.enum(["image/jpeg", "image/png", "image/webp", "image/heic"], {
     errorMap: () => ({
-      message: "Допустимые типы: image/jpeg, image/png, image/webp, image/heic",
+      message: "Допустимі типи: image/jpeg, image/png, image/webp, image/heic",
     }),
   }),
   fileSize: z
-    .number({ required_error: "Размер файла обязателен" })
-    .positive("Размер файла должен быть положительным")
-    .max(100 * 1024 * 1024, "Максимальный размер файла — 100 МБ"),
+    .number({ required_error: "Розмір файлу обов'язковий" })
+    .positive("Розмір файлу має бути додатнім")
+    .max(MAX_PHOTO_FILE_SIZE, "Максимальний дозволений розмір одного файлу — 50 МБ"),
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Route Handler
 // ─────────────────────────────────────────────────────────────────────────────
 
-/**
- * POST /api/admin/galleries/[id]/photos/upload-url
- *
- * Генерирует presigned S3 URL для прямой загрузки фото клиентом (браузером).
- * Сервер не принимает бинарные данные — файл заливается напрямую в бакет.
- *
- * Flow:
- *  Browser → POST this endpoint → получает uploadUrl + photoId + masterKey
- *  Browser → PUT uploadUrl (прямо в S3/R2) → файл загружен
- *  Browser → POST /process → сервер берёт файл из S3, генерирует превью, пишет в БД
- *
- * Квота: проверяется ДО выдачи presigned URL — если места нет, клиент
- * не тратит трафик на загрузку файла, который невозможно будет принять.
- */
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -48,15 +35,14 @@ export async function POST(
   try {
     const { id: galleryId } = await params;
 
-    // 1. Аутентификация + проверка владения галереей
+    // 1. Аутентифікація + перевірка володіння галереєю
     const { user, gallery } = await requireGalleryOwner(request, galleryId);
 
-    // 2. Валидация тела запроса
+    // 2. Валідація тіла запиту
     const body: unknown = await request.json();
     const { filename, mimeType, fileSize } = uploadUrlSchema.parse(body);
 
-    // 3. Проверка квоты хранилища ДО генерации URL
-    //    Бросает ApiError(402) если места недостаточно
+    // 3. Перевірка квоти сховища ДО генерації URL
     const hasSpace = await canUploadFile(user.id, fileSize);
     if (!hasSpace) {
       return NextResponse.json(
@@ -65,14 +51,12 @@ export async function POST(
       );
     }
 
-    // 4. Санитизация имени файла — оставляем только безопасные символы
-    const sanitizedFilename = sanitizeFilename(filename);
-
-    // 5. Генерация уникального ID и S3-ключа
+    // 4. Безпечна генерація S3-ключа без збереження користувацьких шляхів (ізоляція від Path Traversal)
     const photoId = uuid();
-    const masterKey = `galleries/${gallery.id}/masters/${photoId}-${sanitizedFilename}`;
+    const ext = filename.split(".").pop() || "jpg";
+    const masterKey = generateSafeStorageKey("photo", gallery.id, ext);
 
-    // 6. Presigned PUT URL (действителен 1 час)
+    // 5. Presigned PUT URL (дійсний 1 годину)
     const uploadUrl = await getPresignedUploadUrl(masterKey, mimeType);
 
     return NextResponse.json(

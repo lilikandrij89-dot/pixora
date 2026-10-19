@@ -6,6 +6,12 @@ import { uploadBufferToS3, getPublicUrl } from "@/lib/s3";
 import { processAndSavePreview, processAndSaveThumbnail } from "@/lib/image-processing";
 import { assertStorageQuota, incrementStorageUsage } from "@/lib/storage-quota";
 import { v4 as uuidv4 } from "uuid";
+import {
+  validateImageMagicBytes,
+  generateSafeStorageKey,
+  sanitizeClientFilename,
+  MAX_PHOTO_FILE_SIZE,
+} from "@/lib/security/image-sanitizer";
 
 export async function POST(
   req: NextRequest,
@@ -32,8 +38,11 @@ export async function POST(
     }
 
     const fileSize = file.size;
-    const originalName = file.name;
-    const mimeType = file.type;
+    if (fileSize > MAX_PHOTO_FILE_SIZE) {
+      throw ApiError.badRequest("Розмір файлу перевищує ліміт 50 МБ");
+    }
+
+    const originalName = sanitizeClientFilename(file.name);
     const photoId = uuidv4();
 
     // Check quota (throws ApiError with 403 if exceeded)
@@ -42,10 +51,17 @@ export async function POST(
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    const masterKey = `users/${user.id}/galleries/${galleryId}/photos/${photoId}/master`;
+    // 1. Validate magic bytes
+    const magicCheck = validateImageMagicBytes(buffer);
+    if (!magicCheck.valid) {
+      throw ApiError.badRequest(magicCheck.error || "Файл не є валідним зображенням або містить небезпечний код");
+    }
 
-    // 1. Upload original to S3
-    await uploadBufferToS3(buffer, masterKey, mimeType);
+    const ext = file.name.split(".").pop() || "jpg";
+    const masterKey = generateSafeStorageKey("photo", galleryId, ext);
+
+    // 2. Upload original to S3
+    await uploadBufferToS3(buffer, masterKey, magicCheck.detectedMime || file.type || "image/jpeg");
 
     // 2. Generate previews
     let watermarkOptions: { text: string; opacity?: number; position?: "CENTER" | "BOTTOM_RIGHT" | "REPEAT" } | undefined = undefined;

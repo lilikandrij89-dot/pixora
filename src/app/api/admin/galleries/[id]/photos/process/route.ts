@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { requireGalleryOwner } from "@/lib/guards";
-import { getS3ObjectBuffer } from "@/lib/s3";
+import { getS3ObjectBuffer, deleteS3Object } from "@/lib/s3";
 import { processAndSavePreview } from "@/lib/image-processing";
 import { prisma } from "@/lib/prisma";
 import { assertStorageQuota, incrementStorageUsage } from "@/lib/storage-quota";
-import { handleApiError } from "@/lib/api-error";
+import { handleApiError, ApiError } from "@/lib/api-error";
+import { validateImageMagicBytes, sanitizeClientFilename } from "@/lib/security/image-sanitizer";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Validation Schema
@@ -75,10 +76,19 @@ export async function POST(
     // Повторная проверка квоты — между upload-url и process квота могла измениться
     await assertStorageQuota(user.id, fileSize);
 
-    // 4. Скачиваем оригинал из S3 (masterKey остаётся в бакете неизменным)
+    // 4. Скачуємо оригінал з S3
     const masterBuffer = await getS3ObjectBuffer(masterKey);
 
-    // 5. Определяем конфигурацию водяного знака
+    // 4.1 Перевірка реальної сигнатури файлу (Magic Bytes)
+    const magicCheck = validateImageMagicBytes(masterBuffer);
+    if (!magicCheck.valid) {
+      await deleteS3Object(masterKey).catch(() => {});
+      throw ApiError.badRequest(magicCheck.error || "Файл не є валідним зображенням або містить небезпечний код");
+    }
+
+    const safeOriginalName = sanitizeClientFilename(originalName);
+
+    // 5. Визначаємо конфігурацію водяного знака
     let watermarkOptions: { text: string; opacity?: number; position?: "CENTER" | "BOTTOM_RIGHT" | "REPEAT" } | undefined = undefined;
     if (user.subscriptionTier === "FREE") {
       watermarkOptions = {
@@ -94,7 +104,7 @@ export async function POST(
       };
     }
 
-    // 6. Sharp pipeline: ресайз → [водяной знак] → WebP → S3 (previewKey)
+    // 6. Sharp pipeline: ресайз → [водяний знак] → WebP → S3 (previewKey)
     const { previewKey, width, height } = await processAndSavePreview(
       masterBuffer,
       gallery.id,
@@ -102,12 +112,12 @@ export async function POST(
       watermarkOptions
     );
 
-    // 7. Создание записи Photo в БД
+    // 7. Створення запису Photo в БД
     const photo = await prisma.photo.create({
       data: {
         id: photoId,
         galleryId: gallery.id,
-        originalName,
+        originalName: safeOriginalName,
         fileSize,
         mimeType,
         masterKey,

@@ -1,10 +1,11 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import { Camera, Image as ImageIcon, Save, CheckCircle2, User, Globe, Phone, AtSign, Send, Link, Star, Crown, Zap, ExternalLink, Check, Loader2, XCircle, Lock } from "lucide-react";
+import { Camera, Image as ImageIcon, Save, CheckCircle2, User, Globe, Phone, AtSign, Send, Link, Star, Crown, Zap, ExternalLink, Check, Loader2, XCircle, Lock, Crop, Sliders } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/Toast";
+import { ImageCropperModal } from "@/components/ui/ImageCropperModal";
 
 interface ProfileData {
   name: string | null;
@@ -35,6 +36,9 @@ export default function SettingsPage() {
   const [handle, setHandle] = useState("");
   const [handleStatus, setHandleStatus] = useState<"idle" | "checking" | "available" | "taken" | "invalid" | "current">("idle");
   const [handleMessage, setHandleMessage] = useState("");
+  const [isCropModalOpen, setIsCropModalOpen] = useState(false);
+  const [cropImageSrc, setCropImageSrc] = useState<string | null>(null);
+  const [cropType, setCropType] = useState<"avatar" | "logo">("avatar");
   const { showToast } = useToast();
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -139,40 +143,62 @@ export default function SettingsPage() {
     }
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: "avatar" | "logo") => {
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>, type: "avatar" | "logo") => {
     const file = e.target.files?.[0];
-    if (!file || !data) return;
-    
-    if (type === "avatar") setUploadingAvatar(true);
+    if (!file) return;
+
+    if (file.size > 10 * 1024 * 1024) {
+      showToast("Розмір файлу не повинен перевищувати 10 МБ", "error");
+      if (e.target) e.target.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setCropImageSrc(reader.result as string);
+      setCropType(type);
+      setIsCropModalOpen(true);
+    };
+    reader.readAsDataURL(file);
+    if (e.target) e.target.value = "";
+  };
+
+  const handleOpenExistingCrop = (type: "avatar" | "logo") => {
+    const src = type === "avatar" ? data?.avatarUrl : data?.logoUrl;
+    if (!src) return;
+    setCropImageSrc(src);
+    setCropType(type);
+    setIsCropModalOpen(true);
+  };
+
+  const handleCropSave = async (croppedDataUrl: string, croppedBlob: Blob) => {
+    if (!data) return;
+    if (cropType === "avatar") setUploadingAvatar(true);
     else setUploadingLogo(true);
 
     try {
+      const formData = new FormData();
+      formData.append("type", cropType);
+      formData.append("file", croppedBlob, `${cropType}-${Date.now()}.${cropType === "avatar" ? "webp" : "png"}`);
+
       const res = await fetch("/api/admin/upload-brand-asset", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type,
-          fileName: file.name,
-          contentType: file.type,
-        }),
+        body: formData,
       });
-      
-      const { uploadUrl, publicUrl } = await res.json();
-      
-      await fetch(uploadUrl, {
-        method: "PUT",
-        body: file,
-        headers: { "Content-Type": file.type },
-      });
-      
-      setData({ ...data, [type === "avatar" ? "avatarUrl" : "logoUrl"]: publicUrl });
-      showToast(type === "avatar" ? "Аватар оновлено" : "Логотип оновлено", "success");
+
+      const resData = await res.json();
+      if (res.ok && resData.publicUrl) {
+        setData((prev) => (prev ? { ...prev, [cropType === "avatar" ? "avatarUrl" : "logoUrl"]: resData.publicUrl } : null));
+        showToast(cropType === "avatar" ? "Аватар успішно кадрировано та оптимізовано!" : "Логотип збережено!", "success");
+      } else {
+        showToast(resData.error || "Помилка завантаження файлу", "error");
+      }
     } catch (error) {
+      console.error(error);
       showToast("Помилка завантаження файлу", "error");
     } finally {
-      if (type === "avatar") setUploadingAvatar(false);
+      if (cropType === "avatar") setUploadingAvatar(false);
       else setUploadingLogo(false);
-      if (e.target) e.target.value = "";
     }
   };
 
@@ -214,7 +240,7 @@ export default function SettingsPage() {
         
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
           {/* Avatar Upload */}
-          <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-[#E8DCD5] rounded-2xl bg-[#FCFAF8]">
+          <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-[#E8DCD5] rounded-2xl bg-[#FCFAF8] relative">
             <h3 className="text-xs font-semibold text-[#5C4E55] mb-4 uppercase tracking-wider">Аватар фотографа</h3>
             <div className="relative group cursor-pointer" onClick={() => avatarInputRef.current?.click()}>
               {data.avatarUrl ? (
@@ -233,12 +259,32 @@ export default function SettingsPage() {
                 </div>
               )}
             </div>
-            <input type="file" ref={avatarInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, "avatar")} />
-            <p className="text-[11px] text-[#7A6B72] mt-3 text-center">Буде відображатися в шапці галерей</p>
+            <input type="file" ref={avatarInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, "avatar")} />
+            
+            <div className="flex items-center gap-2 mt-4">
+              <button
+                type="button"
+                onClick={() => avatarInputRef.current?.click()}
+                className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#F5EFEB] border border-[#E8DCD5] text-xs font-semibold text-[#1C1317] transition-colors cursor-pointer shadow-2xs"
+              >
+                {data.avatarUrl ? "Замінити фото" : "Завантажити"}
+              </button>
+              {data.avatarUrl && (
+                <button
+                  type="button"
+                  onClick={() => handleOpenExistingCrop("avatar")}
+                  className="px-3 py-1.5 rounded-xl bg-[#5C1D2E]/10 hover:bg-[#5C1D2E]/20 text-xs font-semibold text-[#5C1D2E] transition-colors cursor-pointer flex items-center gap-1"
+                >
+                  <Crop className="w-3.5 h-3.5" />
+                  Кадрувати
+                </button>
+              )}
+            </div>
+            <p className="text-[11px] text-[#7A6B72] mt-2 text-center">Кругле кадрування 512×512 WebP</p>
           </div>
 
           {/* Logo Upload */}
-          <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-[#E8DCD5] rounded-2xl bg-[#FCFAF8]">
+          <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-[#E8DCD5] rounded-2xl bg-[#FCFAF8] relative">
             <h3 className="text-xs font-semibold text-[#5C4E55] mb-4 uppercase tracking-wider">Логотип студії</h3>
             <div className="relative group cursor-pointer w-full flex justify-center" onClick={() => logoInputRef.current?.click()}>
               {data.logoUrl ? (
@@ -257,8 +303,28 @@ export default function SettingsPage() {
                 </div>
               )}
             </div>
-            <input type="file" ref={logoInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, "logo")} />
-            <p className="text-[11px] text-[#7A6B72] mt-3 text-center">PNG з прозорим фоном або SVG</p>
+            <input type="file" ref={logoInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileSelect(e, "logo")} />
+
+            <div className="flex items-center gap-2 mt-4">
+              <button
+                type="button"
+                onClick={() => logoInputRef.current?.click()}
+                className="px-3 py-1.5 rounded-xl bg-white hover:bg-[#F5EFEB] border border-[#E8DCD5] text-xs font-semibold text-[#1C1317] transition-colors cursor-pointer shadow-2xs"
+              >
+                {data.logoUrl ? "Замінити лого" : "Завантажити"}
+              </button>
+              {data.logoUrl && (
+                <button
+                  type="button"
+                  onClick={() => handleOpenExistingCrop("logo")}
+                  className="px-3 py-1.5 rounded-xl bg-[#5C1D2E]/10 hover:bg-[#5C1D2E]/20 text-xs font-semibold text-[#5C1D2E] transition-colors cursor-pointer flex items-center gap-1"
+                >
+                  <Crop className="w-3.5 h-3.5" />
+                  Кадрувати
+                </button>
+              )}
+            </div>
+            <p className="text-[11px] text-[#7A6B72] mt-2 text-center">PNG/WebP з прозорістю для водяних знаків</p>
           </div>
         </div>
 
@@ -482,6 +548,15 @@ export default function SettingsPage() {
           />
         </div>
       </section>
+
+      {/* Image Cropper Modal */}
+      <ImageCropperModal
+        isOpen={isCropModalOpen}
+        onClose={() => setIsCropModalOpen(false)}
+        imageSrc={cropImageSrc}
+        type={cropType}
+        onCropSave={handleCropSave}
+      />
     </div>
   );
 }
