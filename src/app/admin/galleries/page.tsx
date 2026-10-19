@@ -131,12 +131,12 @@ export default function GalleriesDashboard() {
   return (
     <div className="w-full flex flex-col gap-8">
       {/* Top Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800/80">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E8DCD5]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#1C1317] tracking-tight">
             Мої галереї
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-[#5C4E55] mt-1">
             Керуйте фотозйомками, відборами клієнтів та експортом у Lightroom
           </p>
         </div>
@@ -169,20 +169,20 @@ export default function GalleriesDashboard() {
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="flex flex-col gap-3 p-4 bg-slate-900/60 rounded-2xl border border-slate-800">
-              <Skeleton aspectRatio="3/2" className="w-full" />
-              <Skeleton className="h-5 w-3/4" />
-              <Skeleton className="h-4 w-1/2" />
+            <div key={i} className="flex flex-col gap-3 p-4 bg-white rounded-2xl border border-[#E8DCD5] shadow-sm">
+              <Skeleton aspectRatio="3/2" className="w-full bg-[#F5EFEB]" />
+              <Skeleton className="h-5 w-3/4 bg-[#F5EFEB]" />
+              <Skeleton className="h-4 w-1/2 bg-[#F5EFEB]" />
             </div>
           ))}
         </div>
       ) : galleries.length === 0 ? (
-        <Card glass className="flex flex-col items-center justify-center py-20 px-6 text-center border-dashed border-2 border-slate-800">
-          <div className="w-16 h-16 bg-blue-500/10 border border-blue-500/20 rounded-2xl flex items-center justify-center mb-5 text-blue-400">
+        <Card className="flex flex-col items-center justify-center py-20 px-6 text-center border-dashed border-2 border-[#E8DCD5] bg-white">
+          <div className="w-16 h-16 bg-[#5C1D2E]/10 border border-[#5C1D2E]/20 rounded-2xl flex items-center justify-center mb-5 text-[#5C1D2E]">
             <ImageIcon size={32} />
           </div>
-          <h2 className="text-xl font-bold text-white mb-2">У вас ще немає створених галерей</h2>
-          <p className="text-sm text-slate-400 mb-8 max-w-sm leading-relaxed">
+          <h2 className="text-xl font-serif font-bold text-[#1C1317] mb-2">У вас ще немає створених галерей</h2>
+          <p className="text-sm text-[#5C4E55] mb-8 max-w-sm leading-relaxed">
             Створіть свою першу фотогалерею, завантажте знімки та надішліть посилання замовнику.
           </p>
           <Button
@@ -207,11 +207,11 @@ export default function GalleriesDashboard() {
               <Card
                 key={g.id}
                 hoverable
-                className="overflow-hidden flex flex-col justify-between group bg-slate-900 border-slate-800"
+                className="overflow-hidden flex flex-col justify-between group bg-white border-[#E8DCD5] shadow-sm hover:shadow-md transition-shadow"
               >
                 <div>
                   {/* Cover */}
-                  <div className="relative aspect-[3/2] bg-slate-950 overflow-hidden">
+                  <div className="relative aspect-[3/2] bg-[#F5EFEB] overflow-hidden">
                     {g.coverUrl ? (
                       <img
                         src={g.coverUrl}
@@ -219,7 +219,7 @@ export default function GalleriesDashboard() {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                     ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center text-slate-600 gap-2">
+                      <div className="w-full h-full flex flex-col items-center justify-center text-[#9E8E95] gap-2">
                         <ImageIcon size={32} className="opacity-40" />
                         <span className="text-xs font-medium">Без обкладинки</span>
                       </div>
@@ -228,16 +228,16 @@ export default function GalleriesDashboard() {
                     {/* Top Badges */}
                     <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 items-start">
                       {g.watermarkEnabled && (
-                        <div className="bg-slate-950/80 backdrop-blur-md px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[11px] font-semibold text-white/95 border border-white/10">
-                          <Droplets size={12} className="text-blue-400" /> Водяний знак
+                        <div className="bg-white/90 backdrop-blur-md px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[11px] font-semibold text-[#1C1317] border border-[#E8DCD5] shadow-xs">
+                          <Droplets size={12} className="text-[#5C1D2E]" /> Водяний знак
                         </div>
                       )}
                     </div>
 
                     {g.expiresAt && (
                       <div
-                        className={`absolute bottom-3 right-3 px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[11px] font-semibold backdrop-blur-md border border-white/10 ${
-                          isExpired ? "bg-rose-500/90 text-white" : "bg-slate-950/80 text-white/90"
+                        className={`absolute bottom-3 right-3 px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[11px] font-semibold backdrop-blur-md border ${
+                          isExpired ? "bg-rose-500 text-white border-rose-600" : "bg-white/90 text-[#1C1317] border-[#E8DCD5] shadow-xs"
                         }`}
                       >
                         <Clock size={12} />
@@ -248,10 +248,10 @@ export default function GalleriesDashboard() {
 
                   {/* Info */}
                   <div className="p-5 pb-3">
-                    <h3 className="text-base font-bold text-white truncate mb-1" title={g.title}>
+                    <h3 className="text-base font-bold text-[#1C1317] truncate mb-1" title={g.title}>
                       {g.title}
                     </h3>
-                    <p className="text-xs text-slate-400 mb-4">
+                    <p className="text-xs text-[#5C4E55] mb-4">
                       {shootDate ? `${shootDate} • ` : ""}{g._count.photos} фото
                     </p>
 
@@ -262,7 +262,7 @@ export default function GalleriesDashboard() {
                           Відібрано: {g.selections[0].photoIds.length} фото ({g.selections[0].clientName})
                         </Badge>
                       ) : (
-                        <Badge variant="default" size="md" className="w-full justify-start text-slate-400">
+                        <Badge variant="default" size="md" className="w-full justify-start text-[#7A6B72]">
                           Очікує відбору клієнтом
                         </Badge>
                       )}
@@ -271,11 +271,11 @@ export default function GalleriesDashboard() {
                 </div>
 
                 {/* Bottom Actions Bar */}
-                <div className="p-3 pt-2 bg-slate-950/70 border-t border-slate-800/80 grid grid-cols-4 gap-1.5">
+                <div className="p-3 pt-2 bg-[#FAF8F5] border-t border-[#E8DCD5] grid grid-cols-4 gap-1.5">
                   <button
                     type="button"
                     onClick={() => handleCopyLink(g.accessToken)}
-                    className="min-h-[40px] flex items-center justify-center p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-all cursor-pointer"
+                    className="min-h-[40px] flex items-center justify-center p-2 rounded-xl hover:bg-white text-[#5C4E55] hover:text-[#1C1317] hover:border hover:border-[#E8DCD5] transition-all cursor-pointer"
                     title="Скопіювати посилання"
                   >
                     <LinkIcon size={17} />
@@ -285,7 +285,7 @@ export default function GalleriesDashboard() {
                     href={`/g/${g.accessToken}`}
                     target="_blank"
                     rel="noreferrer"
-                    className="min-h-[40px] flex items-center justify-center p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-blue-400 transition-all cursor-pointer"
+                    className="min-h-[40px] flex items-center justify-center p-2 rounded-xl hover:bg-white text-[#5C4E55] hover:text-[#5C1D2E] hover:border hover:border-[#E8DCD5] transition-all cursor-pointer"
                     title="Відкрити як клієнт"
                   >
                     <Eye size={17} />
@@ -293,8 +293,8 @@ export default function GalleriesDashboard() {
 
                   <Link
                     href={`/admin/galleries/${g.id}/selections`}
-                    className={`min-h-[40px] flex items-center justify-center p-2 rounded-xl hover:bg-slate-800 transition-all cursor-pointer ${
-                      hasSelection ? "text-emerald-400 font-bold" : "text-slate-400 hover:text-white"
+                    className={`min-h-[40px] flex items-center justify-center p-2 rounded-xl hover:bg-white hover:border hover:border-[#E8DCD5] transition-all cursor-pointer ${
+                      hasSelection ? "text-emerald-700 font-bold" : "text-[#5C4E55] hover:text-[#1C1317]"
                     }`}
                     title="Вибірка для Lightroom"
                   >
@@ -303,7 +303,7 @@ export default function GalleriesDashboard() {
 
                   <Link
                     href={`/admin/galleries/${g.id}`}
-                    className="min-h-[40px] flex items-center justify-center p-2 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white transition-all cursor-pointer"
+                    className="min-h-[40px] flex items-center justify-center p-2 rounded-xl hover:bg-white text-[#5C4E55] hover:text-[#1C1317] hover:border hover:border-[#E8DCD5] transition-all cursor-pointer"
                     title="Керування фотографіями"
                   >
                     <Settings size={17} />
@@ -358,17 +358,17 @@ export default function GalleriesDashboard() {
               id="watermark-toggle"
               checked={watermark}
               onChange={(e) => setWatermark(e.target.checked)}
-              className="w-4 h-4 text-blue-600 rounded border-slate-700 bg-slate-950 focus:ring-blue-500 cursor-pointer"
+              className="w-4 h-4 text-[#5C1D2E] rounded border-[#E8DCD5] bg-white focus:ring-[#5C1D2E] cursor-pointer"
             />
-            <label htmlFor="watermark-toggle" className="text-sm font-medium text-slate-300 cursor-pointer">
+            <label htmlFor="watermark-toggle" className="text-xs font-semibold text-[#1C1317] cursor-pointer">
               Накладати водяний знак на прев&apos;ю
             </label>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-800">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E8DCD5]">
             <Button
               type="button"
-              variant="ghost"
+              variant="outline"
               size="md"
               onClick={() => setIsModalOpen(false)}
             >

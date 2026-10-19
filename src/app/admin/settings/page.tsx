@@ -124,12 +124,12 @@ export default function SettingsPage() {
   return (
     <div className="max-w-4xl mx-auto w-full space-y-8 pb-20">
       {/* Header bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#E8DCD5]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#1C1317] tracking-tight">
             Брендинг та профіль студії
           </h1>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-[#5C4E55] mt-1">
             Налаштуйте відображення вашого імені, контактів та логотипу в клієнтських веб-галереях
           </p>
         </div>
@@ -146,64 +146,64 @@ export default function SettingsPage() {
       </div>
 
       {/* 1. Брендинг і логотип */}
-      <section className="bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-xl">
-        <h2 className="text-lg font-bold text-white mb-6">Аватар та логотип студії</h2>
+      <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8DCD5] shadow-sm">
+        <h2 className="text-lg font-serif font-bold text-[#1C1317] mb-6">Аватар та логотип студії</h2>
         
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
           {/* Avatar Upload */}
-          <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-800 rounded-2xl bg-slate-950">
-            <h3 className="text-xs font-semibold text-slate-400 mb-4 uppercase tracking-wider">Аватар фотографа</h3>
+          <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-[#E8DCD5] rounded-2xl bg-[#FCFAF8]">
+            <h3 className="text-xs font-semibold text-[#5C4E55] mb-4 uppercase tracking-wider">Аватар фотографа</h3>
             <div className="relative group cursor-pointer" onClick={() => avatarInputRef.current?.click()}>
               {data.avatarUrl ? (
-                <img src={data.avatarUrl} alt="Avatar" className="w-24 h-24 rounded-full object-cover border-2 border-white/20 shadow-md" />
+                <img src={data.avatarUrl} alt="Avatar" className="w-24 h-24 rounded-full object-cover border-2 border-white shadow-md" />
               ) : (
-                <div className="w-24 h-24 rounded-full bg-blue-600 text-white flex items-center justify-center text-3xl font-bold border-2 border-white/20 shadow-md">
+                <div className="w-24 h-24 rounded-full bg-[#5C1D2E] text-white flex items-center justify-center text-3xl font-serif font-bold border-2 border-white shadow-md">
                   {(data.studioName || data.name || "?").charAt(0).toUpperCase()}
                 </div>
               )}
-              <div className="absolute inset-0 rounded-full bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+              <div className="absolute inset-0 rounded-full bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                 <Camera className="w-6 h-6 text-white" />
               </div>
               {uploadingAvatar && (
-                <div className="absolute inset-0 rounded-full bg-black/80 flex items-center justify-center">
-                  <Loader2 className="w-6 h-6 text-blue-400 animate-spin" />
+                <div className="absolute inset-0 rounded-full bg-black/60 flex items-center justify-center">
+                  <Loader2 className="w-6 h-6 text-white animate-spin" />
                 </div>
               )}
             </div>
             <input type="file" ref={avatarInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, "avatar")} />
-            <p className="text-[11px] text-slate-500 mt-3 text-center">Буде відображатися в шапці галерей</p>
+            <p className="text-[11px] text-[#7A6B72] mt-3 text-center">Буде відображатися в шапці галерей</p>
           </div>
 
           {/* Logo Upload */}
-          <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-slate-800 rounded-2xl bg-slate-950">
-            <h3 className="text-xs font-semibold text-slate-400 mb-4 uppercase tracking-wider">Логотип студії</h3>
+          <div className="flex flex-col items-center justify-center p-6 border-2 border-dashed border-[#E8DCD5] rounded-2xl bg-[#FCFAF8]">
+            <h3 className="text-xs font-semibold text-[#5C4E55] mb-4 uppercase tracking-wider">Логотип студії</h3>
             <div className="relative group cursor-pointer w-full flex justify-center" onClick={() => logoInputRef.current?.click()}>
               {data.logoUrl ? (
                 <img src={data.logoUrl} alt="Logo" className="max-h-24 object-contain" />
               ) : (
-                <div className="w-24 h-24 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-500 shadow-sm">
+                <div className="w-24 h-24 rounded-2xl bg-white border border-[#E8DCD5] flex items-center justify-center text-[#9E8E95] shadow-sm">
                   <ImageIcon className="w-8 h-8 opacity-50" />
                 </div>
               )}
-              <div className="absolute inset-0 rounded-2xl bg-black/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                <span className="bg-slate-900 text-white text-xs px-3 py-1.5 rounded-full font-medium border border-white/20">Замінити</span>
+              <div className="absolute inset-0 rounded-2xl bg-black/40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                <span className="bg-white text-[#1C1317] text-xs px-3 py-1.5 rounded-full font-semibold shadow-md">Замінити</span>
               </div>
               {uploadingLogo && (
-                <div className="absolute inset-0 rounded-2xl bg-black/80 flex items-center justify-center">
-                  <Loader2 className="w-6 h-6 text-blue-400 animate-spin" />
+                <div className="absolute inset-0 rounded-2xl bg-black/60 flex items-center justify-center">
+                  <Loader2 className="w-6 h-6 text-white animate-spin" />
                 </div>
               )}
             </div>
             <input type="file" ref={logoInputRef} className="hidden" accept="image/*" onChange={(e) => handleFileUpload(e, "logo")} />
-            <p className="text-[11px] text-slate-500 mt-3 text-center">PNG з прозорим фоном або SVG</p>
+            <p className="text-[11px] text-[#7A6B72] mt-3 text-center">PNG з прозорим фоном або SVG</p>
           </div>
         </div>
 
         <div className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">Назва студії або ім&apos;я фотографа</label>
+            <label className="block text-xs font-semibold text-[#1C1317] mb-1.5">Назва студії або ім&apos;я фотографа</label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7A6B72]">
                 <User className="w-4 h-4" />
               </div>
               <input
@@ -211,7 +211,7 @@ export default function SettingsPage() {
                 value={data.studioName || ""}
                 onChange={(e) => handleChange("studioName", e.target.value)}
                 placeholder="Наприклад: Alex Roshka Photography"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
+                className="w-full bg-[#FCFAF8] border border-[#E8DCD5] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#1C1317] placeholder:text-[#9E8E95] focus:outline-none focus:border-[#5C1D2E] focus:ring-2 focus:ring-[#5C1D2E]/20"
               />
             </div>
           </div>
@@ -219,14 +219,14 @@ export default function SettingsPage() {
       </section>
 
       {/* 2. Контакти (Футер) */}
-      <section className="bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-800 shadow-xl">
-        <h2 className="text-lg font-bold text-white mb-6">Контакти для зв&apos;язку у клієнтській галереї</h2>
+      <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8DCD5] shadow-sm">
+        <h2 className="text-lg font-serif font-bold text-[#1C1317] mb-6">Контакти для зв&apos;язку у клієнтській галереї</h2>
         
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">Instagram</label>
+            <label className="block text-xs font-semibold text-[#1C1317] mb-1.5">Instagram</label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7A6B72]">
                 <AtSign className="w-4 h-4" />
               </div>
               <input
@@ -234,15 +234,15 @@ export default function SettingsPage() {
                 value={data.instagram || ""}
                 onChange={(e) => handleChange("instagram", e.target.value)}
                 placeholder="@username"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
+                className="w-full bg-[#FCFAF8] border border-[#E8DCD5] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#1C1317] placeholder:text-[#9E8E95] focus:outline-none focus:border-[#5C1D2E] focus:ring-2 focus:ring-[#5C1D2E]/20"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">Telegram</label>
+            <label className="block text-xs font-semibold text-[#1C1317] mb-1.5">Telegram</label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7A6B72]">
                 <Send className="w-4 h-4" />
               </div>
               <input
@@ -250,15 +250,15 @@ export default function SettingsPage() {
                 value={data.telegram || ""}
                 onChange={(e) => handleChange("telegram", e.target.value)}
                 placeholder="@username"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
+                className="w-full bg-[#FCFAF8] border border-[#E8DCD5] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#1C1317] placeholder:text-[#9E8E95] focus:outline-none focus:border-[#5C1D2E] focus:ring-2 focus:ring-[#5C1D2E]/20"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">Телефон</label>
+            <label className="block text-xs font-semibold text-[#1C1317] mb-1.5">Телефон</label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7A6B72]">
                 <Phone className="w-4 h-4" />
               </div>
               <input
@@ -266,15 +266,15 @@ export default function SettingsPage() {
                 value={data.phone || ""}
                 onChange={(e) => handleChange("phone", e.target.value)}
                 placeholder="+380 99 000 00 00"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
+                className="w-full bg-[#FCFAF8] border border-[#E8DCD5] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#1C1317] placeholder:text-[#9E8E95] focus:outline-none focus:border-[#5C1D2E] focus:ring-2 focus:ring-[#5C1D2E]/20"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 mb-1.5">Сайт або портфоліо</label>
+            <label className="block text-xs font-semibold text-[#1C1317] mb-1.5">Сайт або портфоліо</label>
             <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+              <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#7A6B72]">
                 <Globe className="w-4 h-4" />
               </div>
               <input
@@ -282,20 +282,20 @@ export default function SettingsPage() {
                 value={data.website || ""}
                 onChange={(e) => handleChange("website", e.target.value)}
                 placeholder="https://mywebsite.com"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500"
+                className="w-full bg-[#FCFAF8] border border-[#E8DCD5] rounded-xl pl-10 pr-4 py-2.5 text-sm text-[#1C1317] placeholder:text-[#9E8E95] focus:outline-none focus:border-[#5C1D2E] focus:ring-2 focus:ring-[#5C1D2E]/20"
               />
             </div>
           </div>
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-300 mb-1.5">Текст копірайту у футері</label>
+          <label className="block text-xs font-semibold text-[#1C1317] mb-1.5">Текст копірайту у футері</label>
           <textarea
             value={data.customFooter || ""}
             onChange={(e) => handleChange("customFooter", e.target.value)}
             placeholder={`© ${new Date().getFullYear()} ${data.studioName || data.name || "Всі права захищено"}.`}
             rows={2}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-blue-500 resize-none"
+            className="w-full bg-[#FCFAF8] border border-[#E8DCD5] rounded-xl px-4 py-2.5 text-sm text-[#1C1317] placeholder:text-[#9E8E95] focus:outline-none focus:border-[#5C1D2E] focus:ring-2 focus:ring-[#5C1D2E]/20 resize-none"
           />
         </div>
       </section>

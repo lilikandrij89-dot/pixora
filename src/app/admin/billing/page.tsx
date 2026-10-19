@@ -252,12 +252,12 @@ export default function BillingPage() {
       )}
 
       {/* Header & Storage Quota Overview */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-white/10">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 pb-6 border-b border-[#E8DCD5]">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight font-serif">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#1C1317] tracking-tight font-serif">
             Тарифи та хмарне сховище
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <p className="text-sm text-[#5C4E55] mt-1">
             Керуйте планом підписки, обсягом сховища та платіжними даними Stripe
           </p>
         </div>
@@ -288,22 +288,22 @@ export default function BillingPage() {
       </div>
 
       {/* Storage Progress Plaque */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-[#0F1117] border border-white/10 shadow-xl relative overflow-hidden">
+      <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E8DCD5] shadow-sm relative overflow-hidden">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-400">
+            <div className="w-12 h-12 rounded-2xl bg-[#5C1D2E]/10 border border-[#5C1D2E]/20 flex items-center justify-center text-[#5C1D2E]">
               <Database className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="font-semibold text-white text-base">Використано сховища:</span>
-                <span className="font-mono text-rose-400 font-bold text-base">{formatBytes(usedBytes)}</span>
-                <span className="text-slate-400 text-xs">з {formatBytes(limitBytes)}</span>
+                <span className="font-semibold text-[#1C1317] text-base">Використано сховища:</span>
+                <span className="font-mono text-[#5C1D2E] font-bold text-base">{formatBytes(usedBytes)}</span>
+                <span className="text-[#5C4E55] text-xs">з {formatBytes(limitBytes)}</span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Поточний план: <span className="font-bold text-white uppercase">{currentPlan}</span>
+              <p className="text-xs text-[#5C4E55] mt-0.5">
+                Поточний план: <span className="font-bold text-[#1C1317] uppercase">{currentPlan}</span>
                 {data?.subscription?.currentPeriodEnd && (
-                  <span className="ml-2 text-slate-500">
+                  <span className="ml-2 text-[#7A6B72]">
                     • діє до {new Date(data.subscription.currentPeriodEnd * 1000).toLocaleDateString("uk-UA")}
                   </span>
                 )}
@@ -319,12 +319,12 @@ export default function BillingPage() {
         </div>
 
         {/* Progress Track */}
-        <div className="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-white/10 p-0.5">
+        <div className="w-full h-3 bg-[#F5EFEB] rounded-full overflow-hidden border border-[#E8DCD5] p-0.5">
           <div
             className={`h-full transition-all duration-700 rounded-full ${
               rawPercent > 85 
-                ? "bg-gradient-to-r from-amber-500 to-rose-600 shadow-md shadow-rose-900/50" 
-                : "bg-gradient-to-r from-rose-700 via-rose-500 to-indigo-500 shadow-md shadow-rose-950/40"
+                ? "bg-gradient-to-r from-amber-500 to-rose-600 shadow-xs" 
+                : "bg-gradient-to-r from-[#5C1D2E] to-[#8C2B45] shadow-xs"
             }`}
             style={{ width: `${barWidth}%` }}
           />
@@ -334,43 +334,43 @@ export default function BillingPage() {
       {/* Pricing Plans Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {/* FREE PLAN */}
-        <div className={`rounded-3xl p-8 border flex flex-col justify-between shadow-xl transition-all ${
+        <div className={`rounded-3xl p-8 border flex flex-col justify-between shadow-sm transition-all bg-white ${
           currentPlan === "FREE" 
-            ? "bg-[#0F1117] border-rose-500/50 ring-1 ring-rose-500/30" 
-            : "bg-[#0F1117] border-white/10"
+            ? "border-[#5C1D2E] ring-2 ring-[#5C1D2E]/20" 
+            : "border-[#E8DCD5]"
         }`}>
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xl font-serif font-bold text-white">Старт</h3>
+              <h3 className="text-xl font-serif font-bold text-[#1C1317]">Старт</h3>
               {currentPlan === "FREE" && <Badge variant="wine" size="sm">Поточний план</Badge>}
             </div>
-            <p className="text-xs text-slate-400 mb-6">Для початківців та ознайомлення</p>
+            <p className="text-xs text-[#5C4E55] mb-6">Для початківців та ознайомлення</p>
             <div className="mb-6">
-              <span className="text-4xl font-extrabold text-white font-mono">$0</span>
-              <span className="text-xs text-slate-400"> / назавжди</span>
+              <span className="text-4xl font-extrabold text-[#1C1317] font-mono">$0</span>
+              <span className="text-xs text-[#7A6B72]"> / назавжди</span>
             </div>
 
-            <ul className="space-y-3.5 text-xs text-slate-300">
+            <ul className="space-y-3.5 text-xs text-[#2D141C]">
               <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-rose-400" />
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
                 <span>5 ГБ надійного сховища</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-rose-400" />
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
                 <span>До 3 активних галерей</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-rose-400" />
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
                 <span>Відбір фото клієнтом</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-rose-400" />
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
                 <span>Пряме завантаження ZIP</span>
               </li>
             </ul>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-white/10">
+          <div className="mt-8 pt-6 border-t border-[#E8DCD5]">
             <Button
               variant="outline"
               size="lg"
@@ -383,58 +383,58 @@ export default function BillingPage() {
         </div>
 
         {/* PRO PLAN */}
-        <div className={`rounded-3xl p-8 border flex flex-col justify-between shadow-xl relative transition-all ${
+        <div className={`rounded-3xl p-8 border flex flex-col justify-between shadow-md relative transition-all bg-white ${
           currentPlan === "PRO" 
-            ? "bg-[#0F1117] border-rose-500 ring-2 ring-rose-500/40 shadow-rose-950/30" 
-            : "bg-[#0F1117] border-white/10 hover:border-white/20"
+            ? "border-2 border-[#5C1D2E] ring-4 ring-[#5C1D2E]/10" 
+            : "border-[#E8DCD5] hover:border-[#D48B80]"
         }`}>
           <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-            <span className="bg-gradient-to-r from-rose-600 to-indigo-600 text-white text-[10px] uppercase font-bold tracking-widest px-3 py-1 rounded-full shadow-lg">
+            <span className="bg-[#5C1D2E] text-white text-[10px] uppercase font-bold tracking-widest px-3 py-1 rounded-full shadow-md">
               Найпопулярніший
             </span>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xl font-serif font-bold text-white flex items-center gap-2">
+              <h3 className="text-xl font-serif font-bold text-[#1C1317] flex items-center gap-2">
                 <span>Профі</span>
-                <Star className="w-4 h-4 text-amber-400 fill-amber-400" />
+                <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
               </h3>
               {currentPlan === "PRO" && <Badge variant="wine" size="sm">Поточний план</Badge>}
             </div>
-            <p className="text-xs text-slate-400 mb-6">Для комерційних фотографів</p>
+            <p className="text-xs text-[#5C4E55] mb-6">Для комерційних фотографів</p>
             <div className="mb-6">
-              <span className="text-4xl font-extrabold text-white font-mono">$19</span>
-              <span className="text-xs text-slate-400"> / місяць</span>
+              <span className="text-4xl font-extrabold text-[#1C1317] font-mono">$19</span>
+              <span className="text-xs text-[#7A6B72]"> / місяць</span>
             </div>
 
-            <ul className="space-y-3.5 text-xs text-slate-300">
+            <ul className="space-y-3.5 text-xs text-[#2D141C]">
               <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-rose-400" />
-                <span className="font-semibold text-white">100 ГБ швидкого хмарного сховища</span>
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
+                <span className="font-semibold text-[#1C1317]">100 ГБ швидкого хмарного сховища</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-rose-400" />
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
                 <span>Необмежена кількість галерей</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-rose-400" />
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
                 <span>Експорт відбору для Lightroom в 1 клік</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-rose-400" />
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
                 <span>Захист водяними знаками та паролями</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-rose-400" />
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
                 <span>Власний логотип та контактні дані</span>
               </li>
             </ul>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-white/10">
+          <div className="mt-8 pt-6 border-t border-[#E8DCD5]">
             <Button
-              variant={currentPlan === "PRO" ? "secondary" : "wine"}
+              variant={currentPlan === "PRO" ? "outline" : "primary"}
               size="lg"
               className="w-full"
               loading={processingPlan === "PRO"}
@@ -444,13 +444,13 @@ export default function BillingPage() {
               {currentPlan === "PRO" ? "Активний план" : "Перейти на PRO"}
             </Button>
             {currentPlan !== "PRO" && (
-              <p className="text-[11px] text-neutral-400 text-center mt-2.5 leading-normal">
+              <p className="text-[11px] text-[#5C4E55] text-center mt-2.5 leading-normal">
                 Оформлюючи підписку, ви погоджуєтеся з{" "}
-                <Link href="/terms" target="_blank" className="text-[#D48B80] underline hover:text-white">
+                <Link href="/terms" target="_blank" className="text-[#5C1D2E] underline hover:text-[#8C2B45] font-semibold">
                   Умовами сервісу
                 </Link>{" "}
                 та{" "}
-                <Link href="/refund" target="_blank" className="text-[#D48B80] underline hover:text-white">
+                <Link href="/refund" target="_blank" className="text-[#5C1D2E] underline hover:text-[#8C2B45] font-semibold">
                   Політикою повернення
                 </Link>.
               </p>
@@ -459,52 +459,52 @@ export default function BillingPage() {
         </div>
 
         {/* STUDIO PLAN */}
-        <div className={`rounded-3xl p-8 border flex flex-col justify-between shadow-xl transition-all ${
+        <div className={`rounded-3xl p-8 border flex flex-col justify-between shadow-sm transition-all bg-white ${
           currentPlan === "STUDIO" 
-            ? "bg-[#0F1117] border-indigo-500 ring-2 ring-indigo-500/40 shadow-indigo-950/30" 
-            : "bg-[#0F1117] border-white/10 hover:border-white/20"
+            ? "border-2 border-[#5C1D2E] ring-4 ring-[#5C1D2E]/10" 
+            : "border-[#E8DCD5] hover:border-[#D48B80]"
         }`}>
           <div>
             <div className="flex items-center justify-between mb-2">
-              <h3 className="text-xl font-serif font-bold text-white flex items-center gap-2">
+              <h3 className="text-xl font-serif font-bold text-[#1C1317] flex items-center gap-2">
                 <span>Студія</span>
-                <Zap className="w-4 h-4 text-indigo-400" />
+                <Zap className="w-4 h-4 text-[#5C1D2E]" />
               </h3>
               {currentPlan === "STUDIO" && <Badge variant="wine" size="sm">Поточний план</Badge>}
             </div>
-            <p className="text-xs text-slate-400 mb-6">Для продакшн-команд та студій</p>
+            <p className="text-xs text-[#5C4E55] mb-6">Для продакшн-команд та студій</p>
             <div className="mb-6">
-              <span className="text-4xl font-extrabold text-white font-mono">$39</span>
-              <span className="text-xs text-slate-400"> / місяць</span>
+              <span className="text-4xl font-extrabold text-[#1C1317] font-mono">$39</span>
+              <span className="text-xs text-[#7A6B72]"> / місяць</span>
             </div>
 
-            <ul className="space-y-3.5 text-xs text-slate-300">
+            <ul className="space-y-3.5 text-xs text-[#2D141C]">
               <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-indigo-400" />
-                <span className="font-semibold text-white">1 ТБ ультрашвидкого сховища</span>
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
+                <span className="font-semibold text-[#1C1317]">1 ТБ ультрашвидкого сховища</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-indigo-400" />
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
                 <span>Все, що є в тарифі PRO</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-indigo-400" />
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
                 <span>Повне видалення копірайту Pixora</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-indigo-400" />
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
                 <span>Пріоритетне завантаження через CDN</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-indigo-400" />
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
                 <span>Виділена підтримка 24/7</span>
               </li>
             </ul>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-white/10">
+          <div className="mt-8 pt-6 border-t border-[#E8DCD5]">
             <Button
-              variant={currentPlan === "STUDIO" ? "secondary" : "primary"}
+              variant={currentPlan === "STUDIO" ? "outline" : "primary"}
               size="lg"
               className="w-full"
               loading={processingPlan === "STUDIO"}
@@ -514,13 +514,13 @@ export default function BillingPage() {
               {currentPlan === "STUDIO" ? "Активний план" : "Перейти на Студію"}
             </Button>
             {currentPlan !== "STUDIO" && (
-              <p className="text-[11px] text-neutral-400 text-center mt-2.5 leading-normal">
+              <p className="text-[11px] text-[#5C4E55] text-center mt-2.5 leading-normal">
                 Оформлюючи підписку, ви погоджуєтеся з{" "}
-                <Link href="/terms" target="_blank" className="text-[#D48B80] underline hover:text-white">
+                <Link href="/terms" target="_blank" className="text-[#5C1D2E] underline hover:text-[#8C2B45] font-semibold">
                   Умовами сервісу
                 </Link>{" "}
                 та{" "}
-                <Link href="/refund" target="_blank" className="text-[#D48B80] underline hover:text-white">
+                <Link href="/refund" target="_blank" className="text-[#5C1D2E] underline hover:text-[#8C2B45] font-semibold">
                   Політикою повернення
                 </Link>.
               </p>
@@ -530,17 +530,17 @@ export default function BillingPage() {
       </div>
 
       {/* Trust & Legal Guarantee Bar */}
-      <div className="mt-12 p-6 rounded-2xl bg-white/[0.02] border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-400">
+      <div className="mt-12 p-6 rounded-2xl bg-white border border-[#E8DCD5] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#5C4E55] shadow-xs">
         <div className="flex items-center gap-2.5">
-          <ShieldCheck className="w-4 h-4 text-[#D48B80] shrink-0" />
+          <ShieldCheck className="w-4 h-4 text-[#5C1D2E] shrink-0" />
           <span>Платежі захищено стандартом PCI-DSS. 14-денна гарантія повернення коштів. Скасування в 1 клік.</span>
         </div>
-        <div className="flex items-center gap-4 text-[11px] shrink-0">
-          <Link href="/terms" target="_blank" className="hover:text-[#D48B80] transition">Умови сервісу</Link>
+        <div className="flex items-center gap-4 text-[11px] shrink-0 text-[#5C4E55]">
+          <Link href="/terms" target="_blank" className="hover:text-[#5C1D2E] transition">Умови сервісу</Link>
           <span>•</span>
-          <Link href="/privacy" target="_blank" className="hover:text-[#D48B80] transition">Конфіденційність</Link>
+          <Link href="/privacy" target="_blank" className="hover:text-[#5C1D2E] transition">Конфіденційність</Link>
           <span>•</span>
-          <Link href="/refund" target="_blank" className="hover:text-[#D48B80] transition">Повернення коштів</Link>
+          <Link href="/refund" target="_blank" className="hover:text-[#5C1D2E] transition">Повернення коштів</Link>
         </div>
       </div>
     </div>

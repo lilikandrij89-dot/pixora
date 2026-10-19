@@ -296,7 +296,7 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
       <div>
         <Link
           href="/admin/galleries"
-          className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-colors"
+          className="inline-flex items-center gap-2 text-xs font-semibold text-[#5C4E55] hover:text-[#1C1317] transition-colors"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>До списку галерей</span>
@@ -304,22 +304,22 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
       </div>
 
       {/* Header bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-slate-800">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-6 border-b border-[#E8DCD5]">
         <div>
           <div className="flex items-center gap-3 mb-1">
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">{gallery.title}</h1>
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-[#1C1317] tracking-tight">{gallery.title}</h1>
             {gallery.watermarkEnabled && (
               <Badge variant="wine" size="sm">
-                <Droplets className="w-3 h-3 text-blue-400" /> Водяний знак
+                <Droplets className="w-3 h-3 text-[#5C1D2E]" /> Водяний знак
               </Badge>
             )}
           </div>
-          <p className="text-xs sm:text-sm text-slate-400">
-            Створено {new Date(gallery.createdAt).toLocaleDateString("uk-UA")} • Токен доступу: <span className="font-mono text-slate-300">{gallery.accessToken}</span>
+          <p className="text-xs sm:text-sm text-[#5C4E55]">
+            Створено {new Date(gallery.createdAt).toLocaleDateString("uk-UA")} • Токен доступу: <span className="font-mono text-[#1C1317] font-semibold">{gallery.accessToken}</span>
           </p>
 
           {/* Quick permissions toggles */}
-          <div className="mt-4 flex flex-wrap gap-4 text-xs text-slate-300">
+          <div className="mt-4 flex flex-wrap gap-4 text-xs text-[#1C1317]">
             <label className="flex items-center gap-2 cursor-pointer select-none">
               <input
                 type="checkbox"
@@ -334,9 +334,9 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
                   });
                   showToast("Доступ до відбору оновлено", "info");
                 }}
-                className="w-4 h-4 rounded border-slate-700 bg-slate-950 text-blue-600 focus:ring-blue-500"
+                className="w-4 h-4 rounded border-[#E8DCD5] bg-white text-[#5C1D2E] focus:ring-[#5C1D2E]"
               />
-              <span>Дозволити клієнту відбір фото</span>
+              <span className="font-medium">Дозволити клієнту відбір фото</span>
             </label>
 
             <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -353,9 +353,9 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
                   });
                   showToast("Дозвіл на завантаження ZIP оновлено", "info");
                 }}
-                className="w-4 h-4 rounded border-slate-700 bg-slate-950 text-blue-600 focus:ring-blue-500"
+                className="w-4 h-4 rounded border-[#E8DCD5] bg-white text-[#5C1D2E] focus:ring-[#5C1D2E]"
               />
-              <span>Дозволити завантаження ZIP</span>
+              <span className="font-medium">Дозволити завантаження ZIP</span>
             </label>
           </div>
         </div>
@@ -397,20 +397,20 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
         <div className="lg:col-span-2 space-y-6">
           {/* Quick stats plaque */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-lg">
-              <p className="text-slate-400 text-xs mb-1">Усього фотографій</p>
-              <p className="text-3xl font-extrabold text-white font-mono">{gallery.photos.length}</p>
+            <div className="bg-white border border-[#E8DCD5] p-5 rounded-2xl shadow-sm">
+              <p className="text-[#5C4E55] text-xs mb-1">Усього фотографій</p>
+              <p className="text-3xl font-extrabold text-[#1C1317] font-mono">{gallery.photos.length}</p>
             </div>
-            <div className="bg-slate-900 border border-slate-800 p-5 rounded-2xl shadow-lg">
-              <p className="text-slate-400 text-xs mb-1">Переглядів клієнтом</p>
-              <p className="text-3xl font-extrabold text-white font-mono">{gallery._count?.activities || 0}</p>
+            <div className="bg-white border border-[#E8DCD5] p-5 rounded-2xl shadow-sm">
+              <p className="text-[#5C4E55] text-xs mb-1">Переглядів клієнтом</p>
+              <p className="text-3xl font-extrabold text-[#1C1317] font-mono">{gallery._count?.activities || 0}</p>
             </div>
-            <div className={`p-5 rounded-2xl border shadow-lg ${hasSelection ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-300" : "bg-slate-900 border-slate-800 text-slate-300"}`}>
-              <p className="text-xs mb-1">Відбір клієнтом</p>
+            <div className={`p-5 rounded-2xl border shadow-sm ${hasSelection ? "bg-emerald-50 border-emerald-200 text-emerald-950" : "bg-white border-[#E8DCD5] text-[#1C1317]"}`}>
+              <p className="text-xs mb-1 text-[#5C4E55]">Відбір клієнтом</p>
               {hasSelection ? (
                 <div>
-                  <p className="text-2xl font-extrabold text-emerald-400 font-mono">{latestSelection.photoIds.length} кадрів</p>
-                  <p className="text-xs text-emerald-300/80 mt-1 truncate">Клієнт: {latestSelection.clientName}</p>
+                  <p className="text-2xl font-extrabold text-emerald-800 font-mono">{latestSelection.photoIds.length} кадрів</p>
+                  <p className="text-xs text-emerald-700 mt-1 truncate">Клієнт: {latestSelection.clientName}</p>
                   <div className="mt-3">
                     <Link href={`/admin/galleries/${gallery.id}/selections`}>
                       <Button variant="primary" size="sm" leftIcon={<Download className="w-3.5 h-3.5" />}>
@@ -420,17 +420,17 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
                   </div>
                 </div>
               ) : (
-                <p className="text-sm text-slate-400 mt-2 font-medium">Очікує відбору клієнтом</p>
+                <p className="text-sm text-[#7A6B72] mt-2 font-medium">Очікує відбору клієнтом</p>
               )}
             </div>
           </div>
 
           {/* Photo Management Card */}
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl">
+          <div className="bg-white border border-[#E8DCD5] rounded-3xl p-6 sm:p-8 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
               <div>
-                <h2 className="text-xl font-bold text-white">Фотографії зйомки</h2>
-                <p className="text-xs text-slate-400 mt-0.5">Організуйте кадри за категоріями для зручного відбору</p>
+                <h2 className="text-xl font-serif font-bold text-[#1C1317]">Фотографії зйомки</h2>
+                <p className="text-xs text-[#5C4E55] mt-0.5">Організуйте кадри за категоріями для зручного відбору</p>
               </div>
 
               <div>
@@ -478,7 +478,7 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
                 type="button"
                 onClick={() => setActiveSection("all")}
                 className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                  activeSection === "all" ? "bg-[#5C1D2E] text-white shadow-lg shadow-[#5C1D2E]/40 border border-[#EEDCD5]/20" : "bg-slate-950 text-slate-400 border border-slate-800 hover:text-white"
+                  activeSection === "all" ? "bg-[#5C1D2E] text-white shadow-sm" : "bg-white text-[#5C4E55] border border-[#E8DCD5] hover:text-[#1C1317] hover:bg-[#F5EFEB]"
                 }`}
               >
                 Всі фото ({gallery.photos.length})
@@ -490,7 +490,7 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
                   type="button"
                   onClick={() => setActiveSection(s.id)}
                   className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                    activeSection === s.id ? "bg-[#5C1D2E] text-white shadow-lg shadow-[#5C1D2E]/40 border border-[#EEDCD5]/20" : "bg-slate-950 text-slate-400 border border-slate-800 hover:text-white"
+                    activeSection === s.id ? "bg-[#5C1D2E] text-white shadow-sm" : "bg-white text-[#5C4E55] border border-[#E8DCD5] hover:text-[#1C1317] hover:bg-[#F5EFEB]"
                   }`}
                 >
                   {s.title}
@@ -504,14 +504,14 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
                     value={newSectionTitle}
                     onChange={(e) => setNewSectionTitle(e.target.value)}
                     placeholder="Назва категорії..."
-                    className="px-3 py-1.5 rounded-xl text-xs bg-slate-950 border border-slate-700 text-white focus:outline-none focus:border-blue-500"
+                    className="px-3 py-1.5 rounded-xl text-xs bg-white border border-[#E8DCD5] text-[#1C1317] focus:outline-none focus:border-[#5C1D2E]"
                     autoFocus
                     onKeyDown={(e) => e.key === "Enter" && handleCreateSection()}
                   />
                   <Button variant="primary" size="sm" onClick={handleCreateSection}>
                     OK
                   </Button>
-                  <button type="button" onClick={() => setIsAddingSection(false)} className="text-slate-400 hover:text-white p-1">
+                  <button type="button" onClick={() => setIsAddingSection(false)} className="text-[#7A6B72] hover:text-[#1C1317] p-1">
                     <X className="w-4 h-4" />
                   </button>
                 </div>
@@ -519,7 +519,7 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
                 <button
                   type="button"
                   onClick={() => setIsAddingSection(true)}
-                  className="px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-slate-950 border border-dashed border-slate-700 text-slate-400 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer"
+                  className="px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap bg-white border border-dashed border-[#E8DCD5] text-[#5C4E55] hover:text-[#1C1317] hover:border-[#5C1D2E] transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" /> Додати категорію
                 </button>
@@ -533,17 +533,17 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
                 : gallery.photos.filter((p: any) => p.sectionId === activeSection);
 
               return filteredPhotos.length === 0 ? (
-                <div className="py-16 flex flex-col items-center justify-center text-center border-2 border-dashed border-slate-800 rounded-2xl bg-slate-950/40">
-                  <ImageIcon className="w-10 h-10 text-slate-600 mb-3" />
-                  <p className="text-sm font-semibold text-slate-300 mb-1">У цій секції ще немає фотографій</p>
-                  <p className="text-xs text-slate-500">Натисніть кнопку «Додати фотографії» вище</p>
+                <div className="py-16 flex flex-col items-center justify-center text-center border-2 border-dashed border-[#E8DCD5] rounded-2xl bg-[#FCFAF8]">
+                  <ImageIcon className="w-10 h-10 text-[#9E8E95] mb-3" />
+                  <p className="text-sm font-semibold text-[#1C1317] mb-1">У цій секції ще немає фотографій</p>
+                  <p className="text-xs text-[#5C4E55]">Натисніть кнопку «Додати фотографії» вище</p>
                 </div>
               ) : (
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                   {filteredPhotos.map((photo: any) => (
                     <div
                       key={photo.id}
-                      className="group relative aspect-square bg-slate-950 rounded-2xl overflow-hidden border border-slate-800 shadow-md"
+                      className="group relative aspect-square bg-[#F5EFEB] rounded-2xl overflow-hidden border border-[#E8DCD5] shadow-xs"
                     >
                       <img
                         src={photo.thumbUrl || photo.previewUrl}
@@ -551,18 +551,18 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
                         className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                       />
 
-                      <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                      <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                         <button
                           type="button"
                           onClick={() => handleDeletePhoto(photo.id)}
-                          className="bg-red-500/80 hover:bg-red-500 text-white p-2.5 rounded-xl transition-colors cursor-pointer"
+                          className="bg-red-600 hover:bg-red-700 text-white p-2.5 rounded-xl transition-colors cursor-pointer shadow-md"
                           title="Видалити фото"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
 
-                      <div className="absolute bottom-2 left-2 right-2 bg-slate-950/80 backdrop-blur-md text-[10px] text-slate-300 font-mono px-2 py-1 rounded-md truncate text-center border border-white/5">
+                      <div className="absolute bottom-2 left-2 right-2 bg-white/95 backdrop-blur-md text-[10px] text-[#1C1317] font-medium font-mono px-2 py-1 rounded-md truncate text-center border border-[#E8DCD5] shadow-xs">
                         {photo.originalName}
                       </div>
                     </div>
@@ -575,87 +575,87 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
 
         {/* Settings Sidebar */}
         <div className="space-y-6">
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-xl">
-            <h2 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
-              <Settings className="w-5 h-5 text-slate-400" />
+          <div className="bg-white border border-[#E8DCD5] rounded-3xl p-6 shadow-sm">
+            <h2 className="text-lg font-serif font-bold text-[#1C1317] mb-6 flex items-center gap-2">
+              <Settings className="w-5 h-5 text-[#5C1D2E]" />
               Налаштування доступу
             </h2>
 
             <form onSubmit={handleSaveSettings} className="space-y-6">
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2 flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-slate-400" /> Термін доступу (днів від сьогодні)
+                <label className="block text-xs font-semibold text-[#1C1317] mb-2 flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-[#5C1D2E]" /> Термін доступу (днів від сьогодні)
                 </label>
                 <input
                   type="number"
                   value={expiresDays}
                   onChange={(e) => setExpiresDays(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-blue-500"
+                  className="w-full bg-[#FCFAF8] border border-[#E8DCD5] rounded-xl px-4 py-2.5 text-sm text-[#1C1317] placeholder:text-[#9E8E95] focus:outline-none focus:border-[#5C1D2E] focus:ring-2 focus:ring-[#5C1D2E]/20"
                   placeholder="30"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-2 flex items-center gap-2">
-                  <ImageIcon className="w-4 h-4 text-slate-400" /> Ліміт на відбір (фотографій)
+                <label className="block text-xs font-semibold text-[#1C1317] mb-2 flex items-center gap-2">
+                  <ImageIcon className="w-4 h-4 text-[#5C1D2E]" /> Ліміт на відбір (фотографій)
                 </label>
                 <input
                   type="number"
                   min="1"
                   value={maxSelectionCount}
                   onChange={(e) => setMaxSelectionCount(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-blue-500"
+                  className="w-full bg-[#FCFAF8] border border-[#E8DCD5] rounded-xl px-4 py-2.5 text-sm text-[#1C1317] placeholder:text-[#9E8E95] focus:outline-none focus:border-[#5C1D2E] focus:ring-2 focus:ring-[#5C1D2E]/20"
                   placeholder="Наприклад: 25. Залиште порожнім для безліміту"
                 />
               </div>
 
               {/* Watermark Section */}
-              <div className="border-t border-slate-800 pt-6">
+              <div className="border-t border-[#E8DCD5] pt-6">
                 <div className="flex items-center justify-between mb-4">
                   <label className="flex items-center gap-3 cursor-pointer select-none">
                     <input
                       type="checkbox"
                       checked={watermarkEnabled}
                       onChange={(e) => setWatermarkEnabled(e.target.checked)}
-                      className="w-4 h-4 text-blue-600 rounded border-slate-700 bg-slate-950 focus:ring-blue-500"
+                      className="w-4 h-4 text-[#5C1D2E] rounded border-[#E8DCD5] bg-white focus:ring-[#5C1D2E]"
                     />
-                    <span className="font-semibold text-sm text-white flex items-center gap-2">
-                      <Droplets className="w-4 h-4 text-blue-400" /> Водяний знак
+                    <span className="font-semibold text-sm text-[#1C1317] flex items-center gap-2">
+                      <Droplets className="w-4 h-4 text-[#5C1D2E]" /> Водяний знак
                     </span>
                   </label>
                 </div>
 
                 {watermarkEnabled && (
-                  <div className="space-y-4 pl-6 border-l-2 border-slate-800 ml-2">
+                  <div className="space-y-4 pl-6 border-l-2 border-[#E8DCD5] ml-2">
                     <div>
-                      <label className="block text-xs text-slate-400 mb-1">Текст водяного знака</label>
+                      <label className="block text-xs text-[#5C4E55] mb-1">Текст водяного знака</label>
                       <input
                         type="text"
                         value={watermarkText}
                         onChange={(e) => setWatermarkText(e.target.value)}
-                        className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-blue-500"
+                        className="w-full bg-[#FCFAF8] border border-[#E8DCD5] rounded-xl px-3 py-2 text-xs text-[#1C1317] placeholder:text-[#9E8E95] focus:outline-none focus:border-[#5C1D2E]"
                         placeholder="Наприклад: © Studio Name"
                       />
                     </div>
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-xs text-slate-400 mb-1">Прозорість ({watermarkOpacity}%)</label>
+                        <label className="block text-xs text-[#5C4E55] mb-1">Прозорість ({watermarkOpacity}%)</label>
                         <input
                           type="range"
                           min="5"
                           max="90"
                           value={watermarkOpacity}
                           onChange={(e) => setWatermarkOpacity(Number(e.target.value))}
-                          className="w-full accent-blue-500"
+                          className="w-full accent-[#5C1D2E]"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs text-slate-400 mb-1">Позиція</label>
+                        <label className="block text-xs text-[#5C4E55] mb-1">Позиція</label>
                         <select
                           value={watermarkPosition}
                           onChange={(e) => setWatermarkPosition(e.target.value)}
-                          className="w-full bg-slate-950 border border-slate-800 rounded-xl px-2 py-1.5 text-xs text-white focus:outline-none focus:border-blue-500"
+                          className="w-full bg-[#FCFAF8] border border-[#E8DCD5] rounded-xl px-2 py-1.5 text-xs text-[#1C1317] focus:outline-none focus:border-[#5C1D2E]"
                         >
                           <option value="CENTER">По центру</option>
                           <option value="BOTTOM_RIGHT">У кутку</option>

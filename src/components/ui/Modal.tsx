@@ -79,18 +79,18 @@ export function Modal({
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 8 }}
             transition={{ type: "spring", stiffness: 450, damping: 32 }}
-            className={`relative w-full ${maxWidthClasses[maxWidth]} bg-slate-900 border border-slate-800 rounded-3xl shadow-2xl shadow-black/80 overflow-hidden z-10 ${className}`}
+            className={`relative w-full ${maxWidthClasses[maxWidth]} bg-white border border-[#E8DCD5] rounded-3xl shadow-2xl shadow-[#5C1D2E]/10 overflow-hidden z-10 ${className}`}
           >
             {(title || description) && (
-              <div className="px-6 pt-6 pb-4 border-b border-slate-800/80 flex items-start justify-between gap-4">
+              <div className="px-6 pt-6 pb-4 border-b border-[#E8DCD5] flex items-start justify-between gap-4 bg-[#FCFAF8]">
                 <div>
                   {title && (
-                    <h2 id="modal-title" className="text-xl font-bold text-white tracking-tight">
+                    <h2 id="modal-title" className="text-xl font-serif font-bold text-[#1C1317] tracking-tight">
                       {title}
                     </h2>
                   )}
                   {description && (
-                    <p className="text-sm text-slate-400 mt-1">
+                    <p className="text-sm text-[#5C4E55] mt-1">
                       {description}
                     </p>
                   )}
@@ -99,14 +99,14 @@ export function Modal({
                   type="button"
                   onClick={onClose}
                   aria-label="Закрити"
-                  className="min-h-[40px] min-w-[40px] w-10 h-10 rounded-full flex items-center justify-center text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                  className="min-h-[40px] min-w-[40px] w-10 h-10 rounded-full flex items-center justify-center text-[#7A6B72] hover:text-[#1C1317] hover:bg-[#F5EFEB] transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             )}
 
-            <div className="p-6 text-slate-200">{children}</div>
+            <div className="p-6 text-[#1C1317]">{children}</div>
           </motion.div>
         </div>
       )}
