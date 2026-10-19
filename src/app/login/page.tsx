@@ -1,11 +1,13 @@
 "use client";
 
-import React from "react";
-import { useRouter } from "next/navigation";
+import React, { Suspense } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import AuthForm, { type AuthMode, type AuthFormData } from "@/components/auth/AuthForm";
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectTo = searchParams.get("redirect") || "/admin/galleries";
 
   const handleAuth = async (mode: AuthMode, data: Partial<AuthFormData>) => {
     const endpoint = mode === "login" ? "/api/auth/login" : "/api/auth/register";
@@ -20,7 +22,7 @@ export default function LoginPage() {
       throw new Error(err.error || err.message || "Помилка при авторизації");
     }
 
-    router.push("/admin/galleries");
+    router.push(redirectTo);
     router.refresh();
   };
 
@@ -30,5 +32,13 @@ export default function LoginPage() {
       onSubmit={handleAuth}
       forgotPasswordHref="#"
     />
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#0D0B0E]" />}>
+      <LoginContent />
+    </Suspense>
   );
 }

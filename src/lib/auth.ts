@@ -184,7 +184,7 @@ export function buildAuthCookieHeader(token: string): string {
     `Max-Age=${SEVEN_DAYS_SECONDS}`,
     "Path=/",
     "HttpOnly",
-    "SameSite=Strict",
+    "SameSite=Lax",
   ];
   if (isProduction) parts.push("Secure");
   return parts.join("; ");
@@ -195,5 +195,5 @@ export function buildAuthCookieHeader(token: string): string {
  */
 export function buildClearCookieHeader(): string {
   const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
-  return `${COOKIE_NAME}=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict${secure}`;
+  return `${COOKIE_NAME}=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax${secure}`;
 }

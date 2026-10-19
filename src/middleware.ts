@@ -104,7 +104,17 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  // 5. Аутентификация админки
+  // 5. Перенаправлення вже авторизованих користувачів зі сторінок /login та /register
+  if (pathname === "/login" || pathname === "/register") {
+    const token = req.cookies.get(COOKIE_NAME)?.value;
+    const claims = token ? await verifyAuthToken(token) : null;
+    if (claims) {
+      const redirectUrl = req.nextUrl.searchParams.get("redirect") || "/admin/galleries";
+      return NextResponse.redirect(new URL(redirectUrl, req.url));
+    }
+  }
+
+  // 6. Аутентифікація адмінки
   if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
     const token = req.cookies.get(COOKIE_NAME)?.value;
     const claims = token ? await verifyAuthToken(token) : null;
@@ -121,5 +131,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/:path*"],
+  matcher: ["/admin/:path*", "/api/:path*", "/login", "/register"],
 };
