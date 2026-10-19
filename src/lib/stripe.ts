@@ -26,12 +26,12 @@ export const PLANS = {
   PRO: {
     name: "Pro",
     priceId: process.env.STRIPE_PRO_PRICE_ID ?? "",
-    storageLimitBytes: BigInt(100) * BigInt(1024 * 1024 * 1024), // 100 GB
+    storageLimitBytes: BigInt(250) * BigInt(1024 * 1024 * 1024), // 250 GB
   },
   STUDIO: {
     name: "Studio",
     priceId: process.env.STRIPE_STUDIO_PRICE_ID ?? "",
-    storageLimitBytes: BigInt(1000) * BigInt(1024 * 1024 * 1024), // 1 TB
+    storageLimitBytes: BigInt(1024) * BigInt(1024 * 1024 * 1024), // 1 TB
   },
 } as const;
 
@@ -41,7 +41,7 @@ export type PlanKey = keyof typeof PLANS;
 // FREE tier defaults (не является Stripe-планом — используется при отмене)
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const FREE_STORAGE_LIMIT_BYTES = BigInt(2) * BigInt(1024 * 1024 * 1024); // 2 GB
+export const FREE_STORAGE_LIMIT_BYTES = BigInt(15) * BigInt(1024 * 1024 * 1024); // 15 GB
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Helpers

@@ -200,7 +200,7 @@ export default function BillingPage() {
 
   const currentPlan = data?.tier?.toUpperCase() || "FREE";
   const usedBytes = data?.storage?.usedBytes || 0;
-  const limitBytes = data?.storage?.limitBytes || 5368709120; // 5 GB default
+  const limitBytes = data?.storage?.limitBytes || 16106127360; // 15 GB default
   
   // Точний відсоток з округленням до десятих
   const rawPercent = limitBytes > 0 ? (usedBytes / limitBytes) * 100 : 0;
@@ -332,6 +332,7 @@ export default function BillingPage() {
       </div>
 
       {/* Pricing Plans Grid */}
+      {/* Pricing Plans Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
         {/* FREE PLAN */}
         <div className={`rounded-3xl p-8 border flex flex-col justify-between shadow-sm transition-all bg-white ${
@@ -344,7 +345,7 @@ export default function BillingPage() {
               <h3 className="text-xl font-serif font-bold text-[#1C1317]">Старт</h3>
               {currentPlan === "FREE" && <Badge variant="wine" size="sm">Поточний план</Badge>}
             </div>
-            <p className="text-xs text-[#5C4E55] mb-6">Для початківців та ознайомлення</p>
+            <p className="text-xs text-[#5C4E55] mb-6">Для початківців та знайомства</p>
             <div className="mb-6">
               <span className="text-4xl font-extrabold text-[#1C1317] font-mono">$0</span>
               <span className="text-xs text-[#7A6B72]"> / назавжди</span>
@@ -353,19 +354,23 @@ export default function BillingPage() {
             <ul className="space-y-3.5 text-xs text-[#2D141C]">
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-[#5C1D2E]" />
-                <span>5 ГБ надійного сховища</span>
+                <span className="font-semibold text-[#1C1317]">15 ГБ надійного сховища</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-[#5C1D2E]" />
-                <span>До 3 активних галерей</span>
+                <span>До 5 активних галерей</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
+                <span>Термін життя галереї: 30 днів</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
+                <span>Системний водяний знак Pixora</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-[#5C1D2E]" />
                 <span>Відбір фото клієнтом</span>
-              </li>
-              <li className="flex items-center gap-2.5">
-                <Check className="w-4 h-4 text-[#5C1D2E]" />
-                <span>Пряме завантаження ZIP</span>
               </li>
             </ul>
           </div>
@@ -389,8 +394,8 @@ export default function BillingPage() {
             : "border-[#E8DCD5] hover:border-[#D48B80]"
         }`}>
           <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-            <span className="bg-[#5C1D2E] text-white text-[10px] uppercase font-bold tracking-widest px-3 py-1 rounded-full shadow-md">
-              Найпопулярніший
+            <span className="bg-[#5C1D2E] text-white text-[10px] uppercase font-bold tracking-widest px-3.5 py-1 rounded-full shadow-md flex items-center gap-1">
+              <Star className="w-3 h-3 text-amber-300 fill-amber-300" /> Хіт продажу
             </span>
           </div>
 
@@ -402,7 +407,7 @@ export default function BillingPage() {
               </h3>
               {currentPlan === "PRO" && <Badge variant="wine" size="sm">Поточний план</Badge>}
             </div>
-            <p className="text-xs text-[#5C4E55] mb-6">Для комерційних фотографів</p>
+            <p className="text-xs text-[#5C4E55] mb-6">Для комерційних та весільних фотографів</p>
             <div className="mb-6">
               <span className="text-4xl font-extrabold text-[#1C1317] font-mono">$19</span>
               <span className="text-xs text-[#7A6B72]"> / місяць</span>
@@ -411,23 +416,27 @@ export default function BillingPage() {
             <ul className="space-y-3.5 text-xs text-[#2D141C]">
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-[#5C1D2E]" />
-                <span className="font-semibold text-[#1C1317]">100 ГБ швидкого хмарного сховища</span>
+                <span className="font-semibold text-[#1C1317]">250 ГБ швидкого хмарного сховища</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-[#5C1D2E]" />
-                <span>Необмежена кількість галерей</span>
+                <span className="font-semibold text-[#1C1317]">Необмежена кількість галерей</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-[#5C1D2E]" />
-                <span>Експорт відбору для Lightroom в 1 клік</span>
+                <span className="font-semibold text-[#5C1D2E]">Експорт відбору для Lightroom в 1 клік (.lrsmcol)</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-[#5C1D2E]" />
-                <span>Захист водяними знаками та паролями</span>
+                <span>Безстроковий доступ до галерей</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-[#5C1D2E]" />
-                <span>Власний логотип та контактні дані</span>
+                <span>Захист паролем та PIN-кодом</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
+                <span>Власний логотип та контакти фотографа</span>
               </li>
             </ul>
           </div>
@@ -441,7 +450,7 @@ export default function BillingPage() {
               disabled={currentPlan === "PRO"}
               onClick={() => handleCheckout("PRO")}
             >
-              {currentPlan === "PRO" ? "Активний план" : "Перейти на PRO"}
+              {currentPlan === "PRO" ? "Активний план" : "Перейти на Профі"}
             </Button>
             {currentPlan !== "PRO" && (
               <p className="text-[11px] text-[#5C4E55] text-center mt-2.5 leading-normal">
@@ -472,7 +481,7 @@ export default function BillingPage() {
               </h3>
               {currentPlan === "STUDIO" && <Badge variant="wine" size="sm">Поточний план</Badge>}
             </div>
-            <p className="text-xs text-[#5C4E55] mb-6">Для продакшн-команд та студій</p>
+            <p className="text-xs text-[#5C4E55] mb-6">Для продакшн-команд та фотостудій</p>
             <div className="mb-6">
               <span className="text-4xl font-extrabold text-[#1C1317] font-mono">$39</span>
               <span className="text-xs text-[#7A6B72]"> / місяць</span>
@@ -481,19 +490,23 @@ export default function BillingPage() {
             <ul className="space-y-3.5 text-xs text-[#2D141C]">
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-[#5C1D2E]" />
-                <span className="font-semibold text-[#1C1317]">1 ТБ ультрашвидкого сховища</span>
+                <span className="font-semibold text-[#1C1317]">1 ТБ (1000 ГБ) ультрашвидкого сховища</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-[#5C1D2E]" />
-                <span>Все, що є в тарифі PRO</span>
+                <span>Все, що є в тарифі Профі</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-[#5C1D2E]" />
-                <span>Повне видалення копірайту Pixora</span>
+                <span className="font-semibold text-[#5C1D2E]">100% White-label (без копірайту Pixora)</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-[#5C1D2E]" />
-                <span>Пріоритетне завантаження через CDN</span>
+                <span>Підтримка власного домену</span>
+              </li>
+              <li className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-[#5C1D2E]" />
+                <span>Пріоритетна віддача через CDN</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Check className="w-4 h-4 text-[#5C1D2E]" />

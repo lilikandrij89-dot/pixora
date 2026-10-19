@@ -48,11 +48,18 @@ export async function POST(
     await uploadBufferToS3(buffer, masterKey, mimeType);
 
     // 2. Generate previews
-    let watermarkOptions = undefined;
-    if (gallery.watermarkEnabled) {
+    let watermarkOptions: { text: string; opacity?: number; position?: "CENTER" | "BOTTOM_RIGHT" | "REPEAT" } | undefined = undefined;
+    if (user.subscriptionTier === "FREE") {
+      // На тарифі «Старт» системний водяний знак Pixora накладається завжди
       watermarkOptions = {
-        text: gallery.watermarkText || gallery.title || "pixora",
-        opacity: gallery.watermarkOpacity ?? 1,
+        text: "PIXORA",
+        opacity: 35,
+        position: "CENTER",
+      };
+    } else if (gallery.watermarkEnabled) {
+      watermarkOptions = {
+        text: gallery.watermarkText || gallery.title || "PIXORA",
+        opacity: gallery.watermarkOpacity ?? 35,
         position: (gallery.watermarkPosition as "CENTER" | "BOTTOM_RIGHT" | "REPEAT") || "CENTER",
       };
     }

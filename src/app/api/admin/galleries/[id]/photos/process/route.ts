@@ -79,12 +79,18 @@ export async function POST(
     const masterBuffer = await getS3ObjectBuffer(masterKey);
 
     // 5. Определяем конфигурацию водяного знака
-    let watermarkOptions = undefined;
-    if (gallery.watermarkEnabled) {
+    let watermarkOptions: { text: string; opacity?: number; position?: "CENTER" | "BOTTOM_RIGHT" | "REPEAT" } | undefined = undefined;
+    if (user.subscriptionTier === "FREE") {
+      watermarkOptions = {
+        text: "PIXORA",
+        opacity: 35,
+        position: "CENTER",
+      };
+    } else if (gallery.watermarkEnabled) {
       watermarkOptions = {
         text: gallery.watermarkText || gallery.user.studioName || gallery.user.name || "Pixora Proof",
-        opacity: gallery.watermarkOpacity,
-        position: gallery.watermarkPosition as "CENTER" | "BOTTOM_RIGHT" | "REPEAT",
+        opacity: gallery.watermarkOpacity ?? 35,
+        position: (gallery.watermarkPosition as "CENTER" | "BOTTOM_RIGHT" | "REPEAT") || "CENTER",
       };
     }
 

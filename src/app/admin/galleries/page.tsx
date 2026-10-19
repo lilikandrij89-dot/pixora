@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, Image as ImageIcon, Droplets, Clock, Link as LinkIcon, Eye, Download, Settings, Loader2, Sparkles, CheckCircle2, Copy } from "lucide-react";
+import { Plus, Image as ImageIcon, Droplets, Clock, Link as LinkIcon, Eye, Download, Settings, Loader2, Sparkles, CheckCircle2, Copy, Database, AlertCircle } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -10,6 +10,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
+import { UpgradeModal } from "@/components/admin/UpgradeModal";
 
 interface GallerySummary {
   id: string;
@@ -27,6 +28,8 @@ interface GallerySummary {
   allowDownload: boolean;
   createdAt: string;
   updatedAt: string;
+  isExpired?: boolean;
+  requiresUpgrade?: boolean;
   _count: {
     photos: number;
     selections: number;
@@ -40,6 +43,7 @@ export default function GalleriesDashboard() {
   const [galleries, setGalleries] = useState<GallerySummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   const { showToast } = useToast();
 
   // Modal State
@@ -115,7 +119,8 @@ export default function GalleriesDashboard() {
         const errData = await res.json().catch(() => ({}));
         if (res.status === 403 && errData.code === "LIMIT_REACHED") {
           setIsModalOpen(false);
-          showToast(errData.error || "Досягнуто ліміту галерей вашого тарифу", "error");
+          setIsUpgradeModalOpen(true);
+          showToast(errData.error || "Досягнуто ліміту 5 галерей для тарифу «Старт». Оновіть тариф до Профі.", "error");
         } else {
           showToast("Помилка створення: " + (errData.error || ""), "error");
         }
@@ -127,6 +132,11 @@ export default function GalleriesDashboard() {
       setSubmitting(false);
     }
   };
+
+  const usedGb = user?.storageUsedBytes ? (user.storageUsedBytes / (1024 * 1024 * 1024)).toFixed(1) : "0.0";
+  const limitGb = user?.tierFeatures?.storageLimitGb || (user?.subscriptionTier === "PRO" ? 250 : user?.subscriptionTier === "STUDIO" ? 1000 : 15);
+  const usedPercent = user?.storageLimitBytes ? Math.min(100, Math.round((user.storageUsedBytes / user.storageLimitBytes) * 100)) : 0;
+  const isFreeTier = user?.subscriptionTier === "FREE" || !user?.subscriptionTier;
 
   return (
     <div className="w-full flex flex-col gap-8">
@@ -142,9 +152,9 @@ export default function GalleriesDashboard() {
         </div>
 
         <div className="flex items-center gap-3">
-          {user?.subscriptionTier === "FREE" && (
-            <Badge variant="warning" size="md" dot>
-              {galleries.length} з 3 галерей (Free)
+          {isFreeTier && (
+            <Badge variant={galleries.length >= 5 ? "destructive" : "warning"} size="md" dot>
+              {galleries.length} з 5 галерей (Старт)
             </Badge>
           )}
 
@@ -153,8 +163,9 @@ export default function GalleriesDashboard() {
             size="md"
             leftIcon={<Plus className="w-4 h-4" />}
             onClick={() => {
-              if (user?.subscriptionTier === "FREE" && galleries.length >= 3) {
-                showToast("Досягнуто ліміту тарифу Free (максимум 3 галереї). Оновіть тариф до Pro.", "error");
+              if (isFreeTier && galleries.length >= 5) {
+                setIsUpgradeModalOpen(true);
+                showToast("Досягнуто ліміту тарифу «Старт» (максимум 5 активних галерей). Оновіть тариф до Профі.", "error");
               } else {
                 setIsModalOpen(true);
               }
@@ -162,6 +173,62 @@ export default function GalleriesDashboard() {
           >
             Нова галерея
           </Button>
+        </div>
+      </div>
+
+      {/* Dynamic Storage & Cloud Overview Plaque */}
+      <div className="p-5 sm:p-6 rounded-3xl bg-white border border-[#E8DCD5] shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+        <div className="flex-1 w-full">
+          <div className="flex items-center justify-between mb-2.5">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-[#5C1D2E]/10 border border-[#5C1D2E]/20 flex items-center justify-center text-[#5C1D2E]">
+                <Database className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-semibold text-[#5C4E55] uppercase tracking-wider">Сховище Pixora Cloud</span>
+                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FAF8F5] border border-[#E8DCD5] text-[#5C1D2E] uppercase">
+                    Тариф {user?.subscriptionTier === "PRO" ? "Профі (250 ГБ)" : user?.subscriptionTier === "STUDIO" ? "Студія (1 ТБ)" : "Старт (15 ГБ)"}
+                  </span>
+                </div>
+                <div className="text-sm font-bold text-[#1C1317] mt-0.5 font-mono">
+                  {usedGb} ГБ використано з {limitGb} ГБ ({usedPercent}%)
+                </div>
+              </div>
+            </div>
+            <Badge variant={usedPercent > 85 ? "destructive" : "wine"} size="sm">
+              {usedPercent}% заповнено
+            </Badge>
+          </div>
+
+          {/* Progress bar */}
+          <div className="w-full h-2.5 bg-[#F5EFEB] rounded-full overflow-hidden border border-[#E8DCD5]">
+            <div
+              className={`h-full transition-all duration-500 rounded-full ${
+                usedPercent > 85 ? "bg-rose-600" : "bg-[#5C1D2E]"
+              }`}
+              style={{ width: `${Math.max(1, usedPercent)}%` }}
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center gap-3 shrink-0 w-full sm:w-auto justify-end">
+          {isFreeTier && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsUpgradeModalOpen(true)}
+              leftIcon={<Sparkles className="w-3.5 h-3.5 text-[#5C1D2E]" />}
+              className="border-[#5C1D2E]/30 text-[#5C1D2E] hover:bg-[#5C1D2E]/5"
+            >
+              Збільшити до 250 ГБ
+            </Button>
+          )}
+          <Link href="/admin/billing">
+            <Button variant="secondary" size="sm">
+              Керування тарифом
+            </Button>
+          </Link>
         </div>
       </div>
 
@@ -197,7 +264,8 @@ export default function GalleriesDashboard() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {galleries.map((g) => {
-            const isExpired = g.expiresAt ? new Date(g.expiresAt) < new Date() : false;
+            const isExpired = g.isExpired || (g.expiresAt ? new Date(g.expiresAt) < new Date() : false);
+            const isArchived = g.status === "ARCHIVED";
             const hasSelection = g.selections.length > 0;
             const shootDate = g.shootDate
               ? new Date(g.shootDate).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })
@@ -234,16 +302,21 @@ export default function GalleriesDashboard() {
                       )}
                     </div>
 
-                    {g.expiresAt && (
+                    {isArchived || isExpired ? (
                       <div
-                        className={`absolute bottom-3 right-3 px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[11px] font-semibold backdrop-blur-md border ${
-                          isExpired ? "bg-rose-500 text-white border-rose-600" : "bg-white/90 text-[#1C1317] border-[#E8DCD5] shadow-xs"
-                        }`}
+                        className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[11px] font-semibold backdrop-blur-md border bg-rose-600 text-white border-rose-700 shadow-sm"
                       >
                         <Clock size={12} />
-                        {isExpired ? "Доступ закрито" : `До ${new Date(g.expiresAt).toLocaleDateString("uk-UA", { day: "numeric", month: "2-digit" })}`}
+                        {isArchived ? "Архів (30 днів)" : "Доступ закрито"}
                       </div>
-                    )}
+                    ) : g.expiresAt ? (
+                      <div
+                        className="absolute bottom-3 right-3 px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[11px] font-semibold backdrop-blur-md border bg-white/90 text-[#1C1317] border-[#E8DCD5] shadow-xs"
+                      >
+                        <Clock size={12} />
+                        До {new Date(g.expiresAt).toLocaleDateString("uk-UA", { day: "numeric", month: "2-digit" })}
+                      </div>
+                    ) : null}
                   </div>
 
                   {/* Info */}
@@ -251,9 +324,23 @@ export default function GalleriesDashboard() {
                     <h3 className="text-base font-bold text-[#1C1317] truncate mb-1" title={g.title}>
                       {g.title}
                     </h3>
-                    <p className="text-xs text-[#5C4E55] mb-4">
+                    <p className="text-xs text-[#5C4E55] mb-3">
                       {shootDate ? `${shootDate} • ` : ""}{g._count.photos} фото
                     </p>
+
+                    {/* Archived Alert if expired on Free */}
+                    {isArchived && (
+                      <div className="mb-3 p-2 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-800 flex items-center justify-between">
+                        <span className="font-medium">30 днів вийшли (Архів)</span>
+                        <button
+                          type="button"
+                          onClick={() => setIsUpgradeModalOpen(true)}
+                          className="font-bold underline text-rose-900 hover:text-rose-950 cursor-pointer"
+                        >
+                          Оновити
+                        </button>
+                      </div>
+                    )}
 
                     {/* Selection status */}
                     <div className="mb-2">
@@ -385,6 +472,16 @@ export default function GalleriesDashboard() {
           </div>
         </form>
       </Modal>
+
+      <UpgradeModal
+        isOpen={isUpgradeModalOpen}
+        onClose={() => setIsUpgradeModalOpen(false)}
+        title={galleries.length >= 5 ? "Ліміт 5 галерей вичерпано" : "Ліміт пам'яті вичерпано"}
+        description={galleries.length >= 5 
+          ? "На безкоштовному тарифі «Старт» доступно створення до 5 активних галерей. Для необмеженої кількості оновіть тариф до «Профі»."
+          : "Ви досягли максимального обсягу пам'яті для безкоштовного тарифу «Старт» (15 ГБ)."
+        }
+      />
     </div>
   );
 }

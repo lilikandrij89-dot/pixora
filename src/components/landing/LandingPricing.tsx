@@ -27,8 +27,9 @@ export default function LandingPricing({ initialUser }: LandingPricingProps) {
       fetch("/api/auth/me")
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
-          if (data?.user) {
-            setUser(data.user);
+          const u = data?.user || (data?.id ? data : null);
+          if (u) {
+            setUser(u);
           }
         })
         .catch(() => {});
@@ -57,7 +58,7 @@ export default function LandingPricing({ initialUser }: LandingPricingProps) {
           <div className="p-8 rounded-3xl bg-white border border-[#E8DCD5] shadow-sm flex flex-col justify-between">
             <div>
               <h3 className="text-xl font-serif font-bold text-[#1C1317] mb-2">Старт</h3>
-              <p className="text-xs text-[#7A6B72] mb-6">Для початківців та знайомства</p>
+              <p className="text-xs text-[#7A6B72] mb-6">Для початківців та знайомства з сервісом</p>
               <div className="mb-6">
                 <span className="text-4xl font-extrabold text-[#1C1317] font-mono">$0</span>
                 <span className="text-xs text-[#7A6B72]"> / назавжди</span>
@@ -66,19 +67,23 @@ export default function LandingPricing({ initialUser }: LandingPricingProps) {
               <ul className="space-y-3.5 text-xs text-[#2D141C]">
                 <li className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-[#5C1D2E]" />
-                  <span>5 ГБ надійного сховища</span>
+                  <span className="font-semibold text-[#1C1317]">15 ГБ хмарного сховища</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-[#5C1D2E]" />
-                  <span>До 3 активних галерей</span>
+                  <span>До 5 активних галерей</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-[#5C1D2E]" />
-                  <span>Відбір фото клієнтом</span>
+                  <span>Термін зберігання: 30 днів</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-[#5C1D2E]" />
-                  <span>Пряме завантаження ZIP</span>
+                  <span>Системний водяний знак Pixora</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Check className="w-4 h-4 text-[#5C1D2E]" />
+                  <span>Відбір знімків клієнтом</span>
                 </li>
               </ul>
             </div>
@@ -95,8 +100,8 @@ export default function LandingPricing({ initialUser }: LandingPricingProps) {
           {/* Pro Tier */}
           <div className="p-8 rounded-3xl bg-white border-2 border-[#5C1D2E] ring-4 ring-[#5C1D2E]/10 flex flex-col justify-between relative shadow-xl shadow-[#5C1D2E]/10">
             <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-              <span className="bg-[#5C1D2E] text-white text-[10px] uppercase font-bold tracking-widest px-3 py-1 rounded-full shadow-md">
-                Найпопулярніший
+              <span className="bg-[#5C1D2E] text-white text-[10px] uppercase font-bold tracking-widest px-3.5 py-1 rounded-full shadow-md flex items-center gap-1">
+                <Star className="w-3 h-3 text-amber-300 fill-amber-300" /> Хіт продажу
               </span>
             </div>
 
@@ -105,7 +110,7 @@ export default function LandingPricing({ initialUser }: LandingPricingProps) {
                 <span>Профі</span>
                 <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
               </h3>
-              <p className="text-xs text-[#7A6B72] mb-6">Для комерційних фотографів</p>
+              <p className="text-xs text-[#7A6B72] mb-6">Для професійних та комерційних фотографів</p>
               <div className="mb-6">
                 <span className="text-4xl font-extrabold text-[#1C1317] font-mono">$19</span>
                 <span className="text-xs text-[#7A6B72]"> / місяць</span>
@@ -114,19 +119,23 @@ export default function LandingPricing({ initialUser }: LandingPricingProps) {
               <ul className="space-y-3.5 text-xs text-[#2D141C]">
                 <li className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-[#5C1D2E]" />
-                  <span className="font-semibold text-[#1C1317]">100 ГБ швидкого хмарного сховища</span>
+                  <span className="font-semibold text-[#1C1317]">250 ГБ швидкого хмарного сховища</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-[#5C1D2E]" />
-                  <span>Необмежена кількість галерей</span>
+                  <span className="font-semibold text-[#1C1317]">Необмежена кількість галерей</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-[#5C1D2E]" />
-                  <span>Експорт відбору для Lightroom в 1 клік</span>
+                  <span className="font-semibold text-[#5C1D2E]">Експорт для Lightroom в 1 клік (.lrsmcol)</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-[#5C1D2E]" />
-                  <span>Захист водяними знаками та паролями</span>
+                  <span>Безстроковий доступ до галерей</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Check className="w-4 h-4 text-[#5C1D2E]" />
+                  <span>Захист паролем та PIN-кодом</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-[#5C1D2E]" />
@@ -146,20 +155,20 @@ export default function LandingPricing({ initialUser }: LandingPricingProps) {
                 ) : tier === "STUDIO" ? (
                   <Link href="/admin/billing">
                     <Button variant="outline" size="md" fullWidth>
-                      Входить у тариф Studio
+                      Входить у тариф Студія
                     </Button>
                   </Link>
                 ) : (
                   <Link href="/admin/billing?plan=PRO">
                     <Button variant="primary" size="md" fullWidth>
-                      Оновити до Pro
+                      Оновити до Профі
                     </Button>
                   </Link>
                 )
               ) : (
                 <Link href="/register?redirect=/admin/billing?plan=PRO">
                   <Button variant="primary" size="md" fullWidth>
-                    Підключити Pro
+                    Підключити Профі
                   </Button>
                 </Link>
               )}
@@ -173,7 +182,7 @@ export default function LandingPricing({ initialUser }: LandingPricingProps) {
                 <span>Студія</span>
                 <Zap className="w-4 h-4 text-[#5C1D2E]" />
               </h3>
-              <p className="text-xs text-[#7A6B72] mb-6">Для продакшн-команд та студій</p>
+              <p className="text-xs text-[#7A6B72] mb-6">Для продакшн-команд та фотостудій</p>
               <div className="mb-6">
                 <span className="text-4xl font-extrabold text-[#1C1317] font-mono">$39</span>
                 <span className="text-xs text-[#7A6B72]"> / місяць</span>
@@ -182,19 +191,23 @@ export default function LandingPricing({ initialUser }: LandingPricingProps) {
               <ul className="space-y-3.5 text-xs text-[#2D141C]">
                 <li className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-[#5C1D2E]" />
-                  <span className="font-semibold text-[#1C1317]">1 ТБ ультрашвидкого сховища</span>
+                  <span className="font-semibold text-[#1C1317]">1 ТБ (1000 ГБ) ультрашвидкого сховища</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-[#5C1D2E]" />
-                  <span>Все, що є в тарифі Pro</span>
+                  <span>Все, що є в тарифі Профі</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-[#5C1D2E]" />
-                  <span>Повне видалення копірайту Pixora</span>
+                  <span className="font-semibold text-[#5C1D2E]">100% White-label (без копірайту Pixora)</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-[#5C1D2E]" />
-                  <span>Пріоритетне завантаження через CDN</span>
+                  <span>Підтримка власного домену</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Check className="w-4 h-4 text-[#5C1D2E]" />
+                  <span>Пріоритетна віддача через CDN</span>
                 </li>
                 <li className="flex items-center gap-2.5">
                   <Check className="w-4 h-4 text-[#5C1D2E]" />
@@ -208,20 +221,20 @@ export default function LandingPricing({ initialUser }: LandingPricingProps) {
                 tier === "STUDIO" ? (
                   <Link href="/admin/billing">
                     <Button variant="outline" size="md" fullWidth>
-                      Ваш план (Studio Активний)
+                      Ваш план (Студія Активна)
                     </Button>
                   </Link>
                 ) : (
                   <Link href="/admin/billing?plan=STUDIO">
                     <Button variant="primary" size="md" fullWidth>
-                      Оновити до Studio
+                      Оновити до Студії
                     </Button>
                   </Link>
                 )
               ) : (
                 <Link href="/register?redirect=/admin/billing?plan=STUDIO">
                   <Button variant="secondary" size="md" fullWidth>
-                    Підключити Studio
+                    Підключити Студію
                   </Button>
                 </Link>
               )}

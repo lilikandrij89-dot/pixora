@@ -46,6 +46,9 @@ export async function GET(
       select: {
         id: true,
         title: true,
+        status: true,
+        createdAt: true,
+        expiresAt: true,
         allowDownload: true,
         user: { select: { subscriptionTier: true } }
       }
@@ -55,8 +58,21 @@ export async function GET(
       return NextResponse.json({ error: "Галерею не знайдено" }, { status: 404 });
     }
 
+    const isFree = gallery.user.subscriptionTier === "FREE";
+    const isExpired = 
+      gallery.status === "ARCHIVED" ||
+      (gallery.expiresAt ? new Date() > new Date(gallery.expiresAt) : false) ||
+      (isFree && (Date.now() - new Date(gallery.createdAt).getTime()) > 30 * 24 * 60 * 60 * 1000);
+
+    if (isExpired) {
+      return NextResponse.json({ 
+        error: "Термін зберігання галереї вичерпано (30 днів на тарифі «Старт»). Скачування призупинено до оновлення тарифу фотографом.",
+        code: "GALLERY_EXPIRED"
+      }, { status: 403 });
+    }
+
     if (!gallery.allowDownload) {
-      return NextResponse.json({ error: "Завантаження заборонено" }, { status: 403 });
+      return NextResponse.json({ error: "Завантаження заборонено фотографом" }, { status: 403 });
     }
 
     const { getTierFeatures } = await import("@/lib/tier-limits");

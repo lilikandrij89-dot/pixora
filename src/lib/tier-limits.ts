@@ -1,42 +1,78 @@
 export type SubscriptionTier = "FREE" | "PRO" | "STUDIO";
 
 export interface TierFeatures {
+  name: string;
+  priceMonthly: number;
   storageLimitBytes: number;
+  storageGb: number;
+  storageLimitGb: number;
   maxGalleries: number | null; // null = безліміт
-  canCustomWatermark: boolean;
-  canRemoveBranding: boolean;
-  canOriginalDownload: boolean;
-  priorityZip: boolean;
-  customDomain: boolean;
+  galleryLifetimeDays: number | null; // null = безстроково, 30 для Free
+  mandatorySystemWatermark: boolean; // Обов'язковий водяний знак Pixora
+  canCustomWatermark: boolean; // Можливість вимкнути або налаштувати власний
+  canLightroomExport: boolean; // 1-клік експорт для Adobe Lightroom
+  canPasswordProtect: boolean; // Захист паролем / PIN
+  canCustomBranding: boolean; // Власний логотип та контакти фотографа
+  canRemoveBranding: boolean; // Повне видалення копірайтів Pixora (White-label)
+  customDomain: boolean; // Підтримка кастомного домену
+  priorityCdn: boolean; // Пріоритетна віддача через CDN
+  canOriginalDownload: boolean; // Скачування оригіналів
 }
 
 export const TIER_CONFIG: Record<SubscriptionTier, TierFeatures> = {
   FREE: {
-    storageLimitBytes: 5 * 1024 * 1024 * 1024, // 5 GB
-    maxGalleries: 3,
+    name: "Старт",
+    priceMonthly: 0,
+    storageLimitBytes: 15 * 1024 * 1024 * 1024, // 15 GB
+    storageGb: 15,
+    storageLimitGb: 15,
+    maxGalleries: 5, // До 5 активних галерей
+    galleryLifetimeDays: 30, // 30 днів термін життя галереї
+    mandatorySystemWatermark: true, // Системний водяний знак Pixora на прев'ю
     canCustomWatermark: false,
+    canLightroomExport: false,
+    canPasswordProtect: false,
+    canCustomBranding: false,
     canRemoveBranding: false,
-    canOriginalDownload: false,
-    priorityZip: true,
     customDomain: false,
+    priorityCdn: false,
+    canOriginalDownload: false,
   },
   PRO: {
-    storageLimitBytes: 100 * 1024 * 1024 * 1024, // 100 GB
-    maxGalleries: null,
+    name: "Профі",
+    priceMonthly: 19,
+    storageLimitBytes: 250 * 1024 * 1024 * 1024, // 250 GB
+    storageGb: 250,
+    storageLimitGb: 250,
+    maxGalleries: null, // Необмежено
+    galleryLifetimeDays: null, // Безстроково
+    mandatorySystemWatermark: false,
     canCustomWatermark: true,
-    canRemoveBranding: true,
-    canOriginalDownload: true,
-    priorityZip: true,
+    canLightroomExport: true, // Кілер-фіча
+    canPasswordProtect: true,
+    canCustomBranding: true,
+    canRemoveBranding: false,
     customDomain: false,
+    priorityCdn: true,
+    canOriginalDownload: true,
   },
   STUDIO: {
+    name: "Студія",
+    priceMonthly: 39,
     storageLimitBytes: 1024 * 1024 * 1024 * 1024, // 1 TB
-    maxGalleries: null,
+    storageGb: 1024,
+    storageLimitGb: 1024,
+    maxGalleries: null, // Необмежено
+    galleryLifetimeDays: null, // Безстроково
+    mandatorySystemWatermark: false,
     canCustomWatermark: true,
-    canRemoveBranding: true,
+    canLightroomExport: true,
+    canPasswordProtect: true,
+    canCustomBranding: true,
+    canRemoveBranding: true, // 100% White-label
+    customDomain: true, // Кастомний домен
+    priorityCdn: true,
     canOriginalDownload: true,
-    priorityZip: true,
-    customDomain: true,
   },
 };
 

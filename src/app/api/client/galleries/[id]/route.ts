@@ -28,6 +28,8 @@ export async function GET(
       select: {
         id: true,
         title: true,
+        status: true,
+        createdAt: true,
         clientName: true,
         shootDate: true,
         allowDownload: true,
@@ -83,24 +85,43 @@ export async function GET(
       req: _request,
     });
 
-    const isExpired = gallery.expiresAt ? new Date() > new Date(gallery.expiresAt) : false;
+    const isFree = gallery.user.subscriptionTier === "FREE";
+    const isExpired = 
+      gallery.status === "ARCHIVED" ||
+      (gallery.expiresAt ? new Date() > new Date(gallery.expiresAt) : false) ||
+      (isFree && (Date.now() - new Date(gallery.createdAt).getTime()) > 30 * 24 * 60 * 60 * 1000);
+
     const coverUrl = gallery.photos[0]
       ? getPublicUrl(gallery.photos[0].previewKey) ??
         (await getPresignedViewUrl(gallery.photos[0].previewKey).catch(() => null))
       : null;
 
+    const photographerInfo = {
+      name: gallery.user.name,
+      studioName: gallery.user.studioName,
+      avatarUrl: gallery.user.avatarUrl,
+      logoUrl: gallery.user.logoUrl,
+      phone: gallery.user.phone,
+      instagram: gallery.user.instagram,
+      telegram: gallery.user.telegram,
+      website: gallery.user.website,
+      customFooter: gallery.user.customFooter,
+      subscriptionTier: gallery.user.subscriptionTier,
+    };
+
     if (isExpired) {
       return NextResponse.json({
-      id: gallery.id,
+        id: gallery.id,
         title: gallery.title,
         coverUrl,
         isExpired: true,
         expiresAt: gallery.expiresAt,
+        photographer: photographerInfo,
         photos: [],
         sections: [],
-    }, {
-      headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" }
-    });
+      }, {
+        headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" }
+      });
     }
 
 
@@ -144,17 +165,7 @@ export async function GET(
       coverUrl: finalCoverUrl,
       isExpired: false,
       expiresAt: gallery.expiresAt,
-      photographer: {
-        name: gallery.user.name,
-        studioName: gallery.user.studioName,
-        avatarUrl: gallery.user.avatarUrl,
-        logoUrl: gallery.user.logoUrl,
-        phone: gallery.user.phone,
-        instagram: gallery.user.instagram,
-        telegram: gallery.user.telegram,
-        website: gallery.user.website,
-        customFooter: gallery.user.customFooter,
-      },
+      photographer: photographerInfo,
       sections: gallery.sections,
       photos: photosWithUrls,
       totalPhotos: photosWithUrls.length,

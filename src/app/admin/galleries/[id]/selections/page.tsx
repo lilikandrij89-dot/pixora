@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, use } from "react";
-import { ArrowLeft, Copy, Download, MessageSquare, Image as ImageIcon, Loader2, Eye, Check, Sparkles, X } from "lucide-react";
+import { ArrowLeft, Copy, Download, MessageSquare, Image as ImageIcon, Loader2, Eye, Check, Sparkles, X, Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
@@ -17,6 +17,7 @@ export default function SelectionsPage({ params }: { params: Promise<{ id: strin
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [fullscreenPhoto, setFullscreenPhoto] = useState<string | null>(null);
+  const [exportingId, setExportingId] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -36,7 +37,36 @@ export default function SelectionsPage({ params }: { params: Promise<{ id: strin
     fetchData();
   }, [id, router]);
 
+  const handleDownloadLrsmcol = async (selId: string, clientName: string) => {
+    setExportingId(selId);
+    try {
+      const res = await fetch(`/api/admin/galleries/${id}/selections/${selId}/export?format=lrsmcol`);
+      if (res.status === 403) {
+        showToast("Експорт для Lightroom доступний на тарифах Профі та Студія", "error");
+        router.push("/admin/billing?plan=PRO");
+        return;
+      }
+      if (!res.ok) throw new Error("Помилка експорту");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Pixora_${clientName || "Selection"}.lrsmcol`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Smart Collection для Lightroom (.lrsmcol) завантажено!", "success");
+    } catch (e) {
+      console.error(e);
+      showToast("Не вдалося завантажити файл експорту", "error");
+    } finally {
+      setExportingId(null);
+    }
+  };
+
   const handleCopyFilenames = (photos: any[], selId: string) => {
+    if (!data?.canLightroomExport) {
+      showToast("Копіювання рядка для Lightroom розблоковано. Для файлу .lrsmcol оновіть тариф до Профі.", "info");
+    }
     const filenames = photos.map(p => p.originalName).join(", ");
     navigator.clipboard.writeText(filenames);
     setCopiedId(selId);
@@ -112,6 +142,29 @@ export default function SelectionsPage({ params }: { params: Promise<{ id: strin
         </div>
       </div>
 
+      {/* Lightroom Upsell Banner for Free Tier */}
+      {data && !data.canLightroomExport && (
+        <div className="p-6 sm:p-7 rounded-3xl bg-gradient-to-r from-amber-50/70 via-white to-rose-50/40 border-2 border-[#5C1D2E]/20 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-6 relative overflow-hidden">
+          <div className="space-y-1.5 max-w-2xl">
+            <div className="flex items-center gap-2">
+              <Badge variant="wine" size="sm">Хіт тарифів Профі та Студія</Badge>
+              <span className="text-[11px] font-bold text-[#5C1D2E] uppercase tracking-wider">Кілер-фіча</span>
+            </div>
+            <h3 className="text-lg font-serif font-bold text-[#1C1317]">
+              ⚡ Експорт відбору для Adobe Lightroom в 1 клік
+            </h3>
+            <p className="text-xs text-[#5C4E55] leading-relaxed">
+              Забудьте про ручний пошук файлів! Тарифи «Профі» та «Студія» дозволяють в 1 клік завантажити Smart Collection (.lrsmcol) або скопіювати рядок бібліотечного фільтра, відкриваючи всі обрані клієнтом кадри в Lightroom за секунду.
+            </p>
+          </div>
+          <Link href="/admin/billing?plan=PRO" className="shrink-0">
+            <Button variant="primary" size="md" leftIcon={<Sparkles className="w-4 h-4 text-amber-300" />}>
+              Оновити до Профі ($19/міс)
+            </Button>
+          </Link>
+        </div>
+      )}
+
       {selections.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-20 px-6 text-center border-2 border-dashed border-[#E8DCD5] rounded-3xl bg-white shadow-xs">
           <div className="w-16 h-16 bg-[#F5EFEB] rounded-2xl flex items-center justify-center mb-5 text-[#5C4E55] border border-[#E8DCD5]">
@@ -130,6 +183,7 @@ export default function SelectionsPage({ params }: { params: Promise<{ id: strin
             });
             const photos = selection.selectedPhotos || [];
             const isCopied = copiedId === selection.id;
+            const isExporting = exportingId === selection.id;
 
             return (
               <div key={selection.id} className="bg-white border border-[#E8DCD5] rounded-3xl overflow-hidden shadow-sm">
@@ -146,13 +200,38 @@ export default function SelectionsPage({ params }: { params: Promise<{ id: strin
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2.5">
+                      {data?.canLightroomExport ? (
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          loading={isExporting}
+                          leftIcon={<Sparkles className="w-4 h-4 text-amber-300" />}
+                          onClick={() => handleDownloadLrsmcol(selection.id, selection.clientName)}
+                        >
+                          Lightroom .lrsmcol (1 клік)
+                        </Button>
+                      ) : (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="border-[#5C1D2E]/30 text-[#5C1D2E] hover:bg-[#5C1D2E]/5"
+                          leftIcon={<Lock className="w-4 h-4 text-[#5C1D2E]" />}
+                          onClick={() => {
+                            showToast("Експорт Smart Collection (.lrsmcol) доступний у тарифах Профі та Студія", "error");
+                            router.push("/admin/billing?plan=PRO");
+                          }}
+                        >
+                          Lightroom .lrsmcol 🔒
+                        </Button>
+                      )}
+
                       <Button
                         variant="secondary"
                         size="sm"
                         leftIcon={<Download className="w-4 h-4" />}
                         onClick={() => handleDownloadTxt(photos, selection.clientName)}
                       >
-                        Завантажити .txt
+                        .txt
                       </Button>
                       <Button
                         variant="secondary"
@@ -160,7 +239,7 @@ export default function SelectionsPage({ params }: { params: Promise<{ id: strin
                         leftIcon={<Download className="w-4 h-4" />}
                         onClick={() => handleDownloadCsv(photos, selection.clientName, dateStr)}
                       >
-                        Завантажити .csv
+                        .csv
                       </Button>
                     </div>
                   </div>

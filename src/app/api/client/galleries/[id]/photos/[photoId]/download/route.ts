@@ -18,6 +18,8 @@ export async function GET(
       where: isUuid ? { id: tokenOrId } : { accessToken: tokenOrId },
       select: {
         id: true,
+        status: true,
+        createdAt: true,
         allowDownload: true,
         expiresAt: true,
         user: { select: { subscriptionTier: true } }
@@ -28,10 +30,16 @@ export async function GET(
       throw ApiError.notFound("Галерея не найдена или доступ ограничен");
     }
 
-    if (gallery.expiresAt && new Date() > new Date(gallery.expiresAt)) {
+    const isFree = gallery.user.subscriptionTier === "FREE";
+    const isExpired = 
+      gallery.status === "ARCHIVED" ||
+      (gallery.expiresAt ? new Date() > new Date(gallery.expiresAt) : false) ||
+      (isFree && (Date.now() - new Date(gallery.createdAt).getTime()) > 30 * 24 * 60 * 60 * 1000);
+
+    if (isExpired) {
       return NextResponse.json(
-        { error: "Срок действия галереи истёк. Скачивание недоступно." },
-        { status: 410 }
+        { error: "Термін дії галереї вичерпано. Скачування недоступне." },
+        { status: 403 }
       );
     }
 

@@ -1,13 +1,20 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Image as ImageIcon, Settings, CreditCard, LogOut } from "lucide-react";
+import { Image as ImageIcon, Settings, CreditCard, LogOut, Database } from "lucide-react";
 import { getServerUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import { getTierFeatures } from "@/lib/tier-limits";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const user = await getServerUser();
   if (!user) redirect("/login");
+
+  const tierFeatures = getTierFeatures(user.subscriptionTier);
+  const usedGb = (Number(user.storageUsedBytes || 0) / (1024 * 1024 * 1024)).toFixed(1);
+  const limitGb = tierFeatures.storageLimitGb;
+  const isFree = user.subscriptionTier === "FREE";
+  const planLabel = isFree ? "Старт" : user.subscriptionTier === "PRO" ? "Профі" : "Студія";
 
   return (
     <div className="min-h-screen bg-[#FAF8F5] flex flex-col font-sans text-[#1C1317] selection:bg-[#5C1D2E]/20 selection:text-[#5C1D2E]">
@@ -49,6 +56,19 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
 
           <div className="flex items-center gap-3">
+            {/* Live Storage Pill */}
+            <Link
+              href="/admin/billing"
+              className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#FAF8F5] hover:bg-[#F5EFEB] border border-[#E8DCD5] text-xs font-semibold text-[#1C1317] transition-all group shadow-2xs"
+              title="Керувати тарифом та хмарним сховищем"
+            >
+              <Database className="w-3.5 h-3.5 text-[#5C1D2E]" />
+              <span className="font-mono">{usedGb} / {limitGb} ГБ</span>
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#5C1D2E]/10 text-[#5C1D2E] group-hover:bg-[#5C1D2E] group-hover:text-white transition-colors">
+                {planLabel}
+              </span>
+            </Link>
+
             {/* User Profile Pill */}
             <Link
               href="/admin/settings"

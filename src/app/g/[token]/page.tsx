@@ -1294,12 +1294,14 @@ export default function ClientGalleryPage() {
             )}
           </div>
 
-          {/* Powered by Pixora pill */}
-          <div className="pt-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E8DCD5] text-[10px] font-semibold text-[#7A6B72] tracking-wider uppercase shadow-2xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#5C1D2E]" /> Powered by Pixora
-            </span>
-          </div>
+          {/* Powered by Pixora pill (hidden on Studio 100% white-label tier) */}
+          {data.photographer.subscriptionTier !== "STUDIO" && (
+            <div className="pt-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E8DCD5] text-[10px] font-semibold text-[#7A6B72] tracking-wider uppercase shadow-2xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#5C1D2E]" /> Powered by Pixora
+              </span>
+            </div>
+          )}
         </div>
       </footer>
 

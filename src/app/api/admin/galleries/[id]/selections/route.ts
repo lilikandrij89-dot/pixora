@@ -17,7 +17,9 @@ export async function GET(
     const { id: galleryId } = await params;
 
     // Проверка авторизации и владения галереей
-    const { gallery } = await requireGalleryOwner(request, galleryId);
+    const { user, gallery } = await requireGalleryOwner(request, galleryId);
+    const { getTierFeatures } = await import("@/lib/tier-limits");
+    const tierFeatures = getTierFeatures(user.subscriptionTier);
 
     const selections = await prisma.gallerySelection.findMany({
       where: { galleryId },
@@ -51,6 +53,8 @@ export async function GET(
     return NextResponse.json({
       success: true,
       galleryTitle: gallery.title,
+      subscriptionTier: user.subscriptionTier,
+      canLightroomExport: tierFeatures.canLightroomExport,
       selections: selections.map((s) => ({
         ...s,
         photoCount: Array.isArray(s.photoIds) ? s.photoIds.length : 0,

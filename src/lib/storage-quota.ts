@@ -8,8 +8,8 @@ import { ApiError } from "@/lib/api-error";
 
 /** Лимиты хранилища по тарифам в байтах (синхронизировано со Stripe webhook) */
 export const STORAGE_LIMITS_BYTES = {
-  FREE:   5    * 1024 * 1024 * 1024,  //   5 GB
-  PRO:    100  * 1024 * 1024 * 1024,  // 100 GB
+  FREE:   15   * 1024 * 1024 * 1024,  //  15 GB
+  PRO:    250  * 1024 * 1024 * 1024,  // 250 GB
   STUDIO: 1024 * 1024 * 1024 * 1024, //   1 TB
 } as const satisfies Record<string, number>;
 
@@ -245,8 +245,15 @@ export async function getUserStorageStats(userId: string): Promise<{ usedBytes: 
 export async function canUploadFile(userId: string, incomingSizeBytes: number): Promise<boolean> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { storageUsedBytes: true, storageLimitBytes: true }
+    select: { storageUsedBytes: true, storageLimitBytes: true, subscriptionTier: true, subscriptionStatus: true }
   });
   if (!user) return false;
-  return user.storageUsedBytes + BigInt(incomingSizeBytes) <= user.storageLimitBytes;
+  const { getTierFeatures } = await import("@/lib/tier-limits");
+  const isSubscriptionActive =
+    user.subscriptionTier === "FREE" ||
+    user.subscriptionStatus === "ACTIVE" ||
+    user.subscriptionStatus === "TRIALING";
+  const tierFeatures = getTierFeatures(isSubscriptionActive ? user.subscriptionTier : "FREE");
+  const effectiveLimit = BigInt(tierFeatures.storageLimitBytes);
+  return user.storageUsedBytes + BigInt(incomingSizeBytes) <= effectiveLimit;
 }

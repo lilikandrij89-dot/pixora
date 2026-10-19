@@ -11,6 +11,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       return NextResponse.json({ error: "Не авторизован" }, { status: 401 });
     }
 
+    const { getTierFeatures } = await import("@/lib/tier-limits");
+    const tierFeatures = getTierFeatures(user.subscriptionTier);
+
     return NextResponse.json({
       id: user.id,
       email: user.email,
@@ -22,7 +25,17 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       subscriptionTier: user.subscriptionTier,
       subscriptionStatus: user.subscriptionStatus,
       storageUsedBytes: user.storageUsedBytes ? Number(user.storageUsedBytes) : 0,
-      storageLimitBytes: user.storageLimitBytes ? Number(user.storageLimitBytes) : 5368709120,
+      storageLimitBytes: user.storageLimitBytes ? Number(user.storageLimitBytes) : tierFeatures.storageLimitBytes,
+      tierFeatures: {
+        name: tierFeatures.name,
+        priceMonthly: tierFeatures.priceMonthly,
+        storageLimitGb: tierFeatures.storageLimitGb,
+        maxGalleries: tierFeatures.maxGalleries,
+        galleryLifetimeDays: tierFeatures.galleryLifetimeDays,
+        canLightroomExport: tierFeatures.canLightroomExport,
+        mandatorySystemWatermark: tierFeatures.mandatorySystemWatermark,
+        canRemoveBranding: tierFeatures.canRemoveBranding,
+      }
     });
   } catch (error) {
     return handleApiError(error);

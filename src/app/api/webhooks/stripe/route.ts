@@ -9,8 +9,8 @@ import { stripe, mapStripeStatus } from "@/lib/stripe";
 // ─────────────────────────────────────────────────────────────────────────────
 
 const STORAGE_LIMITS = {
-  FREE:   BigInt(5    * 1024 * 1024 * 1024),        //   5 GB
-  PRO:    BigInt(100  * 1024 * 1024 * 1024),        // 100 GB
+  FREE:   BigInt(15   * 1024 * 1024 * 1024),        //  15 GB
+  PRO:    BigInt(250  * 1024 * 1024 * 1024),        // 250 GB
   STUDIO: BigInt(1024 * 1024 * 1024 * 1024),        //   1 TB
 } as const satisfies Record<string, bigint>;
 

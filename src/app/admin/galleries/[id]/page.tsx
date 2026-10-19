@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
+import { UpgradeModal } from "@/components/admin/UpgradeModal";
 
 export default function GalleryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -16,6 +17,7 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
 
   const [gallery, setGallery] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   
   // Settings Form State
   const [watermarkEnabled, setWatermarkEnabled] = useState(false);
@@ -154,8 +156,11 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
 
       await fetchGallery();
       showToast("Фотографії успішно завантажено!", "success");
-    } catch (err) {
+    } catch (err: any) {
       console.error("Upload error:", err);
+      if (err?.message === "QUOTA_EXCEEDED") {
+        setIsUpgradeModalOpen(true);
+      }
     } finally {
       setIsUploading(false);
       setUploadProgress(0);
@@ -680,6 +685,11 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
           </div>
         </div>
       </div>
+
+      <UpgradeModal
+        isOpen={isUpgradeModalOpen}
+        onClose={() => setIsUpgradeModalOpen(false)}
+      />
     </div>
   );
 }
