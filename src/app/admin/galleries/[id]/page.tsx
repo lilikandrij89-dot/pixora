@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, use, useRef } from "react";
-import { ArrowLeft, Link as LinkIcon, Eye, Trash2, Download, Settings, Loader2, Image as ImageIcon, Lock, Droplets, Clock, Plus, X, Check, Users, Sparkles } from "lucide-react";
+import { ArrowLeft, Link as LinkIcon, Eye, Trash2, Download, Settings, Loader2, Image as ImageIcon, Lock, Droplets, Clock, Plus, X, Check, Users, Sparkles, Globe } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
 import { useToast } from "@/components/ui/Toast";
 import { UpgradeModal } from "@/components/admin/UpgradeModal";
+import { slugify } from "@/lib/slugs";
 
 export default function GalleryPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -20,6 +21,7 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState(false);
   
   // Settings Form State
+  const [slug, setSlug] = useState("");
   const [watermarkEnabled, setWatermarkEnabled] = useState(false);
   const [watermarkText, setWatermarkText] = useState("");
   const [watermarkOpacity, setWatermarkOpacity] = useState(35);
@@ -177,6 +179,7 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
       if (res.ok) {
         const data = await res.json();
         setGallery(data);
+        setSlug(data.slug || "");
         setWatermarkEnabled(data.watermarkEnabled);
         setWatermarkText(data.watermarkText || "");
         setWatermarkOpacity(data.watermarkOpacity ?? 35);
@@ -205,9 +208,11 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
 
   const handleCopyLink = () => {
     if (!gallery) return;
-    const url = `${window.location.origin}/g/${gallery.accessToken}`;
+    const url = (gallery.slug && gallery.user?.handle)
+      ? `${window.location.origin}/${gallery.user.handle}/${gallery.slug}`
+      : `${window.location.origin}/g/${gallery.accessToken}`;
     navigator.clipboard.writeText(url);
-    showToast("Посилання на галерею скопійовано!", "success");
+    showToast(gallery.slug && gallery.user?.handle ? "Персональне посилання скопійовано!" : "Посилання на галерею скопійовано!", "success");
   };
 
   const handleDeleteGallery = async () => {
@@ -258,6 +263,7 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          slug: slug.trim() ? slug.trim() : null,
           maxSelectionCount: selectionLimit,
           watermarkEnabled,
           watermarkText: watermarkText || null,
@@ -376,7 +382,7 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
             Скопіювати лінк
           </Button>
 
-          <a href={`/g/${gallery.accessToken}`} target="_blank" rel="noreferrer">
+          <a href={gallery.slug && gallery.user?.handle ? `/${gallery.user.handle}/${gallery.slug}` : `/g/${gallery.accessToken}`} target="_blank" rel="noreferrer">
             <Button
               variant="outline"
               size="md"
@@ -587,6 +593,53 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
             </h2>
 
             <form onSubmit={handleSaveSettings} className="space-y-6">
+              {/* URL Slug Setting */}
+              <div>
+                <label className="block text-xs font-semibold text-[#1C1317] mb-1.5 flex items-center justify-between">
+                  <span className="flex items-center gap-2">
+                    <Globe className="w-4 h-4 text-[#5C1D2E]" /> Персональна адреса (URL slug)
+                  </span>
+                  {gallery.user?.subscriptionTier === "FREE" && (
+                    <span className="text-[10px] bg-[#EAE2DC] text-[#5C4E55] px-2 py-0.5 rounded-full font-semibold">
+                      Тарифи Профі/Студія
+                    </span>
+                  )}
+                </label>
+
+                {gallery.user?.subscriptionTier !== "FREE" ? (
+                  <div className="space-y-1.5">
+                    <div className="flex items-center rounded-xl bg-[#FCFAF8] border border-[#E8DCD5] focus-within:border-[#5C1D2E] focus-within:ring-2 focus-within:ring-[#5C1D2E]/20 overflow-hidden text-xs">
+                      <span className="pl-3 pr-1 text-[#7A6B72] font-mono select-none">
+                        /{gallery.user?.handle || "username"}/
+                      </span>
+                      <input
+                        type="text"
+                        value={slug}
+                        onChange={(e) => setSlug(slugify(e.target.value))}
+                        placeholder="wedding-2026"
+                        className="flex-1 bg-transparent py-2.5 pr-3 text-xs text-[#1C1317] font-mono placeholder:text-[#9E8E95] focus:outline-none"
+                      />
+                    </div>
+                    <p className="text-[11px] text-[#5C4E55]">
+                      Адреса: <strong className="text-[#5C1D2E] font-mono">pixora.com/{gallery.user?.handle || "username"}/{slug || "..."}</strong>
+                    </p>
+                  </div>
+                ) : (
+                  <div className="p-3 rounded-xl bg-[#FCFAF8] border border-[#E8DCD5] space-y-1.5">
+                    <p className="text-xs text-[#5C4E55] leading-relaxed">
+                      Персональні красиві посилання доступні на тарифах <strong>«Профі»</strong> та <strong>«Студія»</strong>. На «Старт» діє технічне посилання.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setIsUpgradeModalOpen(true)}
+                      className="text-xs font-semibold text-[#5C1D2E] hover:underline cursor-pointer"
+                    >
+                      Оновити тариф →
+                    </button>
+                  </div>
+                )}
+              </div>
+
               <div>
                 <label className="block text-xs font-semibold text-[#1C1317] mb-2 flex items-center gap-2">
                   <Clock className="w-4 h-4 text-[#5C1D2E]" /> Термін доступу (днів від сьогодні)

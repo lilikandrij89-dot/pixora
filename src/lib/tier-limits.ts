@@ -17,6 +17,8 @@ export interface TierFeatures {
   customDomain: boolean; // Підтримка кастомного домену
   priorityCdn: boolean; // Пріоритетна віддача через CDN
   canOriginalDownload: boolean; // Скачування оригіналів
+  canCustomHandle: boolean; // Персональне ім'я / посилання на портфоліо (/ivanov)
+  canCustomSlug: boolean; // Красиві персональні URL галерей (/ivanov/slug)
 }
 
 export const TIER_CONFIG: Record<SubscriptionTier, TierFeatures> = {
@@ -37,6 +39,8 @@ export const TIER_CONFIG: Record<SubscriptionTier, TierFeatures> = {
     customDomain: false,
     priorityCdn: false,
     canOriginalDownload: false,
+    canCustomHandle: false,
+    canCustomSlug: false,
   },
   PRO: {
     name: "Профі",
@@ -55,6 +59,8 @@ export const TIER_CONFIG: Record<SubscriptionTier, TierFeatures> = {
     customDomain: false,
     priorityCdn: true,
     canOriginalDownload: true,
+    canCustomHandle: true,
+    canCustomSlug: true,
   },
   STUDIO: {
     name: "Студія",
@@ -73,6 +79,8 @@ export const TIER_CONFIG: Record<SubscriptionTier, TierFeatures> = {
     customDomain: true, // Кастомний домен
     priorityCdn: true,
     canOriginalDownload: true,
+    canCustomHandle: true,
+    canCustomSlug: true,
   },
 };
 

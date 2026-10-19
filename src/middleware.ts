@@ -127,9 +127,30 @@ export async function middleware(req: NextRequest) {
     }
   }
 
+  // 7. Subdomain Multi-tenancy (наприклад: ivanov.pixora.com або ivanov.localhost:3000)
+  const host = req.headers.get("host") || "";
+  const hostname = host.split(":")[0].toLowerCase();
+  const isCustomSubdomain =
+    (hostname.endsWith(".pixora.com") && !hostname.startsWith("www.") && !hostname.startsWith("api.") && !hostname.startsWith("admin.") && !hostname.startsWith("app.")) ||
+    (hostname.endsWith(".localhost") && !hostname.startsWith("www.") && !hostname.startsWith("api."));
+
+  if (isCustomSubdomain && !isApi && !pathname.startsWith("/admin") && !pathname.startsWith("/login") && !pathname.startsWith("/register")) {
+    const subdomain = hostname.split(".")[0];
+    if (subdomain && subdomain !== "pixora" && subdomain !== "localhost") {
+      const url = req.nextUrl.clone();
+      url.pathname = `/${subdomain}${pathname === "/" ? "" : pathname}`;
+      return applyCors(NextResponse.rewrite(url), origin);
+    }
+  }
+
   return applyCors(NextResponse.next(), origin);
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/:path*", "/login", "/register"],
+  matcher: [
+    /*
+     * Match all request paths except static assets:
+     */
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js)$).*)",
+  ],
 };

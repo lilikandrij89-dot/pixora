@@ -50,6 +50,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         clientName: true,
         shootDate: true,
         accessToken: true,
+        slug: true,
         mode: true,
         status: true,
         expiresAt: true,
@@ -162,12 +163,27 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ? true
       : (data.watermarkEnabled ?? false);
 
+    // Персональний slug для тарифів Профі та Студія
+    let finalSlug: string | null = null;
+    if (tierFeatures.canCustomSlug) {
+      const { slugify } = await import("@/lib/slugs");
+      const baseSlug = slugify(data.slug || data.title) || nanoid(8).toLowerCase();
+      let candidateSlug = baseSlug;
+      let counter = 1;
+      while (await prisma.gallery.findFirst({ where: { userId: user.id, slug: candidateSlug }, select: { id: true } })) {
+        candidateSlug = `${baseSlug}-${counter}`;
+        counter++;
+      }
+      finalSlug = candidateSlug;
+    }
+
     const accessToken = nanoid(12);
 
     const gallery = await prisma.gallery.create({
       data: {
         userId: user.id,
         title: data.title,
+        slug: finalSlug,
         clientName: data.clientName ?? null,
         shootDate: data.shootDate ?? null,
         accessToken,

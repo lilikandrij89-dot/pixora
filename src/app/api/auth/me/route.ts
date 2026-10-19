@@ -21,6 +21,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       studioName: user.studioName,
       avatarUrl: user.avatarUrl,
       logoUrl: user.logoUrl,
+      handle: user.handle,
       createdAt: user.createdAt,
       subscriptionTier: user.subscriptionTier,
       subscriptionStatus: user.subscriptionStatus,
@@ -35,6 +36,8 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         canLightroomExport: tierFeatures.canLightroomExport,
         mandatorySystemWatermark: tierFeatures.mandatorySystemWatermark,
         canRemoveBranding: tierFeatures.canRemoveBranding,
+        canCustomHandle: tierFeatures.canCustomHandle,
+        canCustomSlug: tierFeatures.canCustomSlug,
       }
     });
   } catch (error) {

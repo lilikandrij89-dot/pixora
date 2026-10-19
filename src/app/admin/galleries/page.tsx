@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, Image as ImageIcon, Droplets, Clock, Link as LinkIcon, Eye, Download, Settings, Loader2, Sparkles, CheckCircle2, Copy, Database, AlertCircle } from "lucide-react";
+import { Plus, Image as ImageIcon, Droplets, Clock, Link as LinkIcon, Eye, Download, Settings, Loader2, Sparkles, CheckCircle2, Copy, Database, AlertCircle, Lock, Globe } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -11,10 +11,12 @@ import { Input } from "@/components/ui/Input";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { useToast } from "@/components/ui/Toast";
 import { UpgradeModal } from "@/components/admin/UpgradeModal";
+import { slugify } from "@/lib/slugs";
 
 interface GallerySummary {
   id: string;
   title: string;
+  slug?: string | null;
   clientName: string | null;
   shootDate: string | null;
   accessToken: string;
@@ -48,6 +50,8 @@ export default function GalleriesDashboard() {
 
   // Modal State
   const [title, setTitle] = useState("");
+  const [slug, setSlug] = useState("");
+  const [slugEdited, setSlugEdited] = useState(false);
   const [expiresDays, setExpiresDays] = useState("30");
   const [maxSelectionCount, setMaxSelectionCount] = useState("");
   const [watermark, setWatermark] = useState(true);
@@ -80,8 +84,17 @@ export default function GalleriesDashboard() {
     fetchData();
   }, []);
 
-  const handleCopyLink = (accessToken: string) => {
-    const url = `${window.location.origin}/g/${accessToken}`;
+  const handleTitleChange = (val: string) => {
+    setTitle(val);
+    if (!slugEdited) {
+      setSlug(slugify(val));
+    }
+  };
+
+  const handleCopyLink = (g: GallerySummary) => {
+    const url = (g.slug && user?.handle)
+      ? `${window.location.origin}/${user.handle}/${g.slug}`
+      : `${window.location.origin}/g/${g.accessToken}`;
     navigator.clipboard.writeText(url);
     showToast("Посилання на галерею скопійовано!", "success");
   };
@@ -102,6 +115,7 @@ export default function GalleriesDashboard() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           title,
+          slug: slug.trim() ? slug.trim() : undefined,
           maxSelectionCount: selectionLimit,
           expiresAt,
           watermarkEnabled: watermark,
@@ -111,6 +125,8 @@ export default function GalleriesDashboard() {
       if (res.ok) {
         setIsModalOpen(false);
         setTitle("");
+        setSlug("");
+        setSlugEdited(false);
         setExpiresDays("30");
         setMaxSelectionCount("");
         fetchData();
@@ -342,6 +358,16 @@ export default function GalleriesDashboard() {
                       </div>
                     )}
 
+                    {/* Personalized slug pill if available */}
+                    {g.slug && user?.handle && (
+                      <div className="mb-2">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#5C1D2E]/5 border border-[#5C1D2E]/20 text-[11px] font-mono text-[#5C1D2E] truncate max-w-full">
+                          <Globe className="w-3 h-3 shrink-0" />
+                          /{user.handle}/{g.slug}
+                        </span>
+                      </div>
+                    )}
+
                     {/* Selection status */}
                     <div className="mb-2">
                       {hasSelection ? (
@@ -361,15 +387,15 @@ export default function GalleriesDashboard() {
                 <div className="p-3 pt-2 bg-[#FAF8F5] border-t border-[#E8DCD5] grid grid-cols-4 gap-1.5">
                   <button
                     type="button"
-                    onClick={() => handleCopyLink(g.accessToken)}
+                    onClick={() => handleCopyLink(g)}
                     className="min-h-[40px] flex items-center justify-center p-2 rounded-xl hover:bg-white text-[#5C4E55] hover:text-[#1C1317] hover:border hover:border-[#E8DCD5] transition-all cursor-pointer"
-                    title="Скопіювати посилання"
+                    title={g.slug && user?.handle ? "Скопіювати персональне посилання" : "Скопіювати посилання"}
                   >
                     <LinkIcon size={17} />
                   </button>
 
                   <a
-                    href={`/g/${g.accessToken}`}
+                    href={g.slug && user?.handle ? `/${user.handle}/${g.slug}` : `/g/${g.accessToken}`}
                     target="_blank"
                     rel="noreferrer"
                     className="min-h-[40px] flex items-center justify-center p-2 rounded-xl hover:bg-white text-[#5C4E55] hover:text-[#5C1D2E] hover:border hover:border-[#E8DCD5] transition-all cursor-pointer"
@@ -415,9 +441,51 @@ export default function GalleriesDashboard() {
             label="Назва зйомки *"
             required
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => handleTitleChange(e.target.value)}
             placeholder="Весілля Анна & Богдан"
           />
+
+          {user?.subscriptionTier !== "FREE" ? (
+            <div>
+              <label className="block text-xs font-semibold text-[#1C1317] mb-1.5 flex items-center justify-between">
+                <span>Персональна адреса зйомки (URL slug)</span>
+                <span className="text-[11px] text-[#7A6B72] font-normal">Генерується автоматично</span>
+              </label>
+              <div className="flex items-center rounded-xl bg-[#FCFAF8] border border-[#E8DCD5] focus-within:border-[#5C1D2E] focus-within:ring-1 focus-within:ring-[#5C1D2E] overflow-hidden text-sm">
+                <span className="pl-3.5 pr-1 text-[#7A6B72] font-mono text-xs select-none">
+                  {user?.handle ? `pixora.com/${user.handle}/` : "pixora.com/[нікнейм]/"}
+                </span>
+                <input
+                  type="text"
+                  value={slug}
+                  onChange={(e) => {
+                    setSlugEdited(true);
+                    setSlug(slugify(e.target.value));
+                  }}
+                  placeholder="vesillya-anna-bogdan"
+                  className="flex-1 bg-transparent py-2.5 pr-3 text-sm text-[#1C1317] font-mono placeholder:text-[#9E8E95] focus:outline-none"
+                />
+              </div>
+              <p className="text-[11px] text-[#5C4E55] mt-1">
+                Адреса для клієнтів: <strong className="text-[#5C1D2E] font-mono">pixora.com/{user?.handle || "ваш-нікнейм"}/{slug || "..."}</strong>
+              </p>
+            </div>
+          ) : (
+            <div className="p-3.5 rounded-xl bg-[#FCFAF8] border border-[#E8DCD5] space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#1C1317] flex items-center gap-1.5">
+                  <Lock className="w-3.5 h-3.5 text-[#5C1D2E]" />
+                  Посилання на галерею
+                </span>
+                <span className="text-[10px] bg-[#EAE2DC] text-[#5C4E55] px-2 py-0.5 rounded-full font-semibold">
+                  Тариф Старт
+                </span>
+              </div>
+              <p className="text-xs text-[#5C4E55]">
+                Галерея отримає технічне посилання <code className="bg-white px-1 py-0.5 rounded border border-[#E8DCD5] text-[11px]">/g/[token]</code>. Персональні адреси доступні на тарифах Профі та Студія.
+              </p>
+            </div>
+          )}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <Input

@@ -56,6 +56,7 @@ model User {
   telegram           String?
   website            String?
   customFooter       String?
+  handle             String?   @unique
 
   subscriptionTier   String    @default("FREE")
   subscriptionStatus String    @default("ACTIVE")
@@ -85,6 +86,7 @@ model Gallery {
   shootDate          DateTime?
   /// Криптостойкий токен для клиентского доступа (nanoid)
   accessToken        String        @unique
+  slug               String?
   watermarkEnabled   Boolean       @default(false)
   watermarkText      String?
   watermarkOpacity   Int           @default(35)
@@ -107,7 +109,9 @@ model Gallery {
   activities GalleryActivity[]
   sections   GallerySection[]
 
+  @@unique([userId, slug])
   @@index([accessToken])
+  @@index([slug])
   @@index([userId])
   @@map("galleries")
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
-import { Camera, Image as ImageIcon, Save, CheckCircle2, User, Globe, Phone, AtSign, Send, Link, Star, Crown, Zap, ExternalLink, Check, Loader2 } from "lucide-react";
+import { Camera, Image as ImageIcon, Save, CheckCircle2, User, Globe, Phone, AtSign, Send, Link, Star, Crown, Zap, ExternalLink, Check, Loader2, XCircle, Lock } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { useToast } from "@/components/ui/Toast";
@@ -21,6 +21,7 @@ interface ProfileData {
   stripeCustomerId: string | null;
   subscriptionPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
+  handle: string | null;
   storageLimitBytes: string;
   storageUsedBytes: string;
 }
@@ -31,6 +32,9 @@ export default function SettingsPage() {
   const [saving, setSaving] = useState(false);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [handle, setHandle] = useState("");
+  const [handleStatus, setHandleStatus] = useState<"idle" | "checking" | "available" | "taken" | "invalid" | "current">("idle");
+  const [handleMessage, setHandleMessage] = useState("");
   const { showToast } = useToast();
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -39,9 +43,61 @@ export default function SettingsPage() {
   useEffect(() => {
     fetch("/api/admin/profile")
       .then((res) => res.json())
-      .then((json) => { setData(json); setLoading(false); })
+      .then((json) => {
+        setData(json);
+        setHandle(json.handle || "");
+        if (json.handle) {
+          setHandleStatus("current");
+          setHandleMessage("Ваша поточна персональна адреса");
+        }
+        setLoading(false);
+      })
       .catch((err) => { console.error(err); setLoading(false); });
   }, []);
+
+  // Debounced check for handle availability
+  useEffect(() => {
+    if (!data) return;
+    const trimmed = handle.trim().toLowerCase();
+
+    if (!trimmed) {
+      setHandleStatus("idle");
+      setHandleMessage("");
+      return;
+    }
+
+    if (trimmed === (data.handle || "").toLowerCase()) {
+      setHandleStatus("current");
+      setHandleMessage("Ваша поточна персональна адреса");
+      return;
+    }
+
+    setHandleStatus("checking");
+    setHandleMessage("Перевірка доступності...");
+
+    const timeout = setTimeout(() => {
+      fetch(`/api/admin/profile/check-handle?handle=${encodeURIComponent(trimmed)}`)
+        .then((res) => res.json())
+        .then((result) => {
+          if (result.available) {
+            setHandleStatus("available");
+            setHandleMessage("Адреса вільна та доступна!");
+          } else if (result.current) {
+            setHandleStatus("current");
+            setHandleMessage("Ваша поточна адреса");
+          } else {
+            setHandleStatus(result.reason === "FORMAT_INVALID" || result.reason === "RESERVED" ? "invalid" : "taken");
+            setHandleMessage(result.message || "Цей нікнейм уже зайнятий");
+          }
+        })
+        .catch(() => {
+          setHandleStatus("invalid");
+          setHandleMessage("Помилка перевірки нікнейму");
+        });
+    }, 400);
+
+    return () => clearTimeout(timeout);
+  }, [handle, data]);
 
   const handleChange = (field: keyof ProfileData, value: string) => {
     if (data) setData({ ...data, [field]: value });
@@ -57,6 +113,7 @@ export default function SettingsPage() {
         body: JSON.stringify({
           name: data.name,
           studioName: data.studioName,
+          handle: handle.trim() ? handle.trim().toLowerCase() : null,
           phone: data.phone,
           instagram: data.instagram,
           telegram: data.telegram,
@@ -64,10 +121,16 @@ export default function SettingsPage() {
           customFooter: data.customFooter,
         }),
       });
+      const resData = await res.json().catch(() => ({}));
       if (res.ok) {
+        setData((prev) => prev ? { ...prev, handle: resData.handle ?? handle.trim().toLowerCase() } : null);
+        if (handle.trim()) {
+          setHandleStatus("current");
+          setHandleMessage("Ваша поточна персональна адреса");
+        }
         showToast("Налаштування бренду успішно збережено!", "success");
       } else {
-        showToast("Помилка збереження налаштувань", "error");
+        showToast(resData.error || "Помилка збереження налаштувань", "error");
       }
     } catch (err) {
       showToast("Помилка з'єднання із сервером", "error");
@@ -218,7 +281,127 @@ export default function SettingsPage() {
         </div>
       </section>
 
-      {/* 2. Контакти (Футер) */}
+      {/* 2. Персональна адреса та Multi-tenancy */}
+      <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8DCD5] shadow-sm relative overflow-hidden">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+          <div>
+            <div className="flex items-center gap-2">
+              <h2 className="text-lg font-serif font-bold text-[#1C1317]">Персональна адреса фотографа</h2>
+              <Badge variant={data.subscriptionTier === "FREE" ? "outline" : "warning"} size="sm">
+                {data.subscriptionTier === "FREE" ? "Тарифи Профі та Студія" : "Multi-tenancy"}
+              </Badge>
+            </div>
+            <p className="text-xs text-[#5C4E55] mt-1">
+              Унікальне ім&apos;я для вашого портфоліо та красивих персональних посилань на зйомки
+            </p>
+          </div>
+
+          {data.handle && (
+            <a
+              href={`/${data.handle}`}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FAF8F5] border border-[#E8DCD5] text-xs font-semibold text-[#5C1D2E] hover:bg-[#F5EFEB] transition-colors"
+            >
+              <span>Відкрити портфоліо</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
+        </div>
+
+        {data.subscriptionTier === "FREE" ? (
+          <div className="p-5 rounded-2xl bg-[#FCFAF8] border border-[#E8DCD5] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-[#1C1317] font-semibold text-sm">
+                <Lock className="w-4 h-4 text-[#5C1D2E]" />
+                Персональні адреси доступні на тарифах «Профі» та «Студія»
+              </div>
+              <p className="text-xs text-[#5C4E55] max-w-lg leading-relaxed">
+                На тарифі «Старт» ваші галереї мають технічні посилання (<code className="bg-[#EAE2DC] px-1.5 py-0.5 rounded text-[11px]">/g/token</code>). Оновіть тариф, щоб отримати власну сторінку-портфоліо (<code className="bg-[#EAE2DC] px-1.5 py-0.5 rounded text-[11px]">pixora.com/ivanov</code>) та красиві адреси зйомок (<code className="bg-[#EAE2DC] px-1.5 py-0.5 rounded text-[11px]">pixora.com/ivanov/wedding</code>).
+              </p>
+            </div>
+            <a
+              href="/admin/subscription"
+              className="whitespace-nowrap px-4 py-2.5 rounded-xl bg-[#5C1D2E] hover:bg-[#8C2B45] text-white text-xs font-semibold transition-all shadow-sm"
+            >
+              Оновити до Профі
+            </a>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-semibold text-[#1C1317] mb-1.5">
+                Ваш нікнейм (Slug)
+              </label>
+              <div className="flex items-center rounded-xl bg-[#FCFAF8] border border-[#E8DCD5] focus-within:border-[#5C1D2E] focus-within:ring-2 focus-within:ring-[#5C1D2E]/20 transition-all overflow-hidden">
+                <span className="pl-4 pr-1 text-sm font-semibold text-[#7A6B72] select-none">
+                  pixora.com/
+                </span>
+                <input
+                  type="text"
+                  value={handle}
+                  onChange={(e) => setHandle(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
+                  placeholder="ivanov"
+                  className="flex-1 bg-transparent py-2.5 pr-3 text-sm text-[#1C1317] font-medium placeholder:text-[#9E8E95] focus:outline-none"
+                />
+                <div className="pr-3 flex items-center">
+                  {handleStatus === "checking" && (
+                    <Loader2 className="w-4 h-4 text-[#7A6B72] animate-spin" />
+                  )}
+                  {handleStatus === "available" && (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  )}
+                  {handleStatus === "current" && (
+                    <Check className="w-4 h-4 text-[#5C1D2E]" />
+                  )}
+                  {(handleStatus === "taken" || handleStatus === "invalid") && (
+                    <XCircle className="w-4 h-4 text-red-600" />
+                  )}
+                </div>
+              </div>
+
+              {handleMessage && (
+                <p className={`text-xs mt-1.5 font-medium flex items-center gap-1.5 ${
+                  handleStatus === "available" || handleStatus === "current"
+                    ? "text-emerald-700"
+                    : handleStatus === "checking"
+                    ? "text-[#7A6B72]"
+                    : "text-red-600"
+                }`}>
+                  {handleMessage}
+                </p>
+              )}
+            </div>
+
+            {/* Live Link Previews */}
+            {handle.trim() && (
+              <div className="p-4 rounded-2xl bg-[#FCFAF8] border border-[#E8DCD5] space-y-2 text-xs">
+                <div className="font-semibold text-[#1C1317]">Ваші персональні адреси:</div>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-[#5C4E55]">
+                  <span className="font-mono text-[11px] text-[#5C1D2E] bg-white px-2 py-1 rounded-lg border border-[#E8DCD5]">
+                    pixora.com/{handle.trim()}
+                  </span>
+                  <span>— сторінка-портфоліо студії</span>
+                </div>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-[#5C4E55]">
+                  <span className="font-mono text-[11px] text-[#5C1D2E] bg-white px-2 py-1 rounded-lg border border-[#E8DCD5]">
+                    pixora.com/{handle.trim()}/nazva-zjomky
+                  </span>
+                  <span>— посилання на клієнтську галерею</span>
+                </div>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-3 text-[#5C4E55]">
+                  <span className="font-mono text-[11px] text-[#5C1D2E] bg-white px-2 py-1 rounded-lg border border-[#E8DCD5]">
+                    {handle.trim()}.pixora.com
+                  </span>
+                  <span>— персональний піддомен</span>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* 3. Контакти (Футер) */}
       <section className="bg-white rounded-3xl p-6 sm:p-8 border border-[#E8DCD5] shadow-sm">
         <h2 className="text-lg font-serif font-bold text-[#1C1317] mb-6">Контакти для зв&apos;язку у клієнтській галереї</h2>
         

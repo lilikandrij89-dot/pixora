@@ -56,7 +56,7 @@ export async function GET(
           take: 1,
         },
         user: {
-          select: { subscriptionTier: true }
+          select: { subscriptionTier: true, handle: true }
         }
       },
     });
@@ -126,10 +126,39 @@ export async function PATCH(
       throw ApiError.forbidden("Кастомний водяний знак доступний лише на тарифах Pro та Studio");
     }
 
+    let finalSlugToUpdate = undefined;
+    if (data.slug !== undefined) {
+      if (data.slug === "" || data.slug === null) {
+        finalSlugToUpdate = null;
+      } else {
+        if (!tierFeatures.canCustomSlug) {
+          throw ApiError.forbidden("Персональні посилання для галерей доступні на тарифах Профі та Студія");
+        }
+        const { slugify, validateGallerySlug } = await import("@/lib/slugs");
+        const clean = slugify(data.slug);
+        const val = validateGallerySlug(clean);
+        if (!val.valid) {
+          return NextResponse.json({ error: val.error }, { status: 400 });
+        }
+        const existing = await prisma.gallery.findFirst({
+          where: { userId: user.id, slug: clean, id: { not: id } },
+          select: { id: true },
+        });
+        if (existing) {
+          return NextResponse.json(
+            { error: "Галерея з такою адресою вже існує у вашому списку зйомок" },
+            { status: 409 }
+          );
+        }
+        finalSlugToUpdate = clean;
+      }
+    }
+
     const updated = await prisma.gallery.update({
       where: { id },
       data: {
         ...(data.title !== undefined && { title: data.title }),
+        ...(finalSlugToUpdate !== undefined && { slug: finalSlugToUpdate }),
         ...(data.clientName !== undefined && { clientName: data.clientName }),
         ...(data.shootDate !== undefined && { shootDate: data.shootDate }),
         ...(data.mode !== undefined && { mode: data.mode }),
