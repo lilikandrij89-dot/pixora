@@ -1,0 +1,25 @@
+{
+  "name": "Pixora — Галереї для фотографів",
+  "short_name": "Pixora",
+  "icons": [
+    {
+      "src": "/icon.png",
+      "sizes": "64x64",
+      "type": "image/png"
+    },
+    {
+      "src": "/apple-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#4A1525",
+  "background_color": "#FAF7F2",
+  "display": "standalone",
+  "start_url": "/"
+}

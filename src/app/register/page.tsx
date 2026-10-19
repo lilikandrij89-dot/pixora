@@ -2,7 +2,12 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { User, Building, Mail, Lock, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { Card } from "@/components/ui/Card";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -27,7 +32,7 @@ export default function RegisterPage() {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || "Ошибка при регистрации");
+        throw new Error(data.error || "Помилка при реєстрації");
       }
 
       router.push("/admin/galleries");
@@ -40,86 +45,93 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-brand-bg text-brand-text p-4">
-      <div className="w-full max-w-md bg-white border border-brand-border rounded-2xl p-8 shadow-xl relative mt-10">
-        
-        <div className="absolute -top-10 left-1/2 -translate-x-1/2">
-          <img src="/logo.png" width={80} height={80} className="rounded-full shadow-md border-4 border-white" alt="Pixora" />
+    <div className="min-h-screen flex items-center justify-center bg-background text-foreground p-4 relative overflow-hidden">
+      {/* Background soft ambient glow */}
+      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[380px] bg-primary/10 blur-[110px] rounded-full pointer-events-none" />
+
+      <div className="w-full max-w-md relative z-10 py-8">
+        <div className="text-center mb-8 flex flex-col items-center">
+          <Link href="/" className="inline-flex items-center gap-2.5 mb-6 group">
+            <div className="w-12 h-12 rounded-2xl bg-white shadow-md border border-slate-100 flex items-center justify-center p-2 transition-transform group-hover:scale-105">
+              <Image src="/logo.png" width={40} height={40} alt="Pixora" className="object-contain" priority />
+            </div>
+            <span className="font-sans font-bold text-2xl tracking-tight text-slate-900 group-hover:text-primary transition-colors">
+              Pixora
+            </span>
+          </Link>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Реєстрація фотографа</h1>
+          <p className="text-sm text-muted-foreground mt-1.5">Створіть свій безкоштовний кабінет за 1 хвилину</p>
         </div>
 
-        <div className="text-center mt-10 mb-8">
-          <h1 className="text-3xl font-bold mb-2 text-brand-text">Регистрация</h1>
-          <p className="text-brand-muted">Создайте аккаунт фотографа Pixora</p>
-        </div>
+        <Card glass className="p-8 sm:p-9 shadow-xl border-slate-200/80">
+          {error && (
+            <div role="alert" className="bg-rose-50 border border-rose-200 text-rose-700 px-4 py-3 rounded-xl mb-6 text-xs sm:text-sm font-medium">
+              {error}
+            </div>
+          )}
 
-        {error && (
-          <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-xl mb-6 text-sm">
-            {error}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-brand-text mb-1.5">Ваше имя *</label>
-            <input
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <Input
               type="text"
+              label="Ваше ім'я *"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-brand-bg/50 border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all"
-              placeholder="Алексей"
+              placeholder="Олександр Коваль"
+              leftIcon={<User className="w-4 h-4" />}
             />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-brand-text mb-1.5">Название студии / Бренд</label>
-            <input
+
+            <Input
               type="text"
+              label="Назва студії або бренд"
               value={studioName}
               onChange={(e) => setStudioName(e.target.value)}
-              className="w-full bg-brand-bg/50 border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all"
-              placeholder="Alexey Photo Studio"
+              placeholder="Koval Photography"
+              leftIcon={<Building className="w-4 h-4" />}
             />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-brand-text mb-1.5">Email *</label>
-            <input
+
+            <Input
               type="email"
+              label="Електронна пошта *"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-brand-bg/50 border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all"
-              placeholder="you@example.com"
+              placeholder="photo@example.com"
+              leftIcon={<Mail className="w-4 h-4" />}
             />
-          </div>
-          <div>
-            <label className="block text-sm font-medium text-brand-text mb-1.5">Пароль *</label>
-            <input
+
+            <Input
               type="password"
+              label="Пароль *"
               required
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-brand-bg/50 border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all"
               placeholder="••••••••"
+              helperText="Мінімум 6 символів"
+              leftIcon={<Lock className="w-4 h-4" />}
             />
-            <p className="text-xs text-brand-muted mt-1.5">Минимум 6 символов</p>
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              fullWidth
+              loading={loading}
+              rightIcon={<ArrowRight className="w-4 h-4" />}
+              className="mt-3 text-sm font-bold shadow-md shadow-primary/20"
+            >
+              Створити акаунт фотографа
+            </Button>
+          </form>
+
+          <div className="mt-8 pt-6 border-t border-slate-100 text-center text-xs sm:text-sm text-muted-foreground">
+            Вже зареєстровані?{" "}
+            <Link href="/login" className="text-primary hover:underline font-semibold">
+              Увійти в акаунт
+            </Link>
           </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-brand-primary text-white font-semibold rounded-xl px-4 py-3 hover:bg-brand-primary-hover shadow-sm transition-colors disabled:opacity-50 mt-4"
-          >
-            {loading ? "Создание..." : "Создать аккаунт фотографа"}
-          </button>
-        </form>
-
-        <div className="mt-8 text-center text-sm text-brand-muted">
-          Уже есть аккаунт?{" "}
-          <Link href="/login" className="text-brand-primary hover:underline font-medium">
-            Войти
-          </Link>
-        </div>
+        </Card>
       </div>
     </div>
   );

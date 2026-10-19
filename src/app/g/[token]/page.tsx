@@ -177,7 +177,7 @@ function PhotoGrid({ photos, allPhotos, selectedIds, onToggle, onOpen }: {
 
   return (
     <>
-      <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4 px-4 sm:px-8 py-6">
+      <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4 px-3 sm:px-8 py-6">
         {photos.slice(0, visibleCount).map((photo) => {
           const globalIdx = allPhotos.findIndex((p) => p.id === photo.id);
           const isFav = selectedIds.has(photo.id);
@@ -185,27 +185,28 @@ function PhotoGrid({ photos, allPhotos, selectedIds, onToggle, onOpen }: {
           
           return (
             <div key={photo.id} onClick={() => onOpen(globalIdx)}
-              className={`break-inside-avoid relative rounded-[20px] overflow-hidden group bg-white shadow-sm hover:shadow-md transition-all duration-300 cursor-zoom-in border-[3px] ${isFav ? "border-brand-primary" : "border-transparent"}`}>
+              className={`break-inside-avoid relative rounded-2xl overflow-hidden group bg-white shadow-xs hover:shadow-md transition-all duration-300 cursor-zoom-in border-[3px] ${isFav ? "border-primary" : "border-transparent"}`}>
               {srcUrl ? (
                 <img src={srcUrl} alt={photo.originalName} loading="lazy" decoding="async"
                   style={{ aspectRatio: photo.width && photo.height ? `${photo.width}/${photo.height}` : 'auto' }}
                   className="w-full h-auto object-cover block transition-transform duration-500 group-hover:scale-[1.02]" />
               ) : (
-                <div className="w-full aspect-[3/2] flex items-center justify-center text-brand-muted text-xs">
+                <div className="w-full aspect-[3/2] flex items-center justify-center text-muted-foreground text-xs">
                   Без фото
                 </div>
               )}
               
               <button
+                type="button"
                 onClick={(e) => { e.stopPropagation(); onToggle(photo.id); }}
                 aria-label={isFav ? "Видалити з обраних" : "Додати до обраних"}
-                className={`absolute top-4 right-4 p-2 rounded-full transition-all duration-300 z-10 ${
+                className={`absolute top-3 right-3 min-h-[44px] min-w-[44px] w-11 h-11 rounded-full transition-all duration-200 z-10 flex items-center justify-center cursor-pointer shadow-md ${
                   isFav 
-                    ? "text-brand-primary" 
-                    : "text-white/80 opacity-0 group-hover:opacity-100 hover:text-white"
+                    ? "bg-primary text-white scale-105" 
+                    : "bg-black/35 backdrop-blur-md text-white/90 hover:bg-black/60 md:opacity-0 md:group-hover:opacity-100"
                 }`}
               >
-                <Heart className={`w-6 h-6 ${isFav ? "fill-brand-primary" : "drop-shadow-md"}`} />
+                <Heart className={`w-5 h-5 ${isFav ? "fill-white" : ""}`} />
               </button>
             </div>
           );
@@ -213,7 +214,7 @@ function PhotoGrid({ photos, allPhotos, selectedIds, onToggle, onOpen }: {
       </div>
       {visibleCount < photos.length && (
         <div ref={observerRef} className="h-20 w-full flex items-center justify-center">
-          <div className="w-6 h-6 border-2 border-brand-primary border-t-transparent rounded-full animate-spin" />
+          <div className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
         </div>
       )}
     </>
@@ -227,6 +228,8 @@ function Lightbox({ photos, index, selectedIds, onToggleFavorite, galleryToken, 
   galleryToken: string; allowDownload: boolean;
 }) {
   const [current, setCurrent] = useState(index);
+  const touchStartX = useRef<number | null>(null);
+
   const prev = useCallback(() => setCurrent((i) => (i > 0 ? i - 1 : photos.length - 1)), [photos.length]);
   const next = useCallback(() => setCurrent((i) => (i < photos.length - 1 ? i + 1 : 0)), [photos.length]);
 
@@ -242,50 +245,109 @@ function Lightbox({ photos, index, selectedIds, onToggleFavorite, galleryToken, 
     return () => { window.removeEventListener("keydown", onKey); document.body.style.overflow = ""; };
   }, [onClose, prev, next, onToggleFavorite, photos, current]);
 
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const diff = e.changedTouches[0].clientX - touchStartX.current;
+    if (diff > 50) prev(); // swipe right -> previous
+    if (diff < -50) next(); // swipe left -> next
+    touchStartX.current = null;
+  };
+
   const photo = photos[current];
   const isFav = selectedIds.has(photo.id);
 
   return (
-    <div onClick={onClose} style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.95)", display: "flex", alignItems: "center", justifyItems: "center", justifyContent: "center" }}>
-      <div style={{ position: "absolute", top: 0, left: 0, right: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 20px" }} onClick={(e) => e.stopPropagation()}>
-        <span style={{ color: "rgba(255,255,255,0.5)", fontSize: 13 }}>{current + 1} / {photos.length}</span>
-        <div style={{ display: "flex", gap: 8 }}>
+    <div
+      onClick={onClose}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      className="fixed inset-0 z-[1000] bg-slate-950/95 backdrop-blur-xl flex items-center justify-center select-none"
+    >
+      {/* Top Header Bar */}
+      <div
+        className="absolute top-0 left-0 right-0 flex items-center justify-between px-4 sm:px-6 py-4 z-20"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <span className="text-white/60 text-xs sm:text-sm font-medium tracking-wide">
+          {current + 1} / {photos.length}
+        </span>
+        <div className="flex items-center gap-2 sm:gap-3">
           {allowDownload && (
-            <a href={`/api/client/galleries/${galleryToken}/photos/${photo.id}/download`}
-              style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 8, color: "#fff", padding: "6px 12px", display: "flex", alignItems: "center", gap: 6, fontSize: 12, textDecoration: "none" }}>
+            <a
+              href={`/api/client/galleries/${galleryToken}/photos/${photo.id}/download`}
+              className="min-h-[44px] px-3.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center gap-2 text-xs font-semibold transition-colors"
+            >
               <Download className="w-4 h-4" />
               <span className="hidden sm:inline">Завантажити</span>
             </a>
           )}
-          <button onClick={() => onToggleFavorite(photo.id)}
-            style={{ background: isFav ? "rgba(239,68,68,0.2)" : "rgba(255,255,255,0.1)", border: `1px solid ${isFav ? "rgba(239,68,68,0.5)" : "rgba(255,255,255,0.15)"}`, borderRadius: 8, color: "#fff", cursor: "pointer", padding: "6px 12px", display: "flex", alignItems: "center", gap: 6, fontSize: 12 }}>
-            <Heart className={`w-4 h-4 ${isFav ? "fill-red-500 text-red-500" : ""}`} />
-            <span className="hidden sm:inline" style={{ color: isFav ? "#ef4444" : "rgba(255,255,255,0.6)" }}>{isFav ? "Обране" : "Обрати"}</span>
+          <button
+            type="button"
+            onClick={() => onToggleFavorite(photo.id)}
+            className={`min-h-[44px] px-3.5 rounded-xl border flex items-center gap-2 text-xs font-semibold transition-colors cursor-pointer ${
+              isFav
+                ? "bg-primary border-primary text-white shadow-md shadow-primary/30"
+                : "bg-white/10 hover:bg-white/20 border-white/15 text-white"
+            }`}
+          >
+            <Heart className={`w-4 h-4 ${isFav ? "fill-white" : ""}`} />
+            <span className="hidden sm:inline">{isFav ? "В обраному" : "В обране"}</span>
           </button>
-          <button onClick={onClose} style={{ background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.15)", borderRadius: 8, color: "#fff", cursor: "pointer", padding: "6px 6px", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Закрити"
+            className="min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
+          >
             <X className="w-5 h-5" />
           </button>
         </div>
       </div>
       
-      <button onClick={(e) => { e.stopPropagation(); prev(); }}
-        style={{ position: "absolute", left: 16, background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, color: "#fff", padding: "10px", cursor: "pointer" }}>
+      {/* Previous Arrow */}
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); prev(); }}
+        aria-label="Попереднє фото"
+        className="absolute left-2 sm:left-4 z-20 min-h-[48px] min-w-[48px] w-12 h-12 rounded-full bg-black/40 hover:bg-black/70 border border-white/10 text-white flex items-center justify-center transition-colors cursor-pointer"
+      >
         <ChevronLeft className="w-6 h-6" />
       </button>
       
-      <div onClick={(e) => e.stopPropagation()} style={{ marginTop: 56 }}>
-        {photo.previewUrl
-          ? <img src={photo.previewUrl} alt={photo.originalName} style={{ maxWidth: "90vw", maxHeight: "82vh", objectFit: "contain", borderRadius: 4, display: "block" }} />
-          : <div style={{ width: 400, height: 280, background: "#1a1a1a", borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", color: "#555" }}>Немає превью</div>
-        }
-        <p style={{ textAlign: "center", color: "rgba(255,255,255,0.3)", fontSize: 11, marginTop: 8 }}>{photo.originalName}</p>
+      {/* Image container */}
+      <div onClick={(e) => e.stopPropagation()} className="mt-14 px-4 flex flex-col items-center">
+        {photo.previewUrl ? (
+          <img
+            src={photo.previewUrl}
+            alt={photo.originalName}
+            className="max-w-[92vw] max-h-[80vh] object-contain rounded-lg shadow-2xl block"
+          />
+        ) : (
+          <div className="w-80 h-56 bg-white/5 rounded-lg flex items-center justify-center text-white/40 text-xs">
+            Немає прев'ю
+          </div>
+        )}
+        <p className="text-center text-white/40 text-xs mt-3 tracking-wide truncate max-w-xs sm:max-w-md">
+          {photo.originalName}
+        </p>
       </div>
       
-      <button onClick={(e) => { e.stopPropagation(); next(); }}
-        style={{ position: "absolute", right: 16, background: "rgba(255,255,255,0.1)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: 8, color: "#fff", padding: "10px", cursor: "pointer" }}>
+      {/* Next Arrow */}
+      <button
+        type="button"
+        onClick={(e) => { e.stopPropagation(); next(); }}
+        aria-label="Наступне фото"
+        className="absolute right-2 sm:right-4 z-20 min-h-[48px] min-w-[48px] w-12 h-12 rounded-full bg-black/40 hover:bg-black/70 border border-white/10 text-white flex items-center justify-center transition-colors cursor-pointer"
+      >
         <ChevronRight className="w-6 h-6" />
       </button>
     </div>
+  );
+}
   );
 }
 

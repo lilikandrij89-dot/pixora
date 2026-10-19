@@ -1,8 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, Image as ImageIcon, Lock, Droplets, Clock, Link as LinkIcon, Eye, Download, Settings, Loader2 } from "lucide-react";
+import { Plus, Image as ImageIcon, Droplets, Clock, Link as LinkIcon, Eye, Download, Settings, Loader2, Sparkles, CheckCircle2 } from "lucide-react";
 import Link from "next/link";
+import { Button } from "@/components/ui/Button";
+import { Badge } from "@/components/ui/Badge";
+import { Card } from "@/components/ui/Card";
+import { Modal } from "@/components/ui/Modal";
+import { Input } from "@/components/ui/Input";
+import { Skeleton } from "@/components/ui/Skeleton";
+import { useToast } from "@/components/ui/Toast";
 
 interface GallerySummary {
   id: string;
@@ -33,7 +40,7 @@ export default function GalleriesDashboard() {
   const [galleries, setGalleries] = useState<GallerySummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [toast, setToast] = useState<{ show: boolean; message: string }>({ show: false, message: "" });
+  const { showToast } = useToast();
 
   // Modal State
   const [title, setTitle] = useState("");
@@ -69,20 +76,10 @@ export default function GalleriesDashboard() {
     fetchData();
   }, []);
 
-  const handleLogout = async () => {
-    await fetch("/api/auth/logout", { method: "POST" });
-    window.location.href = "/login";
-  };
-
-  const showToast = (message: string) => {
-    setToast({ show: true, message });
-    setTimeout(() => setToast({ show: false, message: "" }), 3000);
-  };
-
   const handleCopyLink = (accessToken: string) => {
     const url = `${window.location.origin}/g/${accessToken}`;
     navigator.clipboard.writeText(url);
-    showToast("Ссылка скопирована");
+    showToast("Посилання на галерею скопійовано!", "success");
   };
 
   const handleCreateGallery = async (e: React.FormEvent) => {
@@ -113,255 +110,280 @@ export default function GalleriesDashboard() {
         setExpiresDays("30");
         setMaxSelectionCount("");
         fetchData();
-        showToast("Галерея успешно создана");
+        showToast("Галерею успішно створено!", "success");
       } else {
         const errData = await res.json().catch(() => ({}));
         if (res.status === 403 && errData.code === "LIMIT_REACHED") {
           setIsModalOpen(false);
-          showToast(errData.error || "Досягнуто ліміту галерей");
+          showToast(errData.error || "Досягнуто ліміту галерей вашого тарифу", "error");
         } else {
-          alert("Ошибка создания галереи: " + (errData.error || ""));
+          showToast("Помилка створення: " + (errData.error || ""), "error");
         }
       }
     } catch (err) {
       console.error(err);
+      showToast("Не вдалося створити галерею", "error");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-brand-bg text-brand-text font-sans p-6 md:p-10">
-      <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-6">
-          <div className="flex items-center gap-4">
-            <img src="/logo.png" width={44} height={44} className="rounded-full shadow-sm" alt="Pixora" />
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight mb-0">Pixora</h1>
-              <p className="text-brand-muted text-xs uppercase tracking-widest font-semibold mt-0.5">Studio & Galleries</p>
-            </div>
-          </div>
-          
-          <div className="flex items-center gap-4">
-            {user && (
-              <div className="flex items-center gap-3 mr-4 border-r border-brand-border pr-4">
-                <div className="w-8 h-8 rounded-full bg-brand-primary flex items-center justify-center font-bold text-sm text-white shadow-sm">
-                  {user.name?.charAt(0).toUpperCase()}
-                </div>
-                <div className="hidden sm:block">
-                  <p className="text-sm font-medium leading-none mb-1 text-brand-text">{user.studioName || user.name}</p>
-                  <button onClick={handleLogout} className="text-xs text-brand-muted hover:text-brand-primary transition-colors">
-                    Выйти
-                  </button>
-                </div>
-              </div>
-            )}
-            
-            {user?.subscriptionTier === "FREE" && (
-              <div className="hidden md:flex items-center gap-2 bg-[#5C2434]/10 text-[#5C2434] px-3 py-1.5 rounded-lg text-xs font-semibold mr-2 border border-[#5C2434]/20">
-                Використано {galleries.length} з 3 галерей (Free)
-              </div>
-            )}
-
-            <button
-              onClick={() => {
-                if (user?.subscriptionTier === "FREE" && galleries.length >= 3) {
-                  showToast("Досягнуто ліміту безкоштовного тарифу (максимум 3 галереї). Оновіть тариф до Pro.");
-                  // Якщо була б сторінка billing, тут можна було б зробити модалку
-                } else {
-                  setIsModalOpen(true);
-                }
-              }}
-              className="bg-brand-primary hover:bg-brand-primary-hover text-white px-5 py-2.5 rounded-xl font-medium shadow-sm transition flex items-center gap-2"
-            >
-              <Plus size={18} />
-              Новая галерея
-            </button>
-          </div>
+    <div className="w-full flex flex-col gap-8">
+      {/* Top Header Bar */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/80">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Мої галереї
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Керуйте фотозйомками, відборами клієнтів та експортом у Lightroom
+          </p>
         </div>
 
-        {/* Content */}
-        {loading ? (
-          <div className="flex items-center justify-center py-20 text-brand-muted">
-            <Loader2 className="animate-spin mr-3" size={24} />
-            Загрузка...
-          </div>
-        ) : galleries.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-24 text-center border border-brand-border rounded-2xl bg-white shadow-sm">
-            <div className="w-16 h-16 bg-brand-bg rounded-full flex items-center justify-center mb-6 text-brand-sage">
-              <ImageIcon size={32} />
-            </div>
-            <h2 className="text-xl font-semibold mb-2">У вас пока нет галерей</h2>
-            <p className="text-brand-muted mb-8 max-w-sm">
-              Создайте свою первую галерею, загрузите фотографии и отправьте ссылку клиенту.
-            </p>
-            <button
-              onClick={() => setIsModalOpen(true)}
-              className="bg-brand-bg hover:bg-brand-border text-brand-text px-6 py-3 rounded-xl font-medium transition-colors"
-            >
-              Создать галерею
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {galleries.map((g) => {
-              const isExpired = g.expiresAt ? new Date(g.expiresAt) < new Date() : false;
-              const hasSelection = g.selections.length > 0;
-              const shootDate = g.shootDate ? new Date(g.shootDate).toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: "numeric" }) : null;
+        <div className="flex items-center gap-3">
+          {user?.subscriptionTier === "FREE" && (
+            <Badge variant="warning" size="md" dot>
+              {galleries.length} з 3 галерей (Free)
+            </Badge>
+          )}
 
-              return (
-                <div key={g.id} className="group bg-white border border-brand-border rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col">
+          <Button
+            variant="primary"
+            size="md"
+            leftIcon={<Plus className="w-4 h-4" />}
+            onClick={() => {
+              if (user?.subscriptionTier === "FREE" && galleries.length >= 3) {
+                showToast("Досягнуто ліміту тарифу Free (максимум 3 галереї). Оновіть тариф до Pro.", "error");
+              } else {
+                setIsModalOpen(true);
+              }
+            }}
+          >
+            Нова галерея
+          </Button>
+        </div>
+      </div>
+
+      {/* Content */}
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="flex flex-col gap-3 p-4 bg-white rounded-2xl border border-slate-100">
+              <Skeleton aspectRatio="3/2" className="w-full" />
+              <Skeleton className="h-5 w-3/4" />
+              <Skeleton className="h-4 w-1/2" />
+            </div>
+          ))}
+        </div>
+      ) : galleries.length === 0 ? (
+        <Card glass className="flex flex-col items-center justify-center py-20 px-6 text-center border-dashed border-2 border-slate-200">
+          <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-5 text-primary">
+            <ImageIcon size={32} />
+          </div>
+          <h2 className="text-xl font-bold text-slate-900 mb-2">У вас ще немає створених галерей</h2>
+          <p className="text-sm text-muted-foreground mb-8 max-w-sm">
+            Створіть свою першу фотогалерею, завантажте знімки та надішліть посилання замовнику.
+          </p>
+          <Button
+            variant="primary"
+            size="md"
+            leftIcon={<Plus className="w-4 h-4" />}
+            onClick={() => setIsModalOpen(true)}
+          >
+            Створити першу галерею
+          </Button>
+        </Card>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          {galleries.map((g) => {
+            const isExpired = g.expiresAt ? new Date(g.expiresAt) < new Date() : false;
+            const hasSelection = g.selections.length > 0;
+            const shootDate = g.shootDate
+              ? new Date(g.shootDate).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })
+              : null;
+
+            return (
+              <Card
+                key={g.id}
+                hoverable
+                className="overflow-hidden flex flex-col justify-between group bg-white border-slate-200/80"
+              >
+                <div>
                   {/* Cover */}
-                  <div className="relative aspect-[3/2] bg-neutral-900 overflow-hidden">
+                  <div className="relative aspect-[3/2] bg-slate-950 overflow-hidden">
                     {g.coverUrl ? (
-                      <img src={g.coverUrl} alt={g.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <img
+                        src={g.coverUrl}
+                        alt={g.title}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <ImageIcon className="text-white/20" size={32} />
+                      <div className="w-full h-full flex flex-col items-center justify-center text-slate-500 gap-2">
+                        <ImageIcon size={32} className="opacity-40" />
+                        <span className="text-xs font-medium">Без обкладинки</span>
                       </div>
                     )}
-                    
-                    {/* Badges */}
-                    <div className="absolute top-3 left-3 flex flex-col gap-2 items-start">
 
+                    {/* Top Badges */}
+                    <div className="absolute top-3 left-3 flex flex-wrap gap-1.5 items-start">
                       {g.watermarkEnabled && (
-                        <div className="bg-black/70 backdrop-blur-md px-2 py-1 rounded-md flex items-center gap-1.5 text-[11px] font-medium text-white/90">
-                          <Droplets size={12} /> Ватермарк
+                        <div className="bg-slate-950/70 backdrop-blur-md px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[11px] font-semibold text-white/95">
+                          <Droplets size={12} className="text-blue-400" /> Водяний знак
                         </div>
                       )}
                     </div>
+
                     {g.expiresAt && (
-                      <div className={`absolute bottom-3 right-3 px-2 py-1 rounded-md flex items-center gap-1.5 text-[11px] font-medium backdrop-blur-md ${isExpired ? "bg-red-500/80 text-white" : "bg-black/70 text-white/90"}`}>
+                      <div
+                        className={`absolute bottom-3 right-3 px-2.5 py-1 rounded-full flex items-center gap-1.5 text-[11px] font-semibold backdrop-blur-md ${
+                          isExpired ? "bg-rose-500/90 text-white" : "bg-slate-950/70 text-white/90"
+                        }`}
+                      >
                         <Clock size={12} />
-                        {isExpired ? "Истёк доступ" : `До ${new Date(g.expiresAt).toLocaleDateString("ru-RU", { day: "numeric", month: "2-digit" })}`}
+                        {isExpired ? "Доступ закрито" : `До ${new Date(g.expiresAt).toLocaleDateString("uk-UA", { day: "numeric", month: "2-digit" })}`}
                       </div>
                     )}
                   </div>
 
                   {/* Info */}
-                  <div className="p-5 flex-1 flex flex-col bg-white">
-                    <h3 className="text-lg font-semibold truncate mb-1 text-brand-text" title={g.title}>{g.title}</h3>
-                    <p className="text-sm text-brand-muted mb-4">
+                  <div className="p-5 pb-3">
+                    <h3 className="text-base font-bold text-slate-900 truncate mb-1" title={g.title}>
+                      {g.title}
+                    </h3>
+                    <p className="text-xs text-muted-foreground mb-4">
                       {shootDate ? `${shootDate} • ` : ""}{g._count.photos} фото
                     </p>
 
-                    {/* Selection Status */}
-                    <div className="mb-6">
+                    {/* Selection status */}
+                    <div className="mb-2">
                       {hasSelection ? (
-                        <div className="bg-green-50 border border-green-200 text-green-700 px-3 py-2 rounded-lg text-sm flex items-center gap-2">
-                          <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                          <span className="truncate">Отобрано: {g.selections[0].photoIds.length} кадров ({g.selections[0].clientName})</span>
-                        </div>
+                        <Badge variant="success" size="md" dot className="w-full justify-start truncate">
+                          Відібрано: {g.selections[0].photoIds.length} фото ({g.selections[0].clientName})
+                        </Badge>
                       ) : (
-                        <div className="bg-brand-bg border border-brand-border text-brand-muted px-3 py-2 rounded-lg text-sm flex items-center gap-2">
-                          <div className="w-2 h-2 rounded-full bg-brand-border" />
-                          Ожидает отбора клиентом
-                        </div>
+                        <Badge variant="default" size="md" className="w-full justify-start text-slate-500">
+                          Очікує відбору клієнтом
+                        </Badge>
                       )}
-                    </div>
-
-                    <div className="mt-auto grid grid-cols-4 gap-2 pt-4 border-t border-brand-border">
-                      <button onClick={() => handleCopyLink(g.accessToken)} className="flex items-center justify-center p-2 rounded-lg hover:bg-brand-bg text-brand-muted hover:text-brand-primary transition-colors" title="Скопировать ссылку">
-                        <LinkIcon size={18} />
-                      </button>
-                      <a href={`/g/${g.accessToken}`} target="_blank" rel="noreferrer" className="flex items-center justify-center p-2 rounded-lg hover:bg-brand-bg text-brand-muted hover:text-brand-primary transition-colors" title="Открыть как клиент">
-                        <Eye size={18} />
-                      </a>
-                      <Link href={`/admin/galleries/${g.id}/selections`} className={`flex items-center justify-center p-2 rounded-lg transition-colors ${hasSelection ? "bg-brand-bg text-brand-primary hover:bg-brand-primary/10" : "hover:bg-brand-bg text-brand-muted hover:text-brand-primary"}`} title="Выборка">
-                        <Download size={18} />
-                      </Link>
-                      <Link href={`/admin/galleries/${g.id}`} className="flex items-center justify-center p-2 rounded-lg hover:bg-brand-bg text-brand-muted hover:text-brand-primary transition-colors" title="Настройки">
-                        <Settings size={18} />
-                      </Link>
                     </div>
                   </div>
                 </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
 
-      {/* Toast */}
-      <div className={`fixed bottom-6 right-6 bg-neutral-800 text-white px-4 py-3 rounded-xl shadow-2xl transition-all duration-300 transform ${toast.show ? "translate-y-0 opacity-100" : "translate-y-8 opacity-0 pointer-events-none"}`}>
-        {toast.message}
-      </div>
+                {/* Bottom Actions Bar */}
+                <div className="p-3 pt-2 bg-slate-50/70 border-t border-slate-100 grid grid-cols-4 gap-1.5">
+                  <button
+                    onClick={() => handleCopyLink(g.accessToken)}
+                    className="min-h-[40px] flex items-center justify-center p-2 rounded-xl hover:bg-white text-slate-500 hover:text-primary hover:shadow-xs transition-all cursor-pointer"
+                    title="Скопіювати посилання"
+                  >
+                    <LinkIcon size={17} />
+                  </button>
 
-      {/* Modal */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm p-4">
-          <div className="bg-white border border-brand-border rounded-2xl w-full max-w-md p-6 shadow-2xl">
-            <h2 className="text-xl font-semibold mb-6 text-brand-text">Создать новую галерею</h2>
-            <form onSubmit={handleCreateGallery} className="space-y-4">
-              <div>
-                <label className="block text-sm text-brand-muted mb-1.5 font-medium">Название съёмки *</label>
-                <input
-                  type="text"
-                  required
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  className="w-full bg-brand-bg/50 border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all"
-                  placeholder="Например, Свадьба Анны и Марка"
-                />
-              </div>
-              
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm text-brand-muted mb-1.5 font-medium">Срок (дней)</label>
-                  <input
-                    type="number"
-                    value={expiresDays}
-                    onChange={(e) => setExpiresDays(e.target.value)}
-                    className="w-full bg-brand-bg/50 border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all"
-                    placeholder="30"
-                  />
+                  <a
+                    href={`/g/${g.accessToken}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="min-h-[40px] flex items-center justify-center p-2 rounded-xl hover:bg-white text-slate-500 hover:text-primary hover:shadow-xs transition-all cursor-pointer"
+                    title="Відкрити як клієнт"
+                  >
+                    <Eye size={17} />
+                  </a>
+
+                  <Link
+                    href={`/admin/galleries/${g.id}/selections`}
+                    className={`min-h-[40px] flex items-center justify-center p-2 rounded-xl hover:bg-white hover:shadow-xs transition-all cursor-pointer ${
+                      hasSelection ? "text-emerald-600 font-bold" : "text-slate-500 hover:text-primary"
+                    }`}
+                    title="Вибірка для Lightroom"
+                  >
+                    <Download size={17} />
+                  </Link>
+
+                  <Link
+                    href={`/admin/galleries/${g.id}`}
+                    className="min-h-[40px] flex items-center justify-center p-2 rounded-xl hover:bg-white text-slate-500 hover:text-primary hover:shadow-xs transition-all cursor-pointer"
+                    title="Керування фотографіями"
+                  >
+                    <Settings size={17} />
+                  </Link>
                 </div>
-                <div>
-                  <label className="block text-sm text-brand-muted mb-1.5 font-medium">Лимит на выборку (шт.)</label>
-                  <input
-                    type="number"
-                    min="1"
-                    value={maxSelectionCount}
-                    onChange={(e) => setMaxSelectionCount(e.target.value)}
-                    className="w-full bg-brand-bg/50 border border-brand-border rounded-xl px-4 py-2.5 text-brand-text focus:outline-none focus:border-brand-primary focus:ring-1 focus:ring-brand-primary transition-all"
-                  placeholder="Оставьте пустым, если без лимита"
-                />
-                </div>
-              </div>
-
-              <div className="pt-2">
-                <label className="flex items-center gap-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={watermark}
-                    onChange={(e) => setWatermark(e.target.checked)}
-                    className="w-5 h-5 rounded border-brand-border text-brand-primary focus:ring-brand-primary"
-                  />
-                  <span className="text-sm text-brand-text font-medium">Включить защиту водяным знаком</span>
-                </label>
-              </div>
-
-              <div className="flex gap-3 pt-6">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-brand-border text-brand-muted hover:bg-brand-bg transition-colors font-medium"
-                >
-                  Отмена
-                </button>
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="flex-1 px-4 py-2.5 rounded-xl bg-brand-primary text-white font-medium hover:bg-brand-primary-hover shadow-sm transition-colors disabled:opacity-50"
-                >
-                  {submitting ? "Создание..." : "Создать"}
-                </button>
-              </div>
-            </form>
-          </div>
+              </Card>
+            );
+          })}
         </div>
       )}
+
+      {/* Accessible Create Gallery Modal */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title="Створити нову галерею"
+        description="Задайте параметри зйомки та налаштування доступу для клієнта"
+      >
+        <form onSubmit={handleCreateGallery} className="space-y-4">
+          <Input
+            type="text"
+            label="Назва зйомки *"
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Весілля Анна & Богдан"
+          />
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <Input
+              type="number"
+              label="Термін доступу (днів)"
+              value={expiresDays}
+              onChange={(e) => setExpiresDays(e.target.value)}
+              placeholder="30"
+              helperText="Залиште порожнім для безстрокового"
+            />
+
+            <Input
+              type="number"
+              label="Ліміт вибірки (фото)"
+              value={maxSelectionCount}
+              onChange={(e) => setMaxSelectionCount(e.target.value)}
+              placeholder="20"
+              helperText="Максимум фото для ретуші"
+            />
+          </div>
+
+          <div className="flex items-center gap-3 pt-2 pb-2">
+            <input
+              type="checkbox"
+              id="watermark-toggle"
+              checked={watermark}
+              onChange={(e) => setWatermark(e.target.checked)}
+              className="w-4 h-4 text-primary rounded border-slate-300 focus:ring-primary cursor-pointer"
+            />
+            <label htmlFor="watermark-toggle" className="text-sm font-medium text-slate-800 cursor-pointer">
+              Накладати водяний знак на прев'ю
+            </label>
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+            <Button
+              type="button"
+              variant="ghost"
+              size="md"
+              onClick={() => setIsModalOpen(false)}
+            >
+              Скасувати
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              loading={submitting}
+            >
+              Створити галерею
+            </Button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }

@@ -1,42 +1,125 @@
 import { NextRequest, NextResponse } from "next/server";
-import { jwtVerify } from "jose";
+import {
+  CORS_ALLOWED_HEADERS,
+  CORS_ALLOWED_METHODS,
+  UNSAFE_METHODS,
+  getClientIp,
+  isAllowedOrigin,
+  isBlockedUserAgent,
+} from "@/lib/security/config";
+import { verifyAuthToken } from "@/lib/security/jwt-edge";
+import { securityLog } from "@/lib/security/log";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 
-const getEncodedSecret = () => {
-  const secret = process.env.JWT_SECRET || "super-secret-default-key-for-dev";
-  return new TextEncoder().encode(secret);
-};
+/**
+ * Edge-слой: отсекает мусор ДО запуска serverless-функций.
+ * Порядок (от дешёвого к дорогому):
+ *   1. User-Agent (пустой / известные сканеры)  → 403
+ *   2. Origin allowlist (CORS + CSRF)           → 403
+ *   3. Rate limit (Upstash, sliding window)     → 429
+ *   4. Ответ на preflight OPTIONS               → 204
+ *   5. Аутентификация /admin и /api/admin       → 401 / redirect
+ *
+ * ВАЖНО: middleware — не граница безопасности. Авторизация и проверка владения
+ * ресурсом повторно выполняются в route handlers (requireAuth / secureRoute).
+ */
+
+const COOKIE_NAME = "pixora_token";
+
+const log = securityLog;
+
+function deny(status: number, error: string, extra?: Record<string, string>): NextResponse {
+  return NextResponse.json(
+    { error },
+    {
+      status,
+      headers: { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...extra },
+    }
+  );
+}
+
+function applyCors(res: NextResponse, origin: string | null): NextResponse {
+  if (!origin) return res;
+  res.headers.set("Access-Control-Allow-Origin", origin); // конкретный origin, никогда "*"
+  res.headers.set("Access-Control-Allow-Credentials", "true");
+  res.headers.append("Vary", "Origin");
+  return res;
+}
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const isApi = pathname.startsWith("/api/");
+  const method = req.method;
+  const ip = getClientIp(req.headers);
 
-  // Protect /admin and /api/admin
-  if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
-    const token = req.cookies.get("pixora_token")?.value;
+  // Stripe-вебхук: подлинность гарантирует проверка подписи в самом обработчике.
+  // IP-лимиты/CORS к серверным вызовам Stripe не применимы.
+  if (pathname.startsWith("/api/webhooks/")) return NextResponse.next();
 
-    let isValid = false;
-    if (token) {
-      try {
-        await jwtVerify(token, getEncodedSecret());
-        isValid = true;
-      } catch (err) {
-        // Invalid token
-      }
+  // 1. Боты
+  if (isBlockedUserAgent(req.headers.get("user-agent"))) {
+    log("blocked_user_agent", { ip, path: pathname, ua: req.headers.get("user-agent") ?? null });
+    return deny(403, "Forbidden");
+  }
+
+  // 2. Origin (CORS + CSRF). Заголовок Origin браузер ставит сам и подделать из JS нельзя.
+  const origin = req.headers.get("origin");
+  if (isApi && origin && !isAllowedOrigin(origin, req.nextUrl.origin)) {
+    log("blocked_origin", { ip, path: pathname, method, origin });
+    return deny(403, "Origin not allowed");
+  }
+
+  // 3. Rate limit
+  if (isApi) {
+    const rl = await checkRateLimit(ip, pathname);
+    if (rl && !rl.allowed) {
+      const retryAfter = Math.max(1, Math.ceil((rl.reset - Date.now()) / 1000));
+      log("rate_limited", { ip, path: pathname, method });
+      return applyCors(
+        deny(429, "Too many requests", {
+          "Retry-After": String(retryAfter),
+          "X-RateLimit-Limit": String(rl.limit),
+          "X-RateLimit-Remaining": "0",
+        }),
+        origin
+      );
     }
+  }
 
-    if (!isValid) {
+  // 4. Preflight — отвечаем на Edge, до функции дело не доходит
+  if (isApi && method === "OPTIONS") {
+    if (!origin) return deny(403, "Forbidden"); // preflight без Origin — не браузер
+    const res = new NextResponse(null, { status: 204 });
+    res.headers.set("Access-Control-Allow-Methods", CORS_ALLOWED_METHODS);
+    res.headers.set("Access-Control-Allow-Headers", CORS_ALLOWED_HEADERS);
+    res.headers.set("Access-Control-Max-Age", "600");
+    return applyCors(res, origin);
+  }
+
+  // CSRF-страховка для запросов без Origin: браузер сообщает cross-site через Sec-Fetch-Site
+  if (isApi && !origin && UNSAFE_METHODS.has(method)) {
+    if (req.headers.get("sec-fetch-site") === "cross-site") {
+      log("blocked_cross_site", { ip, path: pathname, method });
+      return deny(403, "Forbidden");
+    }
+  }
+
+  // 5. Аутентификация админки
+  if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
+    const token = req.cookies.get(COOKIE_NAME)?.value;
+    const claims = token ? await verifyAuthToken(token) : null;
+
+    if (!claims) {
       if (pathname.startsWith("/api/admin")) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+        return applyCors(deny(401, "Unauthorized"), origin);
       }
       return NextResponse.redirect(new URL("/login", req.url));
     }
   }
 
-  return NextResponse.next();
+  return applyCors(NextResponse.next(), origin);
 }
 
 export const config = {
-  matcher: [
-    "/admin/:path*",
-    "/api/admin/:path*",
-  ],
+  matcher: ["/admin/:path*", "/api/:path*"],
 };

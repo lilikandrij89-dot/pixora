@@ -1,7 +1,8 @@
 import bcrypt from "bcryptjs";
-import { SignJWT, jwtVerify } from "jose";
+import { SignJWT } from "jose";
 import { NextRequest } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { getJwtKey, verifyAuthToken } from "@/lib/security/jwt-edge";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Constants
@@ -54,31 +55,17 @@ export async function comparePassword(
   return bcrypt.compare(password, hash);
 }
 
-function getJwtSecret(): string {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error("Переменная окружения JWT_SECRET не задана");
-  }
-  return secret;
-}
-
-const getEncodedSecret = () => new TextEncoder().encode(getJwtSecret());
-
 export async function signJwt(payload: JwtPayload): Promise<string> {
   return new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(JWT_EXPIRES_IN)
-    .sign(getEncodedSecret());
+    .sign(getJwtKey());
 }
 
+/** Проверка подписи/срока — общая с middleware (см. lib/security/jwt-edge.ts). */
 export async function verifyJwt(token: string): Promise<JwtPayload | null> {
-  try {
-    const { payload } = await jwtVerify(token, getEncodedSecret());
-    return { userId: payload.userId as string, email: payload.email as string };
-  } catch {
-    return null;
-  }
+  return verifyAuthToken(token);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -185,7 +172,7 @@ export function buildAuthCookieHeader(token: string): string {
     `Max-Age=${SEVEN_DAYS_SECONDS}`,
     "Path=/",
     "HttpOnly",
-    "SameSite=Lax",
+    "SameSite=Strict",
   ];
   if (isProduction) parts.push("Secure");
   return parts.join("; ");
@@ -195,5 +182,6 @@ export function buildAuthCookieHeader(token: string): string {
  * Возвращает строку `Set-Cookie` для очистки (удаления) cookie.
  */
 export function buildClearCookieHeader(): string {
-  return `${COOKIE_NAME}=; Max-Age=0; Path=/; HttpOnly; SameSite=Lax`;
+  const secure = process.env.NODE_ENV === "production" ? "; Secure" : "";
+  return `${COOKIE_NAME}=; Max-Age=0; Path=/; HttpOnly; SameSite=Strict${secure}`;
 }
