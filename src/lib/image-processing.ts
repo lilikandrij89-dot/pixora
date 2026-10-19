@@ -103,10 +103,15 @@ export async function processAndSavePreview(
   const previewKey = `galleries/${galleryId}/previews/${photoId}.webp`;
   await uploadBufferToS3(finalBuffer, previewKey, "image/webp");
 
+  // Если EXIF содержит поворот на 90 или 270 градусов, меняем местами ширину и высоту
+  const isRotated = metadata.orientation && [5, 6, 7, 8].includes(metadata.orientation);
+  const effectiveWidth = isRotated ? originalHeight : originalWidth;
+  const effectiveHeight = isRotated ? originalWidth : originalHeight;
+
   return {
     previewKey,
-    width: originalWidth,
-    height: originalHeight,
+    width: effectiveWidth,
+    height: effectiveHeight,
     previewWidth,
     previewHeight,
   };

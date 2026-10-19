@@ -266,10 +266,12 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
         fetchGallery();
         showToast("Налаштування збережено!", "success");
       } else {
-        showToast("Помилка збереження налаштувань", "error");
+        const errJson = await res.json().catch(() => ({}));
+        showToast(errJson.error || "Помилка збереження налаштувань", "error");
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error(err);
+      showToast(err?.message || "Помилка збереження", "error");
     } finally {
       setSavingSettings(false);
     }
@@ -476,7 +478,7 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
                 type="button"
                 onClick={() => setActiveSection("all")}
                 className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                  activeSection === "all" ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30" : "bg-slate-950 text-slate-400 border border-slate-800 hover:text-white"
+                  activeSection === "all" ? "bg-[#5C1D2E] text-white shadow-lg shadow-[#5C1D2E]/40 border border-[#EEDCD5]/20" : "bg-slate-950 text-slate-400 border border-slate-800 hover:text-white"
                 }`}
               >
                 Всі фото ({gallery.photos.length})
@@ -488,7 +490,7 @@ export default function GalleryPage({ params }: { params: Promise<{ id: string }
                   type="button"
                   onClick={() => setActiveSection(s.id)}
                   className={`px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                    activeSection === s.id ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30" : "bg-slate-950 text-slate-400 border border-slate-800 hover:text-white"
+                    activeSection === s.id ? "bg-[#5C1D2E] text-white shadow-lg shadow-[#5C1D2E]/40 border border-[#EEDCD5]/20" : "bg-slate-950 text-slate-400 border border-slate-800 hover:text-white"
                   }`}
                 >
                   {s.title}
