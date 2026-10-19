@@ -58,17 +58,17 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               exit={{ opacity: 0, y: -10, scale: 0.95 }}
               transition={{ duration: 0.2 }}
               role="status"
-              className="pointer-events-auto flex items-center justify-between gap-3 bg-slate-900/95 backdrop-blur-xl border border-slate-800 text-slate-100 px-4 py-3.5 rounded-2xl shadow-2xl shadow-black/80"
+              className="pointer-events-auto flex items-center justify-between gap-3 bg-white/95 backdrop-blur-xl border border-[#E8DCD5] text-[#1C1317] px-4 py-3.5 rounded-2xl shadow-xl shadow-[#5C1D2E]/10"
             >
               <div className="flex items-center gap-3">
                 {icons[toast.type || "success"]}
-                <span className="text-sm font-medium">{toast.message}</span>
+                <span className="text-sm font-semibold">{toast.message}</span>
               </div>
               <button
                 type="button"
                 onClick={() => removeToast(toast.id)}
                 aria-label="Закрити"
-                className="text-slate-400 hover:text-white transition-colors cursor-pointer p-1"
+                className="text-[#7A6B72] hover:text-[#1C1317] transition-colors cursor-pointer p-1"
               >
                 <X className="w-4 h-4" />
               </button>

@@ -190,8 +190,8 @@ export default function BillingPage() {
   if (loading || isSyncing) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[420px] gap-4">
-        <Loader2 className="w-9 h-9 animate-spin text-rose-500" />
-        <p className="text-sm text-slate-400 font-medium">
+        <Loader2 className="w-9 h-9 animate-spin text-[#5C1D2E]" />
+        <p className="text-sm text-[#5C4E55] font-semibold">
           {isSyncing ? "Синхронізація підписки зі Stripe..." : "Завантаження інформації про білінг..."}
         </p>
       </div>

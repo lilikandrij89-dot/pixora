@@ -63,7 +63,7 @@ export function CardDescription({
   ...props
 }: React.HTMLAttributes<HTMLParagraphElement>) {
   return (
-    <p className={`text-sm text-slate-400 leading-relaxed ${className}`} {...props}>
+    <p className={`text-sm text-[#5C4E55] font-medium leading-relaxed ${className}`} {...props}>
       {children}
     </p>
   );

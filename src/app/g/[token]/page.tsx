@@ -87,20 +87,20 @@ function ExpiredScreen({ dateString, photographer }: { dateString: string | null
     : "невідомо";
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#090A0F] font-sans px-4">
-      <div className="bg-[#0F1117] border border-white/10 rounded-3xl p-8 sm:p-10 w-full max-w-md text-center shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-rose-500 via-amber-500 to-indigo-500" />
-        <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-6 text-rose-400">
+    <div className="min-h-screen flex items-center justify-center bg-[#FAF8F5] font-sans px-4">
+      <div className="bg-white border border-[#E8DCD5] rounded-3xl p-8 sm:p-10 w-full max-w-md text-center shadow-xl relative overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#5C1D2E] via-[#8C2B45] to-[#D48B80]" />
+        <div className="w-16 h-16 rounded-2xl bg-[#5C1D2E]/10 border border-[#5C1D2E]/20 flex items-center justify-center mx-auto mb-6 text-[#5C1D2E]">
           <Clock className="w-8 h-8" />
         </div>
-        <h1 className="text-2xl font-serif font-bold text-white mb-3">Доступ до галереї закрито</h1>
-        <p className="text-slate-400 text-sm leading-relaxed mb-6">
+        <h1 className="text-2xl font-serif font-bold text-[#1C1317] mb-3">Доступ до галереї закрито</h1>
+        <p className="text-[#5C4E55] text-sm leading-relaxed mb-6">
           Термін активного доступу закінчився {d}. Зверніться до фотографа для поновлення посилання або завантаження архіву.
         </p>
         {photographer && (
           <button
             onClick={() => setShowContacts(true)}
-            className="w-full py-3.5 px-6 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold text-sm transition-all flex items-center justify-center gap-2"
+            className="w-full py-3.5 px-6 rounded-xl bg-[#5C1D2E] hover:bg-[#8C2B45] text-white font-semibold text-sm transition-all flex items-center justify-center gap-2 shadow-md"
           >
             <MessageCircle className="w-4 h-4" /> Зв&apos;язатися з фотографом
           </button>
@@ -125,16 +125,16 @@ function ContactsModal({ photographer, onClose }: { photographer: GalleryData['p
   const studioName = photographer.studioName || photographer.name || "Фотограф";
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-[2000] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
-      <div onClick={(e) => e.stopPropagation()} className="bg-[#0F1117] border border-white/10 rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-2xl relative overflow-hidden">
-        <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
+    <div onClick={onClose} className="fixed inset-0 z-[2000] bg-black/60 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
+      <div onClick={(e) => e.stopPropagation()} className="bg-white border border-[#E8DCD5] rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-2xl relative overflow-hidden">
+        <div className="flex items-center justify-between mb-6 pb-4 border-b border-[#E8DCD5]">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-rose-400" />
-            <h2 className="text-lg font-semibold text-white tracking-wide">Контакти фотографа</h2>
+            <Sparkles className="w-4 h-4 text-[#5C1D2E]" />
+            <h2 className="text-lg font-serif font-bold text-[#1C1317] tracking-wide">Контакти фотографа</h2>
           </div>
           <button 
             onClick={onClose} 
-            className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-xl bg-[#F5EFEB] hover:bg-[#EAE2DC] text-[#7A6B72] hover:text-[#1C1317] flex items-center justify-center transition-colors"
           >
             <X className="w-5 h-5" />
           </button>
@@ -144,7 +144,7 @@ function ContactsModal({ photographer, onClose }: { photographer: GalleryData['p
           {photographer.avatarUrl ? (
             <img 
               src={photographer.avatarUrl} 
-              className="w-20 h-20 rounded-full object-cover mb-3 ring-2 ring-rose-500/30 shadow-lg shadow-black/50" 
+              className="w-20 h-20 rounded-full object-cover mb-3 ring-2 ring-[#5C1D2E]/20 shadow-md" 
               alt={photographer.name} 
             />
           ) : photographer.logoUrl ? (
@@ -154,13 +154,13 @@ function ContactsModal({ photographer, onClose }: { photographer: GalleryData['p
               alt={photographer.name} 
             />
           ) : (
-            <div className="w-20 h-20 rounded-full bg-gradient-to-br from-rose-900 to-indigo-900 border border-white/15 text-white flex items-center justify-center text-2xl font-serif font-bold mb-3 shadow-lg">
+            <div className="w-20 h-20 rounded-full bg-[#5C1D2E] text-white flex items-center justify-center text-2xl font-serif font-bold mb-3 shadow-md">
               {studioName.charAt(0).toUpperCase()}
             </div>
           )}
-          <h3 className="text-xl font-serif font-bold text-white">{studioName}</h3>
+          <h3 className="text-xl font-serif font-bold text-[#1C1317]">{studioName}</h3>
           {photographer.studioName && photographer.name && (
-            <p className="text-xs text-slate-400 mt-0.5">{photographer.name}</p>
+            <p className="text-xs text-[#5C4E55] mt-0.5">{photographer.name}</p>
           )}
         </div>
 
@@ -170,15 +170,15 @@ function ContactsModal({ photographer, onClose }: { photographer: GalleryData['p
               href={`https://instagram.com/${photographer.instagram.replace('@', '')}`} 
               target="_blank" 
               rel="noreferrer" 
-              className="flex items-center justify-between p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors text-white group"
+              className="flex items-center justify-between p-3.5 rounded-xl bg-[#FCFAF8] hover:bg-[#F5EFEB] border border-[#E8DCD5] transition-colors text-[#1C1317] group"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-pink-500/10 border border-pink-500/20 flex items-center justify-center text-pink-400">
+                <div className="w-8 h-8 rounded-lg bg-pink-50 border border-pink-200 flex items-center justify-center text-pink-600">
                   <AtSign className="w-4 h-4" />
                 </div>
-                <span className="text-sm font-medium">{photographer.instagram}</span>
+                <span className="text-sm font-semibold">{photographer.instagram}</span>
               </div>
-              <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-slate-300 transition-colors" />
+              <ExternalLink className="w-4 h-4 text-[#7A6B72] group-hover:text-[#1C1317] transition-colors" />
             </a>
           )}
           {photographer.telegram && (
@@ -186,29 +186,29 @@ function ContactsModal({ photographer, onClose }: { photographer: GalleryData['p
               href={`https://t.me/${photographer.telegram.replace('@', '')}`} 
               target="_blank" 
               rel="noreferrer" 
-              className="flex items-center justify-between p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors text-white group"
+              className="flex items-center justify-between p-3.5 rounded-xl bg-[#FCFAF8] hover:bg-[#F5EFEB] border border-[#E8DCD5] transition-colors text-[#1C1317] group"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-sky-500/10 border border-sky-500/20 flex items-center justify-center text-sky-400">
+                <div className="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600">
                   <Send className="w-4 h-4" />
                 </div>
-                <span className="text-sm font-medium">{photographer.telegram}</span>
+                <span className="text-sm font-semibold">{photographer.telegram}</span>
               </div>
-              <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-slate-300 transition-colors" />
+              <ExternalLink className="w-4 h-4 text-[#7A6B72] group-hover:text-[#1C1317] transition-colors" />
             </a>
           )}
           {photographer.phone && (
             <a 
               href={`tel:${photographer.phone.replace(/[^0-9+]/g, '')}`} 
-              className="flex items-center justify-between p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors text-white group"
+              className="flex items-center justify-between p-3.5 rounded-xl bg-[#FCFAF8] hover:bg-[#F5EFEB] border border-[#E8DCD5] transition-colors text-[#1C1317] group"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center text-emerald-400">
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600">
                   <Phone className="w-4 h-4" />
                 </div>
-                <span className="text-sm font-medium">{photographer.phone}</span>
+                <span className="text-sm font-semibold">{photographer.phone}</span>
               </div>
-              <span className="text-xs text-slate-400">Зателефонувати</span>
+              <span className="text-xs text-[#5C4E55] font-medium">Зателефонувати</span>
             </a>
           )}
           {photographer.website && (
@@ -216,19 +216,19 @@ function ContactsModal({ photographer, onClose }: { photographer: GalleryData['p
               href={photographer.website.startsWith('http') ? photographer.website : `https://${photographer.website}`} 
               target="_blank" 
               rel="noreferrer" 
-              className="flex items-center justify-between p-3.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 transition-colors text-white group"
+              className="flex items-center justify-between p-3.5 rounded-xl bg-[#FCFAF8] hover:bg-[#F5EFEB] border border-[#E8DCD5] transition-colors text-[#1C1317] group"
             >
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400">
+                <div className="w-8 h-8 rounded-lg bg-indigo-50 border border-indigo-200 flex items-center justify-center text-indigo-600">
                   <Globe className="w-4 h-4" />
                 </div>
-                <span className="text-sm font-medium">{photographer.website.replace(/^https?:\/\//, '')}</span>
+                <span className="text-sm font-semibold">{photographer.website.replace(/^https?:\/\//, '')}</span>
               </div>
-              <ExternalLink className="w-4 h-4 text-slate-500 group-hover:text-slate-300 transition-colors" />
+              <ExternalLink className="w-4 h-4 text-[#7A6B72] group-hover:text-[#1C1317] transition-colors" />
             </a>
           )}
           {!photographer.instagram && !photographer.telegram && !photographer.phone && !photographer.website && (
-            <p className="text-center text-slate-500 text-sm py-4">Контакти не вказано</p>
+            <p className="text-center text-[#7A6B72] text-sm py-4">Контакти не вказано</p>
           )}
         </div>
       </div>
@@ -272,10 +272,10 @@ function PhotoGrid({ photos, allPhotos, selectedIds, onToggle, onOpen }: {
             <div 
               key={photo.id} 
               onClick={() => onOpen(globalIdx)}
-              className={`break-inside-avoid relative rounded-2xl overflow-hidden group bg-slate-900 border transition-all duration-300 cursor-zoom-in ${
+              className={`break-inside-avoid relative rounded-2xl overflow-hidden group bg-[#FAF8F5] border transition-all duration-300 cursor-zoom-in ${
                 isFav 
-                  ? "border-rose-500 ring-2 ring-rose-500/30 shadow-lg shadow-rose-950/40" 
-                  : "border-white/10 hover:border-white/20 shadow-sm hover:shadow-xl"
+                  ? "border-[#5C1D2E] ring-2 ring-[#5C1D2E]/30 shadow-md" 
+                  : "border-[#E8DCD5] hover:border-[#5C1D2E]/40 shadow-xs hover:shadow-lg"
               }`}
             >
               {srcUrl ? (
@@ -288,7 +288,7 @@ function PhotoGrid({ photos, allPhotos, selectedIds, onToggle, onOpen }: {
                   className="w-full h-auto object-cover block transition-transform duration-500 group-hover:scale-[1.025]" 
                 />
               ) : (
-                <div className="w-full aspect-[3/2] flex items-center justify-center text-slate-500 text-xs">
+                <div className="w-full aspect-[3/2] flex items-center justify-center text-[#7A6B72] text-xs">
                   Без прев&apos;ю
                 </div>
               )}
@@ -515,35 +515,35 @@ function SubmissionModal({ selectedCount, galleryId, selectedIds, onClose }: {
   };
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-[2200] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
-      <div onClick={(e) => e.stopPropagation()} className="bg-[#0F1117] border border-white/10 rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-2xl relative">
+    <div onClick={onClose} className="fixed inset-0 z-[2200] bg-black/60 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
+      <div onClick={(e) => e.stopPropagation()} className="bg-white border border-[#E8DCD5] rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-2xl relative">
         {success ? (
           <div className="text-center py-6">
-            <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-5">
+            <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto mb-5">
               <CheckCircle2 className="w-8 h-8" />
             </div>
-            <h2 className="text-2xl font-serif font-bold text-white mb-2">Підбірку надіслано!</h2>
-            <p className="text-slate-400 text-sm leading-relaxed mb-6">
+            <h2 className="text-2xl font-serif font-bold text-[#1C1317] mb-2">Підбірку надіслано!</h2>
+            <p className="text-[#5C4E55] text-sm leading-relaxed mb-6">
               Фотограф отримав ваш список обраних знімків ({selectedCount} шт.) і невдовзі зв&apos;яжеться з вами щодо ретуші.
             </p>
             <button 
               onClick={onClose} 
-              className="w-full py-3.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold transition"
+              className="w-full py-3.5 rounded-xl bg-[#F5EFEB] hover:bg-[#E8DCD5] border border-[#E8DCD5] text-[#1C1317] font-semibold transition"
             >
               Закрити вікно
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit}>
-            <div className="flex items-start justify-between mb-5 pb-4 border-b border-white/10">
+            <div className="flex items-start justify-between mb-5 pb-4 border-b border-[#E8DCD5]">
               <div>
-                <h2 className="text-xl font-serif font-bold text-white">Надіслати підбірку</h2>
-                <p className="text-slate-400 text-xs mt-1">Обрано: <strong className="text-rose-400">{selectedCount}</strong> фотографій</p>
+                <h2 className="text-xl font-serif font-bold text-[#1C1317]">Надіслати підбірку</h2>
+                <p className="text-[#5C4E55] text-xs mt-1">Обрано: <strong className="text-[#5C1D2E]">{selectedCount}</strong> фотографій</p>
               </div>
               <button 
                 type="button" 
                 onClick={onClose} 
-                className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+                className="w-9 h-9 rounded-xl bg-[#FAF8F5] hover:bg-[#F5EFEB] border border-[#E8DCD5] text-[#5C4E55] hover:text-[#1C1317] flex items-center justify-center transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -551,7 +551,7 @@ function SubmissionModal({ selectedCount, galleryId, selectedIds, onClose }: {
             
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-[#1C1317] uppercase tracking-wider mb-1.5">
                   Ваше ім&apos;я *
                 </label>
                 <input 
@@ -560,12 +560,12 @@ function SubmissionModal({ selectedCount, galleryId, selectedIds, onClose }: {
                   onChange={(e) => setClientName(e.target.value)} 
                   placeholder="Олена та Михайло" 
                   required 
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-all text-sm" 
+                  className="w-full bg-[#FAF8F5] border border-[#E8DCD5] rounded-xl px-4 py-3 text-[#1C1317] placeholder-[#A8989F] focus:outline-none focus:border-[#5C1D2E] focus:ring-1 focus:ring-[#5C1D2E] transition-all text-sm font-medium" 
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-[#1C1317] uppercase tracking-wider mb-1.5">
                   Email або Telegram
                 </label>
                 <input 
@@ -573,12 +573,12 @@ function SubmissionModal({ selectedCount, galleryId, selectedIds, onClose }: {
                   value={clientEmail} 
                   onChange={(e) => setClientEmail(e.target.value)} 
                   placeholder="email@example.com або @username" 
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-all text-sm" 
+                  className="w-full bg-[#FAF8F5] border border-[#E8DCD5] rounded-xl px-4 py-3 text-[#1C1317] placeholder-[#A8989F] focus:outline-none focus:border-[#5C1D2E] focus:ring-1 focus:ring-[#5C1D2E] transition-all text-sm font-medium" 
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">
+                <label className="block text-xs font-semibold text-[#1C1317] uppercase tracking-wider mb-1.5">
                   Побажання до ретуші
                 </label>
                 <textarea 
@@ -586,19 +586,19 @@ function SubmissionModal({ selectedCount, galleryId, selectedIds, onClose }: {
                   onChange={(e) => setComment(e.target.value)} 
                   placeholder="Особливі побажання, корекція тонів, видалення деталей..." 
                   rows={3} 
-                  className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-all text-sm resize-none" 
+                  className="w-full bg-[#FAF8F5] border border-[#E8DCD5] rounded-xl px-4 py-3 text-[#1C1317] placeholder-[#A8989F] focus:outline-none focus:border-[#5C1D2E] focus:ring-1 focus:ring-[#5C1D2E] transition-all text-sm resize-none font-medium" 
                 />
               </div>
             </div>
 
             {error && (
-              <p className="mt-3 text-rose-400 text-xs bg-rose-500/10 border border-rose-500/20 p-2.5 rounded-lg">{error}</p>
+              <p className="mt-3 text-[#991B1B] text-xs bg-red-50 border border-red-200 p-2.5 rounded-lg">{error}</p>
             )}
 
             <button 
               type="submit" 
               disabled={isSubmitting} 
-              className="mt-6 w-full flex items-center justify-center gap-2 bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-rose-950/50 transition disabled:opacity-50 text-sm"
+              className="mt-6 w-full flex items-center justify-center gap-2 bg-[#5C1D2E] hover:bg-[#4A1725] text-white font-semibold py-3.5 rounded-xl shadow-md transition disabled:opacity-50 text-sm cursor-pointer"
             >
               {isSubmitting ? (
                 <>
@@ -667,30 +667,30 @@ function DownloadModal({ photos, sections, galleryId, favIds, onClose }: {
   };
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-[2200] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
-      <div onClick={(e) => e.stopPropagation()} className="bg-[#0F1117] border border-white/10 rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-2xl relative">
-        <div className="flex items-center justify-between mb-5 pb-4 border-b border-white/10">
+    <div onClick={onClose} className="fixed inset-0 z-[2200] bg-black/60 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
+      <div onClick={(e) => e.stopPropagation()} className="bg-white border border-[#E8DCD5] rounded-t-3xl sm:rounded-3xl p-6 sm:p-8 w-full max-w-md shadow-2xl relative">
+        <div className="flex items-center justify-between mb-5 pb-4 border-b border-[#E8DCD5]">
           <div className="flex items-center gap-2">
-            <Download className="w-5 h-5 text-rose-400" />
-            <h2 className="text-xl font-serif font-bold text-white">Завантажити фотографії</h2>
+            <Download className="w-5 h-5 text-[#5C1D2E]" />
+            <h2 className="text-xl font-serif font-bold text-[#1C1317]">Завантажити фотографії</h2>
           </div>
           <button 
             onClick={onClose} 
-            className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-xl bg-[#FAF8F5] hover:bg-[#F5EFEB] border border-[#E8DCD5] text-[#5C4E55] hover:text-[#1C1317] flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        <p className="text-xs text-slate-400 mb-4">
+        <p className="text-xs text-[#5C4E55] mb-4">
           Оберіть, які знімки зберегти на свій пристрій у повнорозмірному ZIP-архіві:
         </p>
 
         <div className="space-y-2 mb-6 max-h-[45vh] overflow-y-auto pr-1">
           <label className={`flex items-center justify-between p-3.5 rounded-xl cursor-pointer transition-all border ${
             selectedOpt === "all" 
-              ? "bg-rose-500/10 border-rose-500/40 text-white" 
-              : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"
+              ? "bg-[#5C1D2E]/5 border-[#5C1D2E] text-[#1C1317] shadow-xs" 
+              : "bg-[#FCFAF8] border-[#E8DCD5] text-[#1C1317] hover:bg-[#F5EFEB]"
           }`}>
             <div className="flex items-center gap-3">
               <input 
@@ -698,18 +698,18 @@ function DownloadModal({ photos, sections, galleryId, favIds, onClose }: {
                 name="downloadOption" 
                 checked={selectedOpt === "all"} 
                 onChange={() => setSelectedOpt("all")} 
-                className="w-4 h-4 text-rose-600 focus:ring-rose-500" 
+                className="w-4 h-4 text-[#5C1D2E] focus:ring-[#5C1D2E]" 
               />
               <span className="font-semibold text-sm">Всі фотографії</span>
             </div>
-            <span className="text-xs text-slate-400 font-mono">{photos.length} шт • {formatBytes(totalSize)}</span>
+            <span className="text-xs text-[#5C4E55] font-mono font-medium">{photos.length} шт • {formatBytes(totalSize)}</span>
           </label>
 
           {favPhotos.length > 0 && (
             <label className={`flex items-center justify-between p-3.5 rounded-xl cursor-pointer transition-all border ${
               selectedOpt === "favorites" 
-                ? "bg-rose-500/10 border-rose-500/40 text-white" 
-                : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"
+                ? "bg-[#5C1D2E]/5 border-[#5C1D2E] text-[#1C1317] shadow-xs" 
+                : "bg-[#FCFAF8] border-[#E8DCD5] text-[#1C1317] hover:bg-[#F5EFEB]"
             }`}>
               <div className="flex items-center gap-3">
                 <input 
@@ -717,13 +717,13 @@ function DownloadModal({ photos, sections, galleryId, favIds, onClose }: {
                   name="downloadOption" 
                   checked={selectedOpt === "favorites"} 
                   onChange={() => setSelectedOpt("favorites")} 
-                  className="w-4 h-4 text-rose-600 focus:ring-rose-500" 
+                  className="w-4 h-4 text-[#5C1D2E] focus:ring-[#5C1D2E]" 
                 />
                 <span className="font-semibold text-sm flex items-center gap-1.5">
-                  <Heart className="w-3.5 h-3.5 fill-rose-500 text-rose-500" /> Тільки обрані
+                  <Heart className="w-3.5 h-3.5 fill-[#5C1D2E] text-[#5C1D2E]" /> Тільки обрані
                 </span>
               </div>
-              <span className="text-xs text-slate-400 font-mono">{favPhotos.length} шт • {formatBytes(favSize)}</span>
+              <span className="text-xs text-[#5C4E55] font-mono font-medium">{favPhotos.length} шт • {formatBytes(favSize)}</span>
             </label>
           )}
 
@@ -735,8 +735,8 @@ function DownloadModal({ photos, sections, galleryId, favIds, onClose }: {
             return (
               <label key={sec.id} className={`flex items-center justify-between p-3.5 rounded-xl cursor-pointer transition-all border ${
                 selectedOpt === sec.id 
-                  ? "bg-rose-500/10 border-rose-500/40 text-white" 
-                  : "bg-white/5 border-white/10 text-slate-300 hover:bg-white/10"
+                  ? "bg-[#5C1D2E]/5 border-[#5C1D2E] text-[#1C1317] shadow-xs" 
+                  : "bg-[#FCFAF8] border-[#E8DCD5] text-[#1C1317] hover:bg-[#F5EFEB]"
               }`}>
                 <div className="flex items-center gap-3">
                   <input 
@@ -744,11 +744,11 @@ function DownloadModal({ photos, sections, galleryId, favIds, onClose }: {
                     name="downloadOption" 
                     checked={selectedOpt === sec.id} 
                     onChange={() => setSelectedOpt(sec.id)} 
-                    className="w-4 h-4 text-rose-600 focus:ring-rose-500" 
+                    className="w-4 h-4 text-[#5C1D2E] focus:ring-[#5C1D2E]" 
                   />
                   <span className="font-semibold text-sm truncate max-w-[160px]">{sec.title}</span>
                 </div>
-                <span className="text-xs text-slate-400 font-mono">{secPhotos.length} шт • {formatBytes(secSize)}</span>
+                <span className="text-xs text-[#5C4E55] font-mono font-medium">{secPhotos.length} шт • {formatBytes(secSize)}</span>
               </label>
             );
           })}
@@ -757,7 +757,7 @@ function DownloadModal({ photos, sections, galleryId, favIds, onClose }: {
         <button 
           onClick={handleDownload} 
           disabled={isDownloading} 
-          className="w-full bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-rose-950/50 transition-all flex items-center justify-center gap-2 disabled:opacity-70 text-sm"
+          className="w-full bg-[#5C1D2E] hover:bg-[#4A1725] text-white font-semibold py-3.5 rounded-xl shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-70 text-sm cursor-pointer"
         >
           {isDownloading ? (
             <>
@@ -805,39 +805,39 @@ function FavoritesSheet({ galleryId, photos, selectedIds, maxSelectionCount, all
   };
 
   return (
-    <div onClick={onClose} className="fixed inset-0 z-[2100] bg-black/80 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
-      <div onClick={(e) => e.stopPropagation()} className="bg-[#0F1117] border border-white/10 rounded-t-3xl sm:rounded-3xl w-full max-w-lg p-6 shadow-2xl max-h-[85vh] flex flex-col relative">
-        <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10">
+    <div onClick={onClose} className="fixed inset-0 z-[2100] bg-black/60 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-200">
+      <div onClick={(e) => e.stopPropagation()} className="bg-white border border-[#E8DCD5] rounded-t-3xl sm:rounded-3xl w-full max-w-lg p-6 shadow-2xl max-h-[85vh] flex flex-col relative">
+        <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#E8DCD5]">
           <div>
             <div className="flex items-center gap-2">
-              <Heart className="w-4 h-4 fill-rose-500 text-rose-500" />
-              <h2 className="text-lg font-serif font-bold text-white">Обрані фотографії</h2>
+              <Heart className="w-4 h-4 fill-[#5C1D2E] text-[#5C1D2E]" />
+              <h2 className="text-lg font-serif font-bold text-[#1C1317]">Обрані фотографії</h2>
             </div>
-            <p className="text-slate-400 text-xs mt-0.5">
+            <p className="text-[#5C4E55] text-xs mt-0.5">
               {selectedIds.size} {maxSelectionCount ? `із ${maxSelectionCount} дозволених` : "фотографій"}
             </p>
           </div>
           <button 
             onClick={onClose} 
-            className="w-9 h-9 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-slate-400 hover:text-white flex items-center justify-center transition-colors"
+            className="w-9 h-9 rounded-xl bg-[#FAF8F5] hover:bg-[#F5EFEB] border border-[#E8DCD5] text-[#5C4E55] hover:text-[#1C1317] flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
         
         {favPhotos.length === 0 ? (
-          <div className="flex-1 flex flex-col items-center justify-center text-slate-400 py-12 gap-3">
-            <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-500">
+          <div className="flex-1 flex flex-col items-center justify-center text-[#5C4E55] py-12 gap-3">
+            <div className="w-16 h-16 rounded-full bg-[#FAF8F5] border border-[#E8DCD5] flex items-center justify-center text-[#7A6B72]">
               <Heart className="w-8 h-8" />
             </div>
-            <p className="text-sm text-center max-w-xs text-slate-400">
+            <p className="text-sm text-center max-w-xs text-[#5C4E55]">
               Тисніть на сердечко на фотографіях, щоб зібрати улюблені кадри в цю колекцію
             </p>
           </div>
         ) : (
           <div className="flex-1 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 gap-2 mb-4 pr-1">
             {favPhotos.map((photo) => (
-              <div key={photo.id} className="relative rounded-xl overflow-hidden group bg-slate-900 border border-white/10 aspect-square">
+              <div key={photo.id} className="relative rounded-xl overflow-hidden group bg-[#FAF8F5] border border-[#E8DCD5] aspect-square">
                 <img 
                   src={photo.thumbUrl || photo.previewUrl || ""} 
                   alt={photo.originalName} 
@@ -845,10 +845,10 @@ function FavoritesSheet({ galleryId, photos, selectedIds, maxSelectionCount, all
                 />
                 <button 
                   onClick={() => onToggle(photo.id)} 
-                  className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-rose-400"
+                  className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white cursor-pointer"
                   title="Видалити з обраних"
                 >
-                  <Trash2 className="w-6 h-6" />
+                  <Trash2 className="w-6 h-6 text-red-400" />
                 </button>
               </div>
             ))}
@@ -856,20 +856,20 @@ function FavoritesSheet({ galleryId, photos, selectedIds, maxSelectionCount, all
         )}
         
         {favPhotos.length > 0 && (
-          <div className="pt-4 border-t border-white/10 space-y-2.5">
+          <div className="pt-4 border-t border-[#E8DCD5] space-y-2.5">
             <div className="flex gap-2">
               <button 
                 onClick={onClear} 
-                className="px-4 border border-white/10 text-slate-400 hover:text-white hover:bg-white/5 py-3 rounded-xl font-medium transition text-xs"
+                className="px-4 border border-[#E8DCD5] text-[#5C4E55] hover:text-[#1C1317] hover:bg-[#F5EFEB] py-3 rounded-xl font-medium transition text-xs cursor-pointer"
               >
                 Очистити
               </button>
               <button 
                 onClick={handleDownload} 
                 disabled={isDownloading} 
-                className="flex-1 flex items-center justify-center gap-2 bg-white/10 hover:bg-white/15 text-white border border-white/10 py-3 rounded-xl font-semibold transition disabled:opacity-50 text-xs"
+                className="flex-1 flex items-center justify-center gap-2 bg-[#FCFAF8] hover:bg-[#F5EFEB] text-[#1C1317] border border-[#E8DCD5] py-3 rounded-xl font-semibold transition disabled:opacity-50 text-xs cursor-pointer shadow-xs"
               >
-                <Download className="w-4 h-4" /> 
+                <Download className="w-4 h-4 text-[#5C1D2E]" /> 
                 {isDownloading ? "Завантаження..." : "Завантажити обрані (ZIP)"}
               </button>
             </div>
@@ -877,12 +877,12 @@ function FavoritesSheet({ galleryId, photos, selectedIds, maxSelectionCount, all
             {allowSelectionSubmission ? (
               <button 
                 onClick={onSubmit} 
-                className="w-full flex items-center justify-center gap-2 bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-500 hover:to-rose-600 text-white py-3.5 rounded-xl font-semibold shadow-lg shadow-rose-950/40 transition text-sm"
+                className="w-full flex items-center justify-center gap-2 bg-[#5C1D2E] hover:bg-[#4A1725] text-white py-3.5 rounded-xl font-semibold shadow-md transition text-sm cursor-pointer"
               >
                 <Send className="w-4 h-4" /> Надіслати фотографу на ретуш
               </button>
             ) : (
-              <p className="text-[11px] text-center text-slate-400 py-1">
+              <p className="text-[11px] text-center text-[#5C4E55] py-1">
                 Відбір збережено локально на цьому пристрої для вашого комфорту
               </p>
             )}
@@ -910,45 +910,45 @@ function FloatingDock({
   onDownload: () => void;
 }) {
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 sm:gap-2 glass-dock rounded-full px-4 sm:px-6 py-2">
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-1 sm:gap-2 glass-dock rounded-full px-3 sm:px-5 py-2 shadow-xl border border-[#E8DCD5] bg-white/95">
       <button 
         onClick={onContacts} 
-        className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-all text-xs font-medium"
+        className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-[#1C1317] hover:bg-[#F5EFEB] transition-all text-xs font-semibold cursor-pointer"
       >
-        <MessageCircle className="w-4 h-4 text-slate-300" />
+        <MessageCircle className="w-4 h-4 text-[#5C1D2E]" />
         <span className="hidden sm:inline">Контакти</span>
       </button>
 
       {allowDownload && (
         <button
           onClick={onDownload}
-          className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-all text-xs font-medium"
+          className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-[#1C1317] hover:bg-[#F5EFEB] transition-all text-xs font-semibold cursor-pointer"
         >
-          <Download className="w-4 h-4 text-slate-300" />
+          <Download className="w-4 h-4 text-[#5C1D2E]" />
           <span className="hidden sm:inline">Завантажити</span>
         </button>
       )}
 
       <button 
         onClick={onShare} 
-        className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-slate-300 hover:text-white hover:bg-white/10 transition-all text-xs font-medium"
+        className="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full text-[#1C1317] hover:bg-[#F5EFEB] transition-all text-xs font-semibold cursor-pointer"
       >
-        <Share2 className="w-4 h-4 text-slate-300" />
+        <Share2 className="w-4 h-4 text-[#5C1D2E]" />
         <span className="hidden sm:inline">Поділитися</span>
       </button>
 
       <button 
         onClick={onFavorites} 
-        className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full transition-all text-xs font-semibold relative ${
+        className={`flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full transition-all text-xs font-semibold relative cursor-pointer ${
           selectedCount > 0 
-            ? "bg-rose-600/90 hover:bg-rose-600 text-white shadow-lg shadow-rose-950/40" 
-            : "text-slate-300 hover:text-white hover:bg-white/10"
+            ? "bg-[#5C1D2E] hover:bg-[#4A1725] text-white shadow-md" 
+            : "text-[#1C1317] hover:bg-[#F5EFEB]"
         }`}
       >
-        <Heart className={`w-4 h-4 ${selectedCount > 0 ? "fill-white text-white" : ""}`} />
+        <Heart className={`w-4 h-4 ${selectedCount > 0 ? "fill-white text-white" : "text-[#5C1D2E]"}`} />
         <span>Обране</span>
         {selectedCount > 0 && (
-          <span className="ml-0.5 bg-white text-rose-700 text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1">
+          <span className="ml-0.5 bg-white text-[#5C1D2E] text-[10px] font-bold rounded-full min-w-[18px] h-[18px] flex items-center justify-center px-1 shadow-2xs">
             {selectedCount}
           </span>
         )}
@@ -1050,19 +1050,19 @@ export default function ClientGalleryPage() {
   }, [data, activeSection, selectedIds, searchQuery]);
 
   if (loading) return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#090A0F] font-sans">
-      <div className="w-10 h-10 border-2 border-white/10 border-t-rose-500 rounded-full animate-spin" />
-      <span className="text-slate-400 text-sm tracking-wide">Завантаження галереї...</span>
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#FAF8F5] font-sans">
+      <div className="w-10 h-10 border-2 border-[#E8DCD5] border-t-[#5C1D2E] rounded-full animate-spin" />
+      <span className="text-[#5C4E55] text-sm font-medium tracking-wide">Завантаження галереї...</span>
     </div>
   );
 
   if (error || !data) return (
-    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#090A0F] font-sans text-center px-6">
-      <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center text-slate-500 mb-2">
-        <Camera className="w-8 h-8" />
+    <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-[#FAF8F5] font-sans text-center px-6">
+      <div className="w-16 h-16 rounded-2xl bg-[#FCFAF8] border border-[#E8DCD5] flex items-center justify-center text-[#7A6B72] mb-2 shadow-xs">
+        <Camera className="w-8 h-8 text-[#5C1D2E]" />
       </div>
-      <h1 className="text-xl font-serif font-bold text-white">Галерею не знайдено</h1>
-      <p className="text-slate-400 text-sm max-w-sm">{error || "Можливо, посилання застаріло або було видалено автором."}</p>
+      <h1 className="text-2xl font-serif font-bold text-[#1C1317]">Галерею не знайдено</h1>
+      <p className="text-[#5C4E55] text-sm max-w-sm font-medium">{error || "Можливо, посилання застаріло або було видалено автором."}</p>
     </div>
   );
 
@@ -1076,7 +1076,7 @@ export default function ClientGalleryPage() {
   const photographerName = data.photographer.studioName || data.photographer.name || "Фотограф";
 
   return (
-    <div className="min-h-screen bg-[#090A0F] text-slate-100 font-sans selection:bg-rose-500 selection:text-white">
+    <div className="min-h-screen bg-[#FAF8F5] text-[#1C1317] font-sans selection:bg-[#5C1D2E]/20 selection:text-[#5C1D2E]">
       {/* ─── Hero Cover Section ────────────────────────────────────────── */}
       {data.coverUrl ? (
         <div className="relative h-[65vh] sm:h-[75vh] w-full overflow-hidden flex items-end">
@@ -1085,29 +1085,29 @@ export default function ClientGalleryPage() {
             alt={data.title}
             className="absolute inset-0 w-full h-full object-cover object-center transform scale-105" 
           />
-          {/* Cinematic Vignette Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#090A0F] via-[#090A0F]/60 to-black/30" />
+          {/* Subtle Warm Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-t from-[#FAF8F5] via-[#FAF8F5]/60 to-black/20" />
           
           <div className="relative z-10 max-w-7xl mx-auto px-6 sm:px-12 pb-16 w-full flex flex-col sm:flex-row sm:items-end justify-between gap-6">
             <div className="space-y-3">
               <div className="flex items-center gap-3">
                 {data.photographer.avatarUrl ? (
-                  <img src={data.photographer.avatarUrl} alt={photographerName} className="w-8 h-8 rounded-full object-cover ring-2 ring-white/20" />
+                  <img src={data.photographer.avatarUrl} alt={photographerName} className="w-8 h-8 rounded-full object-cover ring-2 ring-white shadow-sm" />
                 ) : (
-                  <div className="w-8 h-8 rounded-full bg-rose-900 border border-white/20 text-white font-bold flex items-center justify-center text-xs">
+                  <div className="w-8 h-8 rounded-full bg-[#5C1D2E] text-white font-bold flex items-center justify-center text-xs shadow-sm">
                     {photographerName.charAt(0).toUpperCase()}
                   </div>
                 )}
-                <span className="text-xs uppercase tracking-widest text-slate-300 font-medium">
+                <span className="text-xs uppercase tracking-widest text-[#5C4E55] font-semibold">
                   {photographerName}
                 </span>
               </div>
 
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-bold text-white tracking-tight drop-shadow-md">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-serif font-bold text-[#1C1317] tracking-tight drop-shadow-xs">
                 {data.title}
               </h1>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs text-slate-300 font-medium pt-1">
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#5C4E55] font-medium pt-1">
                 {data.clientName && <span>Клієнт: {data.clientName}</span>}
                 {data.clientName && shootDateStr && <span>•</span>}
                 {shootDateStr && <span>Дата зйомки: {shootDateStr}</span>}
@@ -1121,52 +1121,52 @@ export default function ClientGalleryPage() {
                 onClick={() => {
                   window.scrollTo({ top: window.innerHeight * 0.65, behavior: "smooth" });
                 }}
-                className="px-5 py-3 rounded-full bg-white/10 hover:bg-white/20 backdrop-blur-md border border-white/15 text-white text-xs font-semibold flex items-center gap-2 transition"
+                className="px-5 py-3 rounded-full bg-white/90 hover:bg-white backdrop-blur-md border border-[#E8DCD5] text-[#1C1317] text-xs font-semibold flex items-center gap-2 transition shadow-sm"
               >
                 <span>Дивитися фото</span>
-                <ArrowDown className="w-3.5 h-3.5 animate-bounce" />
+                <ArrowDown className="w-3.5 h-3.5 animate-bounce text-[#5C1D2E]" />
               </button>
             </div>
           </div>
         </div>
       ) : (
         /* Editorial Clean Header (no cover image) */
-        <div className="pt-12 pb-8 px-6 sm:px-12 max-w-7xl mx-auto border-b border-white/10">
+        <div className="pt-12 pb-8 px-6 sm:px-12 max-w-7xl mx-auto border-b border-[#E8DCD5]">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8">
             <div className="flex items-center gap-3">
               {data.photographer.logoUrl ? (
                 <img src={data.photographer.logoUrl} className="h-9 object-contain" alt={photographerName} />
               ) : data.photographer.avatarUrl ? (
-                <img src={data.photographer.avatarUrl} className="w-10 h-10 rounded-full object-cover ring-1 ring-white/20" alt={photographerName} />
+                <img src={data.photographer.avatarUrl} className="w-10 h-10 rounded-full object-cover ring-1 ring-[#E8DCD5]" alt={photographerName} />
               ) : (
-                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-rose-900 to-indigo-900 border border-white/15 text-white font-bold flex items-center justify-center text-sm">
+                <div className="w-10 h-10 rounded-full bg-[#5C1D2E] text-white font-bold flex items-center justify-center text-sm shadow-sm">
                   {photographerName.charAt(0).toUpperCase()}
                 </div>
               )}
               <div>
-                <span className="text-xs uppercase tracking-widest text-slate-400 font-semibold block">
+                <span className="text-xs uppercase tracking-widest text-[#1C1317] font-semibold block">
                   {photographerName}
                 </span>
-                <span className="text-[11px] text-slate-500">Приватна клієнтська галерея</span>
+                <span className="text-[11px] text-[#7A6B72]">Приватна клієнтська галерея</span>
               </div>
             </div>
 
             {/* Selection Progress Pill */}
             {data.allowSelection && (
-              <div className="flex items-center gap-3 px-4 py-2 rounded-2xl bg-white/5 border border-white/10">
-                <Heart className={`w-4 h-4 ${selectedIds.size > 0 ? "fill-rose-500 text-rose-500" : "text-slate-400"}`} />
-                <span className="text-xs font-medium text-slate-300">
-                  Обрано: <strong className="text-white">{selectedIds.size}</strong> {data.maxSelectionCount ? `/ ${data.maxSelectionCount}` : "фото"}
+              <div className="flex items-center gap-3 px-4 py-2 rounded-2xl bg-white border border-[#E8DCD5] shadow-xs">
+                <Heart className={`w-4 h-4 ${selectedIds.size > 0 ? "fill-[#5C1D2E] text-[#5C1D2E]" : "text-[#7A6B72]"}`} />
+                <span className="text-xs font-medium text-[#5C4E55]">
+                  Обрано: <strong className="text-[#1C1317]">{selectedIds.size}</strong> {data.maxSelectionCount ? `/ ${data.maxSelectionCount}` : "фото"}
                 </span>
               </div>
             )}
           </div>
 
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-white mb-3">
+          <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[#1C1317] mb-3">
             {data.title}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400 font-medium">
+          <div className="flex flex-wrap items-center gap-4 text-xs text-[#5C4E55] font-medium">
             {data.clientName && <span>Клієнт: {data.clientName}</span>}
             {data.clientName && shootDateStr && <span>•</span>}
             {shootDateStr && <span>Дата: {shootDateStr}</span>}
@@ -1177,7 +1177,7 @@ export default function ClientGalleryPage() {
       )}
 
       {/* ─── Sticky Filter Bar ─────────────────────────────────────────── */}
-      <div className="sticky top-0 z-40 glass-header py-3.5 mb-8">
+      <div className="sticky top-0 z-40 bg-white/90 backdrop-blur-xl border-b border-[#E8DCD5] py-3.5 mb-8 shadow-xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-8 flex flex-col md:flex-row items-center gap-3 justify-between">
           
           {/* Section pills */}
@@ -1186,8 +1186,8 @@ export default function ClientGalleryPage() {
               onClick={() => setActiveSection("all")}
               className={`px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap border ${
                 activeSection === "all"
-                  ? "bg-rose-600 text-white border-rose-500 shadow-lg shadow-rose-950/40"
-                  : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 hover:text-white"
+                  ? "bg-[#5C1D2E] text-white border-[#5C1D2E] shadow-sm"
+                  : "bg-white text-[#5C4E55] border-[#E8DCD5] hover:bg-[#F5EFEB] hover:text-[#1C1317]"
               }`}
             >
               Всі фото ({data.photos.length})
@@ -1197,11 +1197,11 @@ export default function ClientGalleryPage() {
               onClick={() => setActiveSection("favorites")}
               className={`px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap flex items-center gap-1.5 border ${
                 activeSection === "favorites"
-                  ? "bg-rose-600 text-white border-rose-500 shadow-lg shadow-rose-950/40"
-                  : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 hover:text-white"
+                  ? "bg-[#5C1D2E] text-white border-[#5C1D2E] shadow-sm"
+                  : "bg-white text-[#5C4E55] border-[#E8DCD5] hover:bg-[#F5EFEB] hover:text-[#1C1317]"
               }`}
             >
-              <Heart className={`w-3.5 h-3.5 ${selectedIds.size > 0 ? "fill-rose-400" : ""}`} /> 
+              <Heart className={`w-3.5 h-3.5 ${selectedIds.size > 0 ? "fill-white text-white" : "text-[#5C4E55]"}`} /> 
               <span>Обрані ({selectedIds.size})</span>
             </button>
             
@@ -1213,8 +1213,8 @@ export default function ClientGalleryPage() {
                   onClick={() => setActiveSection(s.id)}
                   className={`px-4 py-2 rounded-full text-xs font-semibold transition whitespace-nowrap border ${
                     activeSection === s.id
-                      ? "bg-rose-600 text-white border-rose-500 shadow-lg shadow-rose-950/40"
-                      : "bg-white/5 text-slate-300 border-white/10 hover:bg-white/10 hover:text-white"
+                      ? "bg-[#5C1D2E] text-white border-[#5C1D2E] shadow-sm"
+                      : "bg-white text-[#5C4E55] border-[#E8DCD5] hover:bg-[#F5EFEB] hover:text-[#1C1317]"
                   }`}
                 >
                   {s.title} ({count})
@@ -1225,18 +1225,18 @@ export default function ClientGalleryPage() {
 
           {/* Search Input */}
           <div className="relative w-full md:w-64">
-            <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7A6B72]" />
             <input 
               type="text" 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Пошук за назвою..." 
-              className="w-full pl-9 pr-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-rose-500 focus:ring-1 focus:ring-rose-500 transition-all" 
+              className="w-full pl-9 pr-4 py-2 rounded-full bg-white border border-[#E8DCD5] text-xs text-[#1C1317] placeholder-[#A8989F] focus:outline-none focus:border-[#5C1D2E] focus:ring-1 focus:ring-[#5C1D2E]/20 transition-all shadow-xs" 
             />
             {searchQuery && (
               <button 
                 onClick={() => setSearchQuery("")}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7A6B72] hover:text-[#1C1317]"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -1249,11 +1249,11 @@ export default function ClientGalleryPage() {
       <div className="max-w-7xl mx-auto px-4 sm:px-8 pb-32">
         {filteredPhotos.length === 0 ? (
           <div className="py-24 text-center">
-            <div className="w-16 h-16 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-slate-500 mx-auto mb-4">
+            <div className="w-16 h-16 rounded-full bg-[#F5EFEB] border border-[#E8DCD5] flex items-center justify-center text-[#7A6B72] mx-auto mb-4">
               <Camera className="w-8 h-8" />
             </div>
-            <h3 className="text-lg font-serif font-bold text-white mb-1">Немає фотографій</h3>
-            <p className="text-slate-400 text-xs max-w-sm mx-auto">
+            <h3 className="text-lg font-serif font-bold text-[#1C1317] mb-1">Немає фотографій</h3>
+            <p className="text-[#5C4E55] text-xs max-w-sm mx-auto">
               {searchQuery ? "За вашим пошуковим запитом нічого не знайдено." : "У цьому розділі наразі немає фотографій."}
             </p>
           </div>
@@ -1269,26 +1269,26 @@ export default function ClientGalleryPage() {
       </div>
 
       {/* ─── Editorial Luxury Footer ───────────────────────────────────── */}
-      <footer className="border-t border-white/10 bg-[#0C0E14] py-16 text-center px-6">
+      <footer className="border-t border-[#E8DCD5] bg-[#F5EFEB] py-16 text-center px-6">
         <div className="max-w-md mx-auto space-y-6">
-          <p className="text-slate-400 text-xs uppercase tracking-widest font-semibold">
+          <p className="text-[#1C1317] text-xs uppercase tracking-widest font-semibold">
             {photographerName}
           </p>
           
           <button 
             onClick={() => setShowContactsModal(true)}
-            className="inline-flex items-center gap-2 bg-white/10 hover:bg-white/15 border border-white/10 text-white font-semibold text-xs px-6 py-3 rounded-full transition shadow-md"
+            className="inline-flex items-center gap-2 bg-white hover:bg-[#FAF8F5] border border-[#E8DCD5] text-[#1C1317] font-semibold text-xs px-6 py-3 rounded-full transition shadow-sm"
           >
-            <MessageCircle className="w-4 h-4 text-rose-400" />
+            <MessageCircle className="w-4 h-4 text-[#5C1D2E]" />
             <span>Контакти та зв&apos;язок</span>
           </button>
           
-          <div className="pt-4 border-t border-white/5 flex flex-col items-center gap-2">
-            <p className="text-slate-500 text-xs">
+          <div className="pt-4 border-t border-[#E8DCD5] flex flex-col items-center gap-2">
+            <p className="text-[#5C4E55] text-xs">
               {data.photographer.customFooter || `© ${new Date().getFullYear()} ${photographerName}. Всі права захищено.`}
             </p>
             {data.expiresAt && (
-              <p className="text-slate-600 text-[11px]">
+              <p className="text-[#7A6B72] text-[11px]">
                 Термін зберігання файлів: до {new Date(data.expiresAt).toLocaleDateString("uk-UA", { day: "numeric", month: "long", year: "numeric" })}
               </p>
             )}
@@ -1296,8 +1296,8 @@ export default function ClientGalleryPage() {
 
           {/* Powered by Pixora pill */}
           <div className="pt-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 border border-white/5 text-[10px] font-semibold text-slate-500 tracking-wider uppercase">
-              <span className="w-1.5 h-1.5 rounded-full bg-rose-500" /> Powered by Pixora
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E8DCD5] text-[10px] font-semibold text-[#7A6B72] tracking-wider uppercase shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#5C1D2E]" /> Powered by Pixora
             </span>
           </div>
         </div>
@@ -1328,8 +1328,8 @@ export default function ClientGalleryPage() {
 
       {/* ─── Link Copied Toast ─────────────────────────────────────────── */}
       {shareCopied && (
-        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-slate-900 border border-white/15 text-white px-5 py-2.5 rounded-full text-xs font-semibold shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-4 duration-200">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400" /> 
+        <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-white border border-[#E8DCD5] text-[#1C1317] px-5 py-2.5 rounded-full text-xs font-semibold shadow-xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-4 duration-200">
+          <CheckCircle2 className="w-4 h-4 text-emerald-600" /> 
           <span>Посилання на галерею скопійовано!</span>
         </div>
       )}

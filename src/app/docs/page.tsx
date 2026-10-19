@@ -28,43 +28,43 @@ const apiData: Category[] = [
     id: "auth",
     name: "Authentication & Profile",
     endpoints: [
-      { id: "register", method: "POST", path: "/api/auth/register", description: "Регистрация нового фотографа", auth: "Public", req: `{
+      { id: "register", method: "POST", path: "/api/auth/register", description: "Реєстрація нового фотографа", auth: "Public", req: `{
   "email": "user@example.com",
   "password": "securepassword",
-  "name": "Иван Иванов"
+  "name": "Іван Коваленко"
 }`, res: `{
   "id": "uuid",
   "email": "user@example.com",
-  "name": "Иван Иванов"
+  "name": "Іван Коваленко"
 }` },
-      { id: "login", method: "POST", path: "/api/auth/login", description: "Вход и установка сессионной куки", auth: "Public", req: `{
+      { id: "login", method: "POST", path: "/api/auth/login", description: "Вхід та встановлення сесійної куки", auth: "Public", req: `{
   "email": "user@example.com",
   "password": "securepassword"
 }`, res: `{
   "id": "uuid",
   "email": "user@example.com"
 }` },
-      { id: "logout", method: "POST", path: "/api/auth/logout", description: "Удаление сессионной куки", auth: "Session Cookie", res: `{ "success": true }` },
-      { id: "me", method: "GET", path: "/api/auth/me", description: "Получение данных текущего пользователя", auth: "Session Cookie", res: `{
+      { id: "logout", method: "POST", path: "/api/auth/logout", description: "Вихід та видалення сесійної куки", auth: "Session Cookie", res: `{ "success": true }` },
+      { id: "me", method: "GET", path: "/api/auth/me", description: "Отримання даних поточного користувача", auth: "Session Cookie", res: `{
   "id": "uuid",
   "email": "user@example.com",
   "tier": "PRO"
 }` },
-      { id: "profile-get", method: "GET", path: "/api/admin/profile", description: "Получить профиль фотографа (настройки, контакты, соцсети)", auth: "Session Cookie", res: `{
-  "name": "Иван Иванов",
-  "bio": "Свадебный фотограф",
+      { id: "profile-get", method: "GET", path: "/api/admin/profile", description: "Отримати профіль фотографа (налаштування, контакти, соцмережі)", auth: "Session Cookie", res: `{
+  "name": "Іван Коваленко",
+  "bio": "Весільний фотограф",
   "instagram": "@ivan_photo",
   "watermarkEnabled": true
 }` },
-      { id: "profile-patch", method: "PATCH", path: "/api/admin/profile", description: "Обновление профиля фотографа", auth: "Session Cookie", req: `{
-  "name": "Иван Иванов",
-  "bio": "Свадебный фотограф",
+      { id: "profile-patch", method: "PATCH", path: "/api/admin/profile", description: "Оновлення профілю фотографа", auth: "Session Cookie", req: `{
+  "name": "Іван Коваленко",
+  "bio": "Весільний фотограф",
   "instagram": "@ivan_photo",
   "watermarkEnabled": true
 }`, res: `{ "success": true }` },
-      { id: "upload-brand", method: "POST", path: "/api/admin/upload-brand-asset", description: "Загрузка ассетов бренда (аватар, лого, вотермарк)", auth: "Session Cookie", req: `// Формат: multipart/form-data
+      { id: "upload-brand", method: "POST", path: "/api/admin/upload-brand-asset", description: "Завантаження асетів бренду (аватар, лого, водяний знак)", auth: "Session Cookie", req: `// Формат: multipart/form-data
 // Поле "type": "avatar" | "logo" | "watermark"
-// Поле "file": <Файл изображения (JPEG, PNG, WEBP)>
+// Поле "file": <Файл зображення (JPEG, PNG, WEBP)>
 
 const formData = new FormData();
 formData.append("type", "avatar");
@@ -77,50 +77,50 @@ formData.append("file", fileInput.files[0]);`, res: `{
     id: "admin-galleries",
     name: "Admin Galleries",
     endpoints: [
-      { id: "get-galleries", method: "GET", path: "/api/admin/galleries", description: "Список всех галерей фотографа", auth: "Session Cookie", res: `[
+      { id: "get-galleries", method: "GET", path: "/api/admin/galleries", description: "Список усіх галерей фотографа", auth: "Session Cookie", res: `[
   {
     "id": "uuid",
-    "title": "Свадьба Анны",
+    "title": "Весілля Анни",
     "status": "DRAFT",
     "coverUrl": "..."
   }
 ]` },
-      { id: "create-gallery", method: "POST", path: "/api/admin/galleries", description: "Создание нового альбома/галереи", auth: "Session Cookie", req: `{
-  "title": "Свадьба Анны и Джона",
-  "clientName": "Anna & John",
+      { id: "create-gallery", method: "POST", path: "/api/admin/galleries", description: "Створення нового альбому / галереї", auth: "Session Cookie", req: `{
+  "title": "Весілля Анни та Михайла",
+  "clientName": "Anna & Michael",
   "date": "2024-08-15",
-  "location": "Париж",
+  "location": "Київ",
   "status": "DRAFT"
 }`, res: `{
   "id": "new-uuid",
-  "title": "Свадьба Анны и Джона",
+  "title": "Весілля Анни та Михайла",
   "status": "DRAFT"
 }` },
-      { id: "get-gallery", method: "GET", path: "/api/admin/galleries/[id]", description: "Получить все детали галереи (вкл. фото и настройки)", auth: "Session Cookie", res: `{
+      { id: "get-gallery", method: "GET", path: "/api/admin/galleries/[id]", description: "Отримати всі деталі галереї (вкл. фото та налаштування)", auth: "Session Cookie", res: `{
   "id": "uuid",
-  "title": "Свадьба",
+  "title": "Весілля",
   "photos": [...],
   "settings": { "downloadEnabled": true }
 }` },
-      { id: "update-gallery", method: "PATCH", path: "/api/admin/galleries/[id]", description: "Обновить настройки галереи (публикация, смена обложки)", auth: "Session Cookie", req: `{
+      { id: "update-gallery", method: "PATCH", path: "/api/admin/galleries/[id]", description: "Оновити налаштування галереї (публікація, зміна обкладинки)", auth: "Session Cookie", req: `{
   "status": "PUBLISHED",
   "coverUrl": "https://...",
   "settings": { "downloadEnabled": false }
 }`, res: `{ "success": true }` },
-      { id: "delete-gallery", method: "DELETE", path: "/api/admin/galleries/[id]", description: "Удалить галерею и все её фотографии", auth: "Session Cookie", res: `{ "success": true }` },
-      { id: "analytics", method: "GET", path: "/api/admin/galleries/[id]/analytics", description: "Статистика просмотров и скачиваний", auth: "Session Cookie", res: `{
+      { id: "delete-gallery", method: "DELETE", path: "/api/admin/galleries/[id]", description: "Видалити галерею та всі її фотографії", auth: "Session Cookie", res: `{ "success": true }` },
+      { id: "analytics", method: "GET", path: "/api/admin/galleries/[id]/analytics", description: "Статистика переглядів та завантажень", auth: "Session Cookie", res: `{
   "views": 142,
   "downloads": 5,
   "favorites": 12
 }` },
-      { id: "download", method: "GET", path: "/api/admin/galleries/[id]/download", description: "Скачать полный архив всех фото (генерация ZIP)", auth: "Session Cookie", res: `{
+      { id: "download", method: "GET", path: "/api/admin/galleries/[id]/download", description: "Завантажити повний архів усіх фото (генерація ZIP)", auth: "Session Cookie", res: `{
   "downloadUrl": "https://s3.amazonaws.com/temp-zip-url.zip"
 }` },
-      { id: "sections", method: "POST", path: "/api/admin/galleries/[id]/sections", description: "Управление разделами (например: \"Утро невесты\", \"Банкет\")", auth: "Session Cookie", req: `{
-  "name": "Утро невесты"
+      { id: "sections", method: "POST", path: "/api/admin/galleries/[id]/sections", description: "Керування розділами (наприклад: \"Ранок нареченої\", \"Церемонія\")", auth: "Session Cookie", req: `{
+  "name": "Ранок нареченої"
 }`, res: `{
   "id": "section-uuid",
-  "name": "Утро невесты"
+  "name": "Ранок нареченої"
 }` },
     ],
   },
@@ -128,9 +128,9 @@ formData.append("file", fileInput.files[0]);`, res: `{
     id: "photos",
     name: "Photos Management",
     endpoints: [
-      { id: "upload", method: "POST", path: "/api/admin/galleries/[id]/photos", description: "Прямая загрузка фотографий в галерею", auth: "Session Cookie", req: `// Формат: multipart/form-data
-// Поле "file": <Файл изображения (JPEG, PNG)>
-// Поле "sectionId" (опционально): <ID раздела>
+      { id: "upload", method: "POST", path: "/api/admin/galleries/[id]/photos", description: "Пряме завантаження фотографій у галерею", auth: "Session Cookie", req: `// Формат: multipart/form-data
+// Поле "file": <Файл зображення (JPEG, PNG)>
+// Поле "sectionId" (опціонально): <ID розділу>
 
 const formData = new FormData();
 formData.append("file", fileInput.files[0]);
@@ -139,7 +139,7 @@ formData.append("sectionId", "uuid");`, res: `{
   "url": "https://...",
   "filename": "IMG_001.jpg"
 }` },
-      { id: "upload-url", method: "POST", path: "/api/admin/galleries/[id]/photos/upload-url", description: "Генерация Presigned URL для прямой загрузки в S3 (для больших файлов)", auth: "Session Cookie", req: `{
+      { id: "upload-url", method: "POST", path: "/api/admin/galleries/[id]/photos/upload-url", description: "Генерація Presigned URL для прямого завантаження в S3 (для великих файлів)", auth: "Session Cookie", req: `{
   "filename": "IMG_001.jpg",
   "contentType": "image/jpeg",
   "size": 5242880
@@ -147,11 +147,11 @@ formData.append("sectionId", "uuid");`, res: `{
   "uploadUrl": "https://s3...",
   "photoId": "uuid"
 }` },
-      { id: "delete", method: "DELETE", path: "/api/admin/galleries/[id]/photos/[photoId]", description: "Удалить одно фото", auth: "Session Cookie", res: `{ "success": true }` },
-      { id: "batch-delete", method: "DELETE", path: "/api/admin/galleries/[id]/photos/batch", description: "Массовое удаление фотографий", auth: "Session Cookie", req: `{
+      { id: "delete", method: "DELETE", path: "/api/admin/galleries/[id]/photos/[photoId]", description: "Видалити одне фото", auth: "Session Cookie", res: `{ "success": true }` },
+      { id: "batch-delete", method: "DELETE", path: "/api/admin/galleries/[id]/photos/batch", description: "Масове видалення фотографій", auth: "Session Cookie", req: `{
   "photoIds": ["uuid-1", "uuid-2"]
 }`, res: `{ "success": true, "deletedCount": 2 }` },
-      { id: "process", method: "POST", path: "/api/admin/galleries/[id]/photos/process", description: "Запуск фоновой обработки (наложение водяных знаков, ресайз)", auth: "Session Cookie", req: `{
+      { id: "process", method: "POST", path: "/api/admin/galleries/[id]/photos/process", description: "Запуск фонової обробки (водяні знаки, ресайз)", auth: "Session Cookie", req: `{
   "photoIds": ["uuid-1", "uuid-2"]
 }`, res: `{ "jobId": "job-uuid", "status": "processing" }` },
     ],
@@ -160,41 +160,41 @@ formData.append("sectionId", "uuid");`, res: `{
     id: "client-access",
     name: "Client Access & Selections",
     endpoints: [
-      { id: "client-gallery", method: "GET", path: "/api/client/g/[accessToken]", description: "Публичные данные галереи по токену (для клиентов)", auth: "Token", res: `{
+      { id: "client-gallery", method: "GET", path: "/api/client/g/[accessToken]", description: "Публічні дані галереї за токеном (для клієнтів)", auth: "Token", res: `{
   "id": "uuid",
-  "title": "Свадьба",
-  "photographer": { "name": "Иван Иванов" },
+  "title": "Весілля",
+  "photographer": { "name": "Іван Коваленко" },
   "photos": [...]
 }` },
-      { id: "client-lock", method: "POST", path: "/api/client/g/[accessToken]/lock", description: "Блокировка доступа клиентом (пин-код или пароль)", auth: "Token", req: `{
+      { id: "client-lock", method: "POST", path: "/api/client/g/[accessToken]/lock", description: "Блокування доступу клієнтом (пін-код або пароль)", auth: "Token", req: `{
   "pin": "1234"
 }` },
-      { id: "client-photo-patch", method: "PATCH", path: "/api/client/g/[accessToken]/photos/[photoId]", description: "Лайк/Снятие лайка на фото (Добавление в избранное)", auth: "Token", req: `{
+      { id: "client-photo-patch", method: "PATCH", path: "/api/client/g/[accessToken]/photos/[photoId]", description: "Лайк / зняття лайка на фото (додавання до обраного)", auth: "Token", req: `{
   "favorite": true
-}`, res: `{ "success": true }` },
-      { id: "client-gallery-id", method: "GET", path: "/api/client/galleries/[id]", description: "Доступ к публичным данным по ID галереи", auth: "Public", res: `{
-  "title": "Свадьба"
 }` },
-      { id: "client-selections", method: "POST", path: "/api/client/galleries/[id]/selections", description: "Отправка финального отбора фото клиентом фотографу", auth: "Token", req: `{
-  "clientName": "Anna",
+      { id: "client-gallery-id", method: "GET", path: "/api/client/galleries/[id]", description: "Доступ до публічних даних за ID галереї", auth: "Public", res: `{
+  "title": "Весілля"
+}` },
+      { id: "client-selections", method: "POST", path: "/api/client/galleries/[id]/selections", description: "Відправка фінальної вибірки фото клієнтом фотографу", auth: "Token", req: `{
+  "clientName": "Анна",
   "clientEmail": "anna@example.com",
   "photoIds": ["uuid-1", "uuid-2"],
-  "comment": "Сделайте теплее"
+  "comment": "Зробіть тепліші кольори"
 }`, res: `{ "success": true, "selectionId": "uuid" }` },
-      { id: "client-download", method: "GET", path: "/api/client/galleries/[id]/download", description: "Скачивание архива клиентом (учитывает настройки скачивания)", auth: "Token", res: `{ "downloadUrl": "https://..." }` },
-      { id: "client-download-token", method: "POST", path: "/api/client/galleries/[id]/download-token", description: "Генерация токена для безопасного скачивания (Anti-hotlink)", auth: "Token", req: `{
+      { id: "client-download", method: "GET", path: "/api/client/galleries/[id]/download", description: "Завантаження архіву клієнтом (враховує налаштування скачування)", auth: "Token", res: `{ "downloadUrl": "https://..." }` },
+      { id: "client-download-token", method: "POST", path: "/api/client/galleries/[id]/download-token", description: "Генерація токена для безпечного скачування (Anti-hotlink)", auth: "Token", req: `{
   "email": "anna@example.com"
 }`, res: `{ "token": "abc123xyz" }` },
-      { id: "client-photo-dl", method: "GET", path: "/api/client/galleries/[id]/photos/[photoId]/download", description: "Скачивание отдельного фото клиентом", auth: "Token" },
-      { id: "admin-selections", method: "GET", path: "/api/admin/galleries/[id]/selections", description: "Получение списка клиентских выборок (панель админа)", auth: "Session Cookie", res: `[
+      { id: "client-photo-dl", method: "GET", path: "/api/client/galleries/[id]/photos/[photoId]/download", description: "Завантаження окремого фото клієнтом", auth: "Token" },
+      { id: "admin-selections", method: "GET", path: "/api/admin/galleries/[id]/selections", description: "Отримання списку клієнтських вибірок (панель адміністратора)", auth: "Session Cookie", res: `[
   {
-    "clientName": "Anna",
+    "clientName": "Анна",
     "photoCount": 42,
     "status": "PENDING"
   }
 ]` },
-      { id: "admin-sel-del", method: "DELETE", path: "/api/admin/galleries/[id]/selections/[selectionId]", description: "Удаление клиентской выборки", auth: "Session Cookie", res: `{ "success": true }` },
-      { id: "admin-sel-exp", method: "GET", path: "/api/admin/galleries/[id]/selections/[selectionId]/export", description: "Экспорт имен файлов для Lightroom (Копирование списка)", auth: "Session Cookie", res: `{
+      { id: "admin-sel-del", method: "DELETE", path: "/api/admin/galleries/[id]/selections/[selectionId]", description: "Видалення клієнтської вибірки", auth: "Session Cookie", res: `{ "success": true }` },
+      { id: "admin-sel-exp", method: "GET", path: "/api/admin/galleries/[id]/selections/[selectionId]/export", description: "Експорт імен файлів для Lightroom (копіювання списку)", auth: "Session Cookie", res: `{
   "filenames": ["IMG_001.jpg", "IMG_002.jpg"]
 }` },
     ],
@@ -203,40 +203,40 @@ formData.append("sectionId", "uuid");`, res: `{
     id: "billing",
     name: "Billing & Webhooks",
     endpoints: [
-      { id: "checkout", method: "POST", path: "/api/admin/billing/checkout", description: "Создать Stripe Checkout Session для оплаты", auth: "Session Cookie", req: `{
+      { id: "checkout", method: "POST", path: "/api/admin/billing/checkout", description: "Створити Stripe Checkout Session для оплати", auth: "Session Cookie", req: `{
   "tier": "PRO",
   "interval": "month"
 }`, res: `{
   "url": "https://checkout.stripe.com/..."
 }` },
-      { id: "portal", method: "POST", path: "/api/admin/billing/portal", description: "Генерация ссылки на Stripe Portal для управления картой", auth: "Session Cookie", res: `{
+      { id: "portal", method: "POST", path: "/api/admin/billing/portal", description: "Генерація посилання на Stripe Portal для керування карткою", auth: "Session Cookie", res: `{
   "url": "https://billing.stripe.com/..."
 }` },
-      { id: "status", method: "GET", path: "/api/admin/billing/status", description: "Текущий статус подписки фотографа", auth: "Session Cookie", res: `{
+      { id: "status", method: "GET", path: "/api/admin/billing/status", description: "Поточний статус підписки фотографа", auth: "Session Cookie", res: `{
   "tier": "PRO",
   "active": true,
-  "expiresAt": "2024-12-31T00:00:00Z"
+  "expiresAt": "2026-12-31T00:00:00Z"
 }` },
-      { id: "sync-session", method: "POST", path: "/api/admin/billing/sync-session", description: "Синхронизация сессии после успешного возврата из Stripe", auth: "Session Cookie", res: `{ "success": true }` },
-      { id: "sync-storage", method: "POST", path: "/api/admin/billing/sync-storage", description: "Перерасчет и синхронизация использованного места (Storage)", auth: "Session Cookie", res: `{
+      { id: "sync-session", method: "POST", path: "/api/admin/billing/sync-session", description: "Синхронізація сесії після успішного повернення зі Stripe", auth: "Session Cookie", res: `{ "success": true }` },
+      { id: "sync-storage", method: "POST", path: "/api/admin/billing/sync-storage", description: "Перерахунок та синхронізація використаного місця (Storage)", auth: "Session Cookie", res: `{
   "usedBytes": 10485760,
   "limitBytes": 107374182400
 }` },
-      { id: "stripe-webhook", method: "POST", path: "/api/webhooks/stripe", description: "Обработчик событий от Stripe (invoice.paid, etc)", auth: "Public" },
+      { id: "stripe-webhook", method: "POST", path: "/api/webhooks/stripe", description: "Обробник подій від Stripe (invoice.paid, etc)", auth: "Public" },
     ],
   }
 ];
 
 const MethodBadge = ({ method }: { method: HttpMethod }) => {
   const colors = {
-    GET: "text-sky-400 bg-sky-400/10 border-sky-400/20",
-    POST: "text-emerald-400 bg-emerald-400/10 border-emerald-400/20",
-    PATCH: "text-amber-400 bg-amber-400/10 border-amber-400/20",
-    PUT: "text-amber-400 bg-amber-400/10 border-amber-400/20",
-    DELETE: "text-rose-400 bg-rose-400/10 border-rose-400/20"
+    GET: "text-sky-800 bg-sky-50 border-sky-200",
+    POST: "text-emerald-800 bg-emerald-50 border-emerald-200",
+    PATCH: "text-amber-800 bg-amber-50 border-amber-200",
+    PUT: "text-amber-800 bg-amber-50 border-amber-200",
+    DELETE: "text-rose-800 bg-rose-50 border-rose-200"
   };
   return (
-    <span className={`px-2.5 py-1 text-xs font-bold rounded border ${colors[method]}`}>
+    <span className={`px-2.5 py-1 text-xs font-bold rounded-lg border ${colors[method]}`}>
       {method}
     </span>
   );
@@ -264,26 +264,28 @@ export default function ApiDocsPage() {
   })).filter(cat => cat.endpoints.length > 0);
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-300 font-sans selection:bg-neutral-800 selection:text-white">
+    <div className="min-h-screen bg-[#FAF8F5] text-[#1C1317] font-sans selection:bg-[#5C1D2E] selection:text-white">
       
       {/* Header */}
-      <header className="h-16 border-b border-neutral-900 flex items-center justify-between px-6 sticky top-0 bg-neutral-950/90 backdrop-blur-md z-50">
+      <header className="h-16 border-b border-[#E8DCD5] flex items-center justify-between px-6 sticky top-0 bg-white/90 backdrop-blur-md z-50 shadow-xs">
         <div className="flex items-center gap-3">
-          <Terminal className="w-5 h-5 text-neutral-100" />
-          <h1 className="text-neutral-100 font-semibold text-lg tracking-tight font-serif">Pixora API Reference</h1>
+          <div className="w-8 h-8 rounded-lg bg-[#5C1D2E] text-white flex items-center justify-center">
+            <Terminal className="w-4 h-4" />
+          </div>
+          <h1 className="text-[#1C1317] font-semibold text-lg tracking-tight font-serif">Pixora API Reference</h1>
         </div>
         
         <div className="flex items-center gap-6">
-          <div className="flex items-center bg-neutral-900 rounded-lg p-1 border border-neutral-800">
+          <div className="flex items-center bg-[#F5EFEB] rounded-xl p-1 border border-[#E8DCD5]">
             <button 
               onClick={() => setEnv("production")}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${env === "production" ? "bg-neutral-800 text-white shadow" : "text-neutral-400 hover:text-neutral-200"}`}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${env === "production" ? "bg-white text-[#1C1317] shadow-xs" : "text-[#5C4E55] hover:text-[#1C1317]"}`}
             >
               Production
             </button>
             <button 
               onClick={() => setEnv("local")}
-              className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${env === "local" ? "bg-neutral-800 text-white shadow" : "text-neutral-400 hover:text-neutral-200"}`}
+              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${env === "local" ? "bg-white text-[#1C1317] shadow-xs" : "text-[#5C4E55] hover:text-[#1C1317]"}`}
             >
               Localhost
             </button>
@@ -293,22 +295,22 @@ export default function ApiDocsPage() {
 
       <div className="flex max-w-[1600px] mx-auto">
         {/* Sidebar */}
-        <aside className="w-72 border-r border-neutral-900 h-[calc(100vh-4rem)] sticky top-16 overflow-y-auto p-6 hidden lg:block scrollbar-hide">
-          <div className="relative mb-8">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
+        <aside className="w-72 border-r border-[#E8DCD5] h-[calc(100vh-4rem)] sticky top-16 overflow-y-auto p-6 hidden lg:block bg-white/50 scrollbar-none">
+          <div className="relative mb-6">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#7A6B72]" />
             <input 
               type="text" 
-              placeholder="Поиск эндпоинтов..." 
+              placeholder="Пошук ендпоінтів..." 
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full bg-neutral-900 border border-neutral-800 text-sm rounded-lg pl-9 pr-4 py-2.5 focus:outline-none focus:border-neutral-600 focus:ring-1 focus:ring-neutral-600 transition-all text-neutral-200 placeholder:text-neutral-500"
+              className="w-full bg-white border border-[#E8DCD5] text-xs rounded-xl pl-9 pr-4 py-2.5 focus:outline-none focus:border-[#5C1D2E] focus:ring-1 focus:ring-[#5C1D2E]/20 transition-all text-[#1C1317] placeholder:text-[#A8989F] shadow-xs"
             />
           </div>
 
-          <nav className="space-y-8">
+          <nav className="space-y-6">
             {filteredData.map(category => (
               <div key={category.id}>
-                <h3 className="text-xs font-semibold text-neutral-500 uppercase tracking-wider mb-3 pl-2">
+                <h3 className="text-xs font-bold text-[#7A6B72] uppercase tracking-wider mb-2.5 pl-2">
                   {category.name}
                 </h3>
                 <ul className="space-y-1">
@@ -316,12 +318,12 @@ export default function ApiDocsPage() {
                     <li key={ep.id}>
                       <a 
                         href={`#${ep.id}`}
-                        className="flex items-center gap-2 px-2 py-1.5 rounded-md text-sm text-neutral-400 hover:text-neutral-100 hover:bg-neutral-900 transition-colors group"
+                        className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#5C4E55] hover:text-[#1C1317] hover:bg-[#F5EFEB] transition-colors group"
                       >
                         <span className={`text-[10px] font-bold w-10 ${
-                          ep.method === 'GET' ? 'text-sky-500' : 
-                          ep.method === 'POST' ? 'text-emerald-500' : 
-                          ep.method === 'DELETE' ? 'text-rose-500' : 'text-amber-500'
+                          ep.method === 'GET' ? 'text-sky-700' : 
+                          ep.method === 'POST' ? 'text-emerald-700' : 
+                          ep.method === 'DELETE' ? 'text-rose-700' : 'text-amber-700'
                         }`}>{ep.method}</span>
                         <span className="truncate">{ep.path.replace('/api', '')}</span>
                       </a>
@@ -335,119 +337,119 @@ export default function ApiDocsPage() {
 
         {/* Main Content */}
         <main className="flex-1 p-8 lg:p-12 overflow-y-auto">
-          <div className="max-w-4xl mx-auto space-y-16 pb-20">
+          <div className="max-w-4xl mx-auto space-y-12 pb-20">
             
             {/* Quick Start Guide */}
             <div className="space-y-6">
-              <h1 className="text-4xl font-bold text-white font-serif tracking-tight">API & Интеграция</h1>
-              <p className="text-neutral-400 leading-relaxed text-lg">
-                Исчерпывающее руководство по интеграции с бекендом Pixora.
+              <h1 className="text-4xl font-bold text-[#1C1317] font-serif tracking-tight">API & Інтеграція</h1>
+              <p className="text-[#5C4E55] leading-relaxed text-base">
+                Повний довідник та документація для роботи з API платформою Pixora.
               </p>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
                 {/* Environment Info */}
-                <div className="bg-neutral-900/50 border border-neutral-800 rounded-xl p-6">
-                  <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
-                    <div className={`w-2 h-2 rounded-full ${env === 'production' ? 'bg-emerald-500' : 'bg-amber-500'} animate-pulse`} />
-                    Текущее окружение
+                <div className="bg-white border border-[#E8DCD5] rounded-2xl p-6 shadow-xs">
+                  <h3 className="text-base font-semibold text-[#1C1317] mb-2 flex items-center gap-2">
+                    <div className={`w-2.5 h-2.5 rounded-full ${env === 'production' ? 'bg-emerald-500' : 'bg-amber-500'} animate-pulse`} />
+                    Поточне середовище
                   </h3>
-                  <p className="text-sm text-neutral-400 mb-4">
-                    Все примеры ниже автоматически используют этот URL. Переключить можно в шапке сайта.
+                  <p className="text-xs text-[#5C4E55] mb-4">
+                    Усі приклади запитів нижче автоматично використовують цей базовий URL.
                   </p>
-                  <code className="block bg-[#1e1e1e] border border-neutral-800 p-3 rounded-lg text-sky-400 text-sm font-mono break-all">
+                  <code className="block bg-[#FAF8F5] border border-[#E8DCD5] p-3 rounded-xl text-[#5C1D2E] text-xs font-mono font-bold break-all">
                     {baseUrl}
                   </code>
                 </div>
 
                 {/* Postman Guide */}
-                <div className="bg-neutral-900/50 border border-neutral-800 rounded-xl p-6">
-                  <h3 className="text-lg font-semibold text-white mb-2">Тестирование в Postman</h3>
-                  <p className="text-sm text-neutral-400 mb-4">
-                    Скачайте готовую коллекцию со всеми 37 маршрутами.
+                <div className="bg-white border border-[#E8DCD5] rounded-2xl p-6 shadow-xs">
+                  <h3 className="text-base font-semibold text-[#1C1317] mb-2">Тестування у Postman</h3>
+                  <p className="text-xs text-[#5C4E55] mb-4">
+                    Завантажте готову колекцію зі всіма налаштованими маршрутами платформи.
                   </p>
                   <a 
                     href="/pixora-api-collection.json" 
                     download
-                    className="inline-flex items-center gap-2 bg-white hover:bg-neutral-200 text-neutral-950 px-5 py-2.5 rounded-lg text-sm font-semibold transition-colors"
+                    className="inline-flex items-center gap-2 bg-[#5C1D2E] hover:bg-[#4A1725] text-white px-5 py-2.5 rounded-xl text-xs font-semibold transition-colors shadow-xs"
                   >
                     <Download className="w-4 h-4" />
-                    Скачать JSON Коллекцию
+                    Завантажити JSON Колекцію
                   </a>
                 </div>
               </div>
 
               {/* Nuances & Details */}
-              <div className="bg-amber-950/20 border border-amber-900/30 rounded-xl p-6 mt-6">
-                <h4 className="text-amber-400 font-semibold mb-3">🛠 Памятка для Фронтенд-разработчика (ОБЯЗАТЕЛЬНО ПРОЧЕСТЬ):</h4>
-                <ul className="list-disc list-inside space-y-2 text-sm text-amber-200/80">
-                  <li><strong>Единый API URL:</strong> Вы не запускаете бекенд у себя. Настройте ваш <code>.env</code> так, чтобы все запросы шли на <code>https://pixora-ashy-iota.vercel.app</code>.</li>
-                  <li><strong>Взаимодействие по CORS:</strong> Так как ваш локальный фронтенд стучится на боевой сервер Vercel, работает строгая политика безопасности. <strong>Сообщите владельцу проекта ваш локальный порт (например, <code>http://localhost:5173</code> или <code>3000</code>)</strong>, чтобы он добавил его в CORS-whitelist бекенда. Без этого браузер заблокирует авторизацию.</li>
-                  <li><strong>Cookies (credentials):</strong> Для всех <code>/api/admin/*</code> роутов необходимо прикреплять сессионную куку. В <code>fetch</code> всегда указывайте <code>credentials: 'include'</code>.</li>
-                  <li><strong>Postman:</strong> Перед импортом коллекции задайте глобальную переменную <code>{'{{baseUrl}}'}</code> = <code>https://pixora-ashy-iota.vercel.app</code>.</li>
+              <div className="bg-amber-50/70 border border-amber-200/80 rounded-2xl p-6">
+                <h4 className="text-amber-900 font-bold text-sm mb-3">🛠 Пам&apos;ятка для інтеграції:</h4>
+                <ul className="list-disc list-inside space-y-2 text-xs text-amber-900/90 leading-relaxed font-medium">
+                  <li><strong>Єдиний API URL:</strong> Усі запити мають направлятись на <code>https://pixora-ashy-iota.vercel.app</code> або ваш локальний порт.</li>
+                  <li><strong>CORS політика:</strong> Браузер вимагає коректних origin заголовків. Для локальної розробки порт повинен бути дозволений у whitelist бекенду.</li>
+                  <li><strong>Авторизаційні Cookies (credentials):</strong> Для всіх захищених <code>/api/admin/*</code> роутів у клієнтському <code>fetch</code> обов&apos;язково вказуйте <code>credentials: &apos;include&apos;</code>.</li>
+                  <li><strong>Postman:</strong> Перед імпортом колекції вкажіть змінну середовища <code>{`{{baseUrl}}`}</code>.</li>
                 </ul>
               </div>
             </div>
 
             {/* Endpoints Listing */}
             {filteredData.map(category => (
-              <section key={category.id} className="space-y-8">
-                <div className="border-b border-neutral-900 pb-4">
-                  <h2 className="text-2xl font-semibold text-neutral-100">{category.name}</h2>
+              <section key={category.id} className="space-y-6">
+                <div className="border-b border-[#E8DCD5] pb-3">
+                  <h2 className="text-xl font-bold font-serif text-[#1C1317]">{category.name}</h2>
                 </div>
 
-                <div className="space-y-8">
+                <div className="space-y-6">
                   {category.endpoints.map(ep => (
                     <div 
                       key={ep.id} 
                       id={ep.id}
-                      className="bg-neutral-900/40 border border-neutral-800/60 rounded-xl overflow-hidden scroll-mt-24 transition-all hover:border-neutral-700"
+                      className="bg-white border border-[#E8DCD5] rounded-2xl overflow-hidden scroll-mt-24 transition-all hover:border-[#5C1D2E]/40 hover:shadow-md shadow-xs"
                     >
                       {/* Endpoint Header */}
-                      <div className="p-5 border-b border-neutral-800/60 flex flex-wrap gap-4 items-center justify-between bg-neutral-900/20">
-                        <div className="flex items-center gap-4">
+                      <div className="p-4 sm:p-5 border-b border-[#E8DCD5] flex flex-wrap gap-4 items-center justify-between bg-[#FCFAF8]">
+                        <div className="flex items-center gap-3">
                           <MethodBadge method={ep.method} />
-                          <code className="font-mono text-sm text-neutral-300">
+                          <code className="font-mono text-xs sm:text-sm font-semibold text-[#1C1317]">
                             {ep.path}
                           </code>
                         </div>
-                        <div className="flex items-center gap-3">
-                          <span className={`text-xs px-2.5 py-1 rounded-full border ${
-                            ep.auth === 'Public' ? 'bg-neutral-800 border-neutral-700 text-neutral-400' : 
-                            ep.auth === 'Token' ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' :
-                            'bg-indigo-500/10 border-indigo-500/20 text-indigo-400'
+                        <div className="flex items-center gap-2 sm:gap-3">
+                          <span className={`text-xs px-2.5 py-1 rounded-full font-medium border ${
+                            ep.auth === 'Public' ? 'bg-[#F5EFEB] border-[#E8DCD5] text-[#5C4E55]' : 
+                            ep.auth === 'Token' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' :
+                            'bg-[#5C1D2E]/5 border-[#5C1D2E]/20 text-[#5C1D2E]'
                           }`}>
                             {ep.auth}
                           </span>
                           <button 
                             onClick={() => handleCopy(`${baseUrl}${ep.path}`, `${ep.id}-url`)}
-                            className="p-1.5 text-neutral-500 hover:text-neutral-300 hover:bg-neutral-800 rounded transition-colors"
-                            title="Скопировать полный URL"
+                            className="p-1.5 text-[#7A6B72] hover:text-[#1C1317] hover:bg-[#F5EFEB] rounded-lg transition-colors cursor-pointer"
+                            title="Скопіювати повний URL"
                           >
-                            {copiedId === `${ep.id}-url` ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                            {copiedId === `${ep.id}-url` ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
                           </button>
                         </div>
                       </div>
 
                       {/* Endpoint Body */}
-                      <div className="p-5 space-y-6">
-                        <p className="text-sm text-neutral-400">{ep.description}</p>
+                      <div className="p-5 space-y-5">
+                        <p className="text-xs sm:text-sm text-[#5C4E55] leading-relaxed font-medium">{ep.description}</p>
                         
                         {(ep.req || ep.res) && (
                           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
                             {ep.req && (
-                              <div className="space-y-2">
-                                <div className="flex items-center justify-between text-xs text-neutral-500 font-medium px-1">
+                              <div className="space-y-1.5">
+                                <div className="flex items-center justify-between text-xs text-[#7A6B72] font-semibold px-1">
                                   <span>Request Body (JSON)</span>
                                   <button 
                                     onClick={() => handleCopy(ep.req!, `${ep.id}-req`)}
-                                    className="flex items-center gap-1 hover:text-neutral-300 transition-colors"
+                                    className="flex items-center gap-1 hover:text-[#1C1317] transition-colors cursor-pointer"
                                   >
-                                    {copiedId === `${ep.id}-req` ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                                    {copiedId === `${ep.id}-req` ? 'Скопировано' : 'Copy'}
+                                    {copiedId === `${ep.id}-req` ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                                    <span>{copiedId === `${ep.id}-req` ? 'Скопійовано' : 'Копіювати'}</span>
                                   </button>
                                 </div>
-                                <div className="bg-[#1e1e1e] rounded-lg p-4 overflow-x-auto border border-neutral-800">
-                                  <pre className="text-[13px] font-mono leading-relaxed text-neutral-300">
+                                <div className="bg-[#1C1317] rounded-xl p-4 overflow-x-auto border border-[#2D141C] shadow-xs">
+                                  <pre className="text-xs font-mono leading-relaxed text-[#FAF8F5]">
                                     <code>{ep.req}</code>
                                   </pre>
                                 </div>
@@ -455,19 +457,19 @@ export default function ApiDocsPage() {
                             )}
 
                             {ep.res && (
-                              <div className="space-y-2">
-                                <div className="flex items-center justify-between text-xs text-neutral-500 font-medium px-1">
+                              <div className="space-y-1.5">
+                                <div className="flex items-center justify-between text-xs text-[#7A6B72] font-semibold px-1">
                                   <span>Response (200 OK)</span>
                                   <button 
                                     onClick={() => handleCopy(ep.res!, `${ep.id}-res`)}
-                                    className="flex items-center gap-1 hover:text-neutral-300 transition-colors"
+                                    className="flex items-center gap-1 hover:text-[#1C1317] transition-colors cursor-pointer"
                                   >
-                                    {copiedId === `${ep.id}-res` ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                                    {copiedId === `${ep.id}-res` ? 'Скопировано' : 'Copy'}
+                                    {copiedId === `${ep.id}-res` ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
+                                    <span>{copiedId === `${ep.id}-res` ? 'Скопійовано' : 'Копіювати'}</span>
                                   </button>
                                 </div>
-                                <div className="bg-[#1e1e1e] rounded-lg p-4 overflow-x-auto border border-neutral-800">
-                                  <pre className="text-[13px] font-mono leading-relaxed text-sky-200">
+                                <div className="bg-[#1C1317] rounded-xl p-4 overflow-x-auto border border-[#2D141C] shadow-xs">
+                                  <pre className="text-xs font-mono leading-relaxed text-emerald-300">
                                     <code>{ep.res}</code>
                                   </pre>
                                 </div>
@@ -483,9 +485,9 @@ export default function ApiDocsPage() {
             ))}
             
             {filteredData.length === 0 && (
-              <div className="text-center py-20 text-neutral-500">
-                <Search className="w-10 h-10 mx-auto mb-4 opacity-20" />
-                <p>Эндпоинты не найдены</p>
+              <div className="text-center py-20 text-[#7A6B72]">
+                <Search className="w-10 h-10 mx-auto mb-4 opacity-30 text-[#5C1D2E]" />
+                <p className="text-sm font-medium">Ендпоінти не знайдені</p>
               </div>
             )}
           </div>

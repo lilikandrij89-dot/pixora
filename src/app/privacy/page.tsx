@@ -16,12 +16,12 @@ export default function PrivacyPage() {
       lastUpdated="19 жовтня 2026 року"
     >
       {/* Privacy Pledge Card */}
-      <div className="p-6 rounded-2xl bg-[#161216] border border-[#5C1D2E]/40 shadow-xl space-y-3">
-        <div className="flex items-center gap-2 text-[#D48B80] font-semibold text-sm">
+      <div className="p-6 rounded-2xl bg-[#FCFAF8] border border-[#E8DCD5] shadow-xs space-y-3">
+        <div className="flex items-center gap-2 text-[#5C1D2E] font-semibold text-sm">
           <ShieldCheck className="w-4 h-4" />
           <span>Наші непохитні принципи приватності:</span>
         </div>
-        <ul className="text-xs sm:text-sm text-neutral-300 space-y-2 list-disc list-inside">
+        <ul className="text-xs sm:text-sm text-[#5C4E55] space-y-2 list-disc list-inside leading-relaxed font-medium">
           <li>Ми <strong>ніколи не продаємо</strong> ваші персональні дані або фотографії рекламним агентствам чи третім сторонам.</li>
           <li>Ми не маємо доступу до ваших банківських карток — усі транзакції здійснюються через захищений шлюз Stripe.</li>
           <li>Усі паролі зашифровані безповоротно за допомогою криптографічного алгоритму bcrypt (12 раундів).</li>
@@ -31,50 +31,50 @@ export default function PrivacyPage() {
 
       {/* 1. Які дані ми збираємо */}
       <section className="space-y-4">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-white flex items-center gap-2.5 border-b border-white/10 pb-2">
-          <span className="text-[#D48B80] font-mono text-lg">1.</span> Які дані ми збираємо
+        <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#1C1317] flex items-center gap-2.5 border-b border-[#E8DCD5] pb-2">
+          <span className="text-[#5C1D2E] font-mono text-lg">1.</span> Які дані ми збираємо
         </h2>
         <div className="space-y-3">
-          <p>
+          <p className="text-[#5C4E55] leading-relaxed">
             Для надання послуг ми збираємо такі категорії даних:
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-            <div className="p-4 rounded-xl bg-[#141014] border border-white/10 space-y-2">
-              <div className="flex items-center gap-2 text-white font-semibold text-sm">
-                <UserCheck className="w-4 h-4 text-[#D48B80]" />
+            <div className="p-5 rounded-2xl bg-[#FCFAF8] border border-[#E8DCD5] space-y-2 shadow-2xs">
+              <div className="flex items-center gap-2 text-[#1C1317] font-semibold text-sm">
+                <UserCheck className="w-4 h-4 text-[#5C1D2E]" />
                 <span>Дані облікового запису фотографа</span>
               </div>
-              <p className="text-xs text-neutral-400">
+              <p className="text-xs text-[#5C4E55] leading-relaxed">
                 Ім&apos;я, адреса електронної пошти, хеш пароля, назва фотостудії, логотип, аватар профілю та обраний тарифний план.
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#141014] border border-white/10 space-y-2">
-              <div className="flex items-center gap-2 text-white font-semibold text-sm">
-                <Database className="w-4 h-4 text-[#D48B80]" />
+            <div className="p-5 rounded-2xl bg-[#FCFAF8] border border-[#E8DCD5] space-y-2 shadow-2xs">
+              <div className="flex items-center gap-2 text-[#1C1317] font-semibold text-sm">
+                <Database className="w-4 h-4 text-[#5C1D2E]" />
                 <span>Завантажений контент</span>
               </div>
-              <p className="text-xs text-neutral-400">
+              <p className="text-xs text-[#5C4E55] leading-relaxed">
                 Оригінали та оптимізовані веб-версії фотографій, назви файлів, структура розділів галерей, налаштування водяних знаків.
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#141014] border border-white/10 space-y-2">
-              <div className="flex items-center gap-2 text-white font-semibold text-sm">
-                <Eye className="w-4 h-4 text-[#D48B80]" />
+            <div className="p-5 rounded-2xl bg-[#FCFAF8] border border-[#E8DCD5] space-y-2 shadow-2xs">
+              <div className="flex items-center gap-2 text-[#1C1317] font-semibold text-sm">
+                <Eye className="w-4 h-4 text-[#5C1D2E]" />
                 <span>Дані вибору клієнтів (Proofing)</span>
               </div>
-              <p className="text-xs text-neutral-400">
+              <p className="text-xs text-[#5C4E55] leading-relaxed">
                 Списки відібраних фотографій (улюблені кадри), залишені клієнтами коментарі до ретуші та дата підтвердження відбору.
               </p>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#141014] border border-white/10 space-y-2">
-              <div className="flex items-center gap-2 text-white font-semibold text-sm">
-                <Server className="w-4 h-4 text-[#D48B80]" />
+            <div className="p-5 rounded-2xl bg-[#FCFAF8] border border-[#E8DCD5] space-y-2 shadow-2xs">
+              <div className="flex items-center gap-2 text-[#1C1317] font-semibold text-sm">
+                <Server className="w-4 h-4 text-[#5C1D2E]" />
                 <span>Технічні та захисні логи</span>
               </div>
-              <p className="text-xs text-neutral-400">
+              <p className="text-xs text-[#5C4E55] leading-relaxed">
                 IP-адреса, тип браузера (User-Agent), часові мітки запитів для роботи системи захисту від ботів, rate-limiting та аналітики помилок.
               </p>
             </div>
@@ -84,16 +84,16 @@ export default function PrivacyPage() {
 
       {/* 2. Фінансові та платіжні дані */}
       <section className="space-y-4">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-white flex items-center gap-2.5 border-b border-white/10 pb-2">
-          <span className="text-[#D48B80] font-mono text-lg">2.</span> Фінансові та платіжні дані
+        <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#1C1317] flex items-center gap-2.5 border-b border-[#E8DCD5] pb-2">
+          <span className="text-[#5C1D2E] font-mono text-lg">2.</span> Фінансові та платіжні дані
         </h2>
-        <p>
+        <p className="text-[#5C4E55] leading-relaxed">
           Обробка платежів за платні підписки (тарифи Pro та Studio) здійснюється глобальним сертифікованим платіжним провайдером <strong>Stripe Inc.</strong> (сертифікація PCI DSS Level 1).
         </p>
-        <p>
+        <p className="text-[#5C4E55] leading-relaxed">
           Сервери Pixora <strong>ніколи не отримують і не зберігають</strong> повні номери ваших банківських карток, терміни їхньої дії або CVV/CVC-коди. Усі платіжні форми відкриваються у захищеному середовищі Stripe. Ми отримуємо від Stripe лише:
         </p>
-        <ul className="space-y-1.5 list-disc list-inside text-sm text-neutral-300">
+        <ul className="space-y-1.5 list-disc list-inside text-sm text-[#5C4E55] font-medium">
           <li>Ідентифікатор клієнта (Stripe Customer ID);</li>
           <li>Ідентифікатор активної підписки (Subscription ID);</li>
           <li>Останні 4 цифри банківської картки та бренд (Visa, MasterCard) для зручності відображення в особистому кабінеті;</li>
@@ -103,13 +103,13 @@ export default function PrivacyPage() {
 
       {/* 3. Мета та правові підстави обробки */}
       <section className="space-y-4">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-white flex items-center gap-2.5 border-b border-white/10 pb-2">
-          <span className="text-[#D48B80] font-mono text-lg">3.</span> Мета та правові підстави обробки (GDPR)
+        <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#1C1317] flex items-center gap-2.5 border-b border-[#E8DCD5] pb-2">
+          <span className="text-[#5C1D2E] font-mono text-lg">3.</span> Мета та правові підстави обробки (GDPR)
         </h2>
-        <p>
+        <p className="text-[#5C4E55] leading-relaxed">
           Ми обробляємо дані на підставі:
         </p>
-        <ul className="space-y-2 list-disc list-inside text-sm">
+        <ul className="space-y-2 list-disc list-inside text-sm text-[#5C4E55]">
           <li>
             <strong>Виконання договору (Art. 6(1)(b) GDPR):</strong> створення галерей, надання сховища, обробка відбору клієнтами та надання доступу до панелі фотографа.
           </li>
@@ -124,13 +124,13 @@ export default function PrivacyPage() {
 
       {/* 4. Захист та безпека даних */}
       <section className="space-y-4">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-white flex items-center gap-2.5 border-b border-white/10 pb-2">
-          <span className="text-[#D48B80] font-mono text-lg">4.</span> Захист та безпека ваших даних
+        <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#1C1317] flex items-center gap-2.5 border-b border-[#E8DCD5] pb-2">
+          <span className="text-[#5C1D2E] font-mono text-lg">4.</span> Захист та безпека ваших даних
         </h2>
-        <p>
+        <p className="text-[#5C4E55] leading-relaxed">
           Для захисту інформації в системі реалізовано багаторівневий комплекс кібербезпеки:
         </p>
-        <ul className="space-y-2 list-disc list-inside text-sm">
+        <ul className="space-y-2 list-disc list-inside text-sm text-[#5C4E55]">
           <li>
             <strong>Шифрування трафіку:</strong> Усі з&apos;єднання здійснюються виключно через протокол TLS 1.3 з перевіркою SSL-сертифікатів.
           </li>
@@ -148,39 +148,39 @@ export default function PrivacyPage() {
 
       {/* 5. Субпроцесори (Треті сторони) */}
       <section className="space-y-4">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-white flex items-center gap-2.5 border-b border-white/10 pb-2">
-          <span className="text-[#D48B80] font-mono text-lg">5.</span> Передача даних стороннім сервісам (Субпроцесори)
+        <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#1C1317] flex items-center gap-2.5 border-b border-[#E8DCD5] pb-2">
+          <span className="text-[#5C1D2E] font-mono text-lg">5.</span> Передача даних стороннім сервісам (Субпроцесори)
         </h2>
-        <p>
+        <p className="text-[#5C4E55] leading-relaxed">
           Для бездоганної роботи платформи ми співпрацюємо з провідними світовими постачальниками інфраструктури:
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs sm:text-sm border-collapse">
             <thead>
-              <tr className="border-b border-white/10 text-neutral-400">
+              <tr className="border-b border-[#E8DCD5] text-[#1C1317] font-semibold">
                 <th className="py-2.5 pr-4">Провайдер</th>
                 <th className="py-2.5 pr-4">Призначення</th>
                 <th className="py-2.5">Рівень захисту</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5 text-neutral-300">
+            <tbody className="divide-y divide-[#E8DCD5] text-[#5C4E55]">
               <tr>
-                <td className="py-2.5 pr-4 font-semibold text-white">Stripe Inc. (США / ЄС)</td>
+                <td className="py-2.5 pr-4 font-semibold text-[#1C1317]">Stripe Inc. (США / ЄС)</td>
                 <td className="py-2.5 pr-4">Платіжний процесинг та інвойсинг</td>
                 <td className="py-2.5">PCI DSS Level 1, GDPR Compliant</td>
               </tr>
               <tr>
-                <td className="py-2.5 pr-4 font-semibold text-white">Neon PostgreSQL</td>
+                <td className="py-2.5 pr-4 font-semibold text-[#1C1317]">Neon PostgreSQL</td>
                 <td className="py-2.5 pr-4">Надійна хмарна база даних</td>
                 <td className="py-2.5">SOC2, шифрування дисків AES-256</td>
               </tr>
               <tr>
-                <td className="py-2.5 pr-4 font-semibold text-white">AWS / Cloudflare S3</td>
+                <td className="py-2.5 pr-4 font-semibold text-[#1C1317]">AWS / Cloudflare S3</td>
                 <td className="py-2.5 pr-4">Хмарне зберігання фотографій та CDN</td>
                 <td className="py-2.5">ISO 27001, підписані токени доступу</td>
               </tr>
               <tr>
-                <td className="py-2.5 pr-4 font-semibold text-white">Vercel Inc.</td>
+                <td className="py-2.5 pr-4 font-semibold text-[#1C1317]">Vercel Inc.</td>
                 <td className="py-2.5 pr-4">Хостинг веб-додатку та Edge Middleware</td>
                 <td className="py-2.5">SOC2 Type II, ISO 27001</td>
               </tr>
@@ -191,13 +191,13 @@ export default function PrivacyPage() {
 
       {/* 6. Ваші права */}
       <section className="space-y-4">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-white flex items-center gap-2.5 border-b border-white/10 pb-2">
-          <span className="text-[#D48B80] font-mono text-lg">6.</span> Ваші права щодо персональних даних
+        <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#1C1317] flex items-center gap-2.5 border-b border-[#E8DCD5] pb-2">
+          <span className="text-[#5C1D2E] font-mono text-lg">6.</span> Ваші права щодо персональних даних
         </h2>
-        <p>
+        <p className="text-[#5C4E55] leading-relaxed">
           Згідно із законодавством про захист персональних даних та GDPR, ви маєте право:
         </p>
-        <ul className="space-y-2 list-disc list-inside text-sm">
+        <ul className="space-y-2 list-disc list-inside text-sm text-[#5C4E55]">
           <li><strong>Отримувати доступ</strong> до копії всіх ваших персональних даних, що зберігаються у нас;</li>
           <li><strong>Вимагати виправлення</strong> неточної чи застарілої інформації в профілі;</li>
           <li><strong>Вимагати повного видалення</strong> облікового запису та всіх пов&apos;язаних галерей і фотографій («Право на забуття»);</li>
@@ -207,12 +207,12 @@ export default function PrivacyPage() {
 
       {/* 7. Контакти офіцера захисту даних */}
       <section className="space-y-4">
-        <h2 className="text-xl sm:text-2xl font-serif font-bold text-white flex items-center gap-2.5 border-b border-white/10 pb-2">
-          <span className="text-[#D48B80] font-mono text-lg">7.</span> Контакти щодо питань конфіденційності
+        <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#1C1317] flex items-center gap-2.5 border-b border-[#E8DCD5] pb-2">
+          <span className="text-[#5C1D2E] font-mono text-lg">7.</span> Контакти щодо питань конфіденційності
         </h2>
-        <p>
+        <p className="text-[#5C4E55] leading-relaxed">
           Якщо у вас виникли запитання, пропозиції або ви бажаєте надіслати запит на видалення чи експорт своїх даних, будь ласка, напишіть на електронну адресу:{" "}
-          <a href="mailto:support@pixora.app" className="text-[#D48B80] underline font-semibold">
+          <a href="mailto:support@pixora.app" className="text-[#5C1D2E] underline font-semibold">
             support@pixora.app
           </a>
         </p>
