@@ -99,7 +99,6 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #5C1D2E;
 }
-}
 
 /* Hide scrollbar for clean horizontal tab lists */
 .no-scrollbar::-webkit-scrollbar {
