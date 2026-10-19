@@ -29,24 +29,24 @@ export default function LegalLayout({
   const pathname = usePathname();
 
   return (
-    <div className="min-h-screen bg-[#0A090C] text-[#FAF7F2] font-sans selection:bg-[#5C1D2E]/50 selection:text-[#E8A598]">
+    <div className="min-h-screen bg-[#FAF8F5] text-[#1C1317] font-sans selection:bg-[#5C1D2E]/20 selection:text-[#5C1D2E]">
       {/* Top Header */}
-      <header className="sticky top-0 z-40 bg-[#0A090C]/85 backdrop-blur-2xl border-b border-white/10 shadow-xl shadow-black/40">
+      <header className="sticky top-0 z-40 bg-[#FAF8F5]/90 backdrop-blur-2xl border-b border-[#E8DCD5] shadow-sm">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-2 text-xs font-medium text-neutral-400 hover:text-white transition-colors bg-white/[0.04] hover:bg-white/[0.08] px-3 py-1.5 rounded-full border border-white/10"
+              className="inline-flex items-center gap-2 text-xs font-medium text-[#5C4E55] hover:text-[#1C1317] transition-colors bg-white hover:bg-[#F5EFEB] px-3 py-1.5 rounded-full border border-[#E8DCD5]"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>На головну</span>
             </Link>
 
             <Link href="/" className="flex items-center gap-2.5 group">
-              <div className="w-8 h-8 rounded-lg bg-white/[0.04] border border-white/15 flex items-center justify-center p-1 transition-transform group-hover:scale-105">
+              <div className="w-8 h-8 rounded-lg bg-white border border-[#E8DCD5] flex items-center justify-center p-1 transition-transform group-hover:scale-105 shadow-sm">
                 <Image src="/logo.png" width={24} height={24} alt="Pixora" className="object-contain" priority />
               </div>
-              <span className="font-serif font-bold text-lg text-white tracking-wider group-hover:text-[#D48B80] transition-colors">
+              <span className="font-serif font-bold text-lg text-[#1C1317] tracking-wider group-hover:text-[#5C1D2E] transition-colors">
                 PIXORA
               </span>
             </Link>
@@ -55,7 +55,7 @@ export default function LegalLayout({
           <div className="flex items-center gap-3">
             <a
               href="mailto:support@pixora.app"
-              className="inline-flex items-center gap-1.5 text-xs text-neutral-400 hover:text-[#D48B80] transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs text-[#5C4E55] hover:text-[#5C1D2E] transition-colors font-medium"
             >
               <Mail className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Юридичний відділ:</span> support@pixora.app
@@ -65,29 +65,29 @@ export default function LegalLayout({
       </header>
 
       {/* Hero Header */}
-      <div className="relative border-b border-white/10 bg-gradient-to-b from-[#141014] to-[#0A090C] pt-12 pb-8 px-4 sm:px-6 lg:px-8 overflow-hidden">
-        <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#5C1D2E]/20 rounded-full blur-[120px] pointer-events-none" />
+      <div className="relative border-b border-[#E8DCD5] bg-gradient-to-b from-[#F5EFEB] to-[#FAF8F5] pt-12 pb-8 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <div className="absolute top-0 right-1/4 w-96 h-96 bg-[#5C1D2E]/5 rounded-full blur-[120px] pointer-events-none" />
         
         <div className="max-w-4xl mx-auto relative z-10 text-center sm:text-left">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5C1D2E]/30 text-[#D48B80] border border-[#5C1D2E]/50 text-xs font-semibold mb-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#5C1D2E]/10 text-[#5C1D2E] border border-[#5C1D2E]/20 text-xs font-semibold mb-4">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Юридична документація Pixora</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-serif font-bold text-white tracking-tight mb-3">
+          <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#1C1317] tracking-tight mb-3">
             {title}
           </h1>
-          <p className="text-base text-neutral-400 max-w-2xl leading-relaxed mb-4">
+          <p className="text-base text-[#5C4E55] max-w-2xl leading-relaxed mb-4">
             {subtitle}
           </p>
-          <div className="text-xs text-neutral-500 font-mono">
-            Останнє оновлення: <span className="text-neutral-300 font-semibold">{lastUpdated}</span>
+          <div className="text-xs text-[#7A6B72] font-mono">
+            Останнє оновлення: <span className="text-[#1C1317] font-semibold">{lastUpdated}</span>
           </div>
         </div>
 
         {/* Tab Navigation */}
         <div className="max-w-4xl mx-auto mt-8">
-          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none border-b border-white/5">
+          <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none border-b border-[#E8DCD5]/60">
             {LEGAL_TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = pathname === tab.href;
@@ -97,11 +97,11 @@ export default function LegalLayout({
                   href={tab.href}
                   className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-medium whitespace-nowrap transition-all ${
                     isActive
-                      ? "bg-[#5C1D2E] text-white shadow-lg shadow-[#5C1D2E]/30 border border-[#D48B80]/40 font-semibold"
-                      : "text-neutral-400 hover:text-white hover:bg-white/[0.05] border border-transparent"
+                      ? "bg-[#5C1D2E] text-white shadow-md shadow-[#5C1D2E]/20 font-semibold"
+                      : "text-[#5C4E55] hover:text-[#1C1317] hover:bg-white/80 border border-transparent"
                   }`}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#E8A598]" : "text-neutral-500"}`} />
+                  <Icon className={`w-3.5 h-3.5 ${isActive ? "text-[#E8A598]" : "text-[#7A6B72]"}`} />
                   <span>{tab.label}</span>
                 </Link>
               );
@@ -112,18 +112,18 @@ export default function LegalLayout({
 
       {/* Main Document Content */}
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <article className="prose prose-invert max-w-none space-y-10 text-neutral-300 leading-relaxed text-sm sm:text-base">
+        <article className="prose prose-neutral max-w-none space-y-10 text-[#2D141C] leading-relaxed text-sm sm:text-base">
           {children}
         </article>
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-white/10 bg-[#080709] py-10 px-4 sm:px-6 lg:px-8 text-center text-xs text-neutral-500">
+      <footer className="border-t border-[#E8DCD5] bg-[#F5EFEB] py-10 px-4 sm:px-6 lg:px-8 text-center text-xs text-[#7A6B72]">
         <div className="max-w-4xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <Image src="/logo.png" width={20} height={20} alt="Pixora" className="rounded-full" />
-            <span className="font-serif font-bold text-white tracking-widest text-xs">PIXORA</span>
-            <span className="text-neutral-600">|</span>
+            <span className="font-serif font-bold text-[#1C1317] tracking-widest text-xs">PIXORA</span>
+            <span className="text-[#E8DCD5]">|</span>
             <span>Юридичні стандарти платформи</span>
           </div>
           <p>© {new Date().getFullYear()} Pixora SaaS. Всі права захищено.</p>

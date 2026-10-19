@@ -72,14 +72,14 @@ export default function LandingHeader({ user }: LandingHeaderProps) {
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled || mobileMenuOpen
-          ? "bg-[#0D0B0E]/90 backdrop-blur-2xl border-b border-white/10 shadow-2xl shadow-black/50 py-3.5"
+          ? "bg-[#FAF8F5]/90 backdrop-blur-2xl border-b border-[#E8DCD5]/80 shadow-sm py-3.5"
           : "bg-transparent py-5 sm:py-6"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         {/* LOGO */}
         <Link href="#hero" className="flex items-center gap-3 group">
-          <div className="relative w-10 h-10 rounded-xl bg-white/[0.04] border border-white/15 shadow-lg flex items-center justify-center overflow-hidden p-1.5 transition-transform duration-300 group-hover:scale-105 group-hover:border-[#D48B80]/50">
+          <div className="relative w-10 h-10 rounded-xl bg-white border border-[#E8DCD5] shadow-xs flex items-center justify-center overflow-hidden p-1.5 transition-transform duration-300 group-hover:scale-105 group-hover:border-[#5C1D2E]/40">
             <Image
               src="/logo.png"
               alt="Pixora Logo"
@@ -90,14 +90,14 @@ export default function LandingHeader({ user }: LandingHeaderProps) {
             />
           </div>
           <div className="flex flex-col">
-            <span className="font-sans font-extrabold text-2xl tracking-tight text-white group-hover:text-[#D48B80] transition-colors">
+            <span className="font-sans font-extrabold text-2xl tracking-tight text-[#1C1317] group-hover:text-[#5C1D2E] transition-colors">
               Pixora
             </span>
           </div>
         </Link>
 
         {/* DESKTOP NAV WITH ACTIVE PILL */}
-        <nav className="hidden md:flex items-center gap-1 rounded-full bg-black/40 backdrop-blur-xl px-2.5 py-1.5 border border-white/10 shadow-xl shadow-black/40">
+        <nav className="hidden md:flex items-center gap-1 rounded-full bg-white/90 backdrop-blur-xl px-2.5 py-1.5 border border-[#E8DCD5] shadow-xs">
           {navItems.map((item) => {
             const isActive = activeSection === item.id;
             return (
@@ -105,13 +105,13 @@ export default function LandingHeader({ user }: LandingHeaderProps) {
                 key={item.id}
                 href={item.href}
                 className={`relative px-4 py-2 rounded-full text-xs font-semibold transition-colors duration-200 ${
-                  isActive ? "text-white" : "text-neutral-400 hover:text-neutral-200"
+                  isActive ? "text-[#5C1D2E]" : "text-[#5C4E55] hover:text-[#1C1317]"
                 }`}
               >
                 {isActive && (
                   <motion.span
                     layoutId="header-active-pill"
-                    className="absolute inset-0 rounded-full bg-white/10 border border-white/15"
+                    className="absolute inset-0 rounded-full bg-[#5C1D2E]/10 border border-[#5C1D2E]/25"
                     transition={{ type: "spring", stiffness: 450, damping: 32 }}
                   />
                 )}
@@ -129,7 +129,7 @@ export default function LandingHeader({ user }: LandingHeaderProps) {
                 variant="primary"
                 size="md"
                 leftIcon={<User className="w-4 h-4" />}
-                className="text-xs sm:text-sm font-semibold shadow-lg shadow-[#5C1D2E]/30"
+                className="text-xs sm:text-sm font-semibold shadow-md shadow-[#5C1D2E]/20"
               >
                 <span className="hidden sm:inline">Кабінет фотографа</span>
                 <span className="sm:hidden">Кабінет</span>
@@ -147,7 +147,7 @@ export default function LandingHeader({ user }: LandingHeaderProps) {
                   variant="primary"
                   size="md"
                   rightIcon={<ArrowRight className="w-4 h-4" />}
-                  className="shadow-lg shadow-[#5C1D2E]/30"
+                  className="shadow-md shadow-[#5C1D2E]/20"
                 >
                   Почати безкоштовно
                 </Button>
@@ -160,7 +160,7 @@ export default function LandingHeader({ user }: LandingHeaderProps) {
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? "Закрити меню" : "Відкрити меню"}
-            className="md:hidden min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-white/[0.04] border border-white/15 flex items-center justify-center text-neutral-200 hover:text-white transition-colors cursor-pointer"
+            className="md:hidden min-h-[44px] min-w-[44px] w-11 h-11 rounded-xl bg-white border border-[#E8DCD5] flex items-center justify-center text-[#2D141C] hover:text-[#5C1D2E] transition-colors cursor-pointer shadow-xs"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -174,7 +174,7 @@ export default function LandingHeader({ user }: LandingHeaderProps) {
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
-            className="md:hidden px-4 pt-3 pb-6 border-t border-white/10 bg-[#0D0B0E]/95 backdrop-blur-2xl flex flex-col gap-2"
+            className="md:hidden px-4 pt-3 pb-6 border-t border-[#E8DCD5] bg-[#FAF8F5]/98 backdrop-blur-2xl flex flex-col gap-2 shadow-xl"
           >
             <nav className="flex flex-col gap-1 py-2">
               {navItems.map((item) => (
@@ -182,16 +182,16 @@ export default function LandingHeader({ user }: LandingHeaderProps) {
                   key={item.id}
                   href={item.href}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="px-4 py-3 rounded-xl text-sm font-semibold text-neutral-300 hover:text-white hover:bg-white/[0.05] transition-colors flex items-center justify-between"
+                  className="px-4 py-3 rounded-xl text-sm font-semibold text-[#5C4E55] hover:text-[#1C1317] hover:bg-[#F3EDE8] transition-colors flex items-center justify-between"
                 >
                   <span>{item.label}</span>
-                  <span className="text-[#D48B80]">→</span>
+                  <span className="text-[#5C1D2E]">→</span>
                 </a>
               ))}
             </nav>
 
             {!currentUser ? (
-              <div className="flex flex-col gap-2.5 pt-3 border-t border-white/10">
+              <div className="flex flex-col gap-2.5 pt-3 border-t border-[#E8DCD5]">
                 <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
                   <Button variant="secondary" fullWidth size="md">
                     Увійти
@@ -204,7 +204,7 @@ export default function LandingHeader({ user }: LandingHeaderProps) {
                 </Link>
               </div>
             ) : (
-              <div className="pt-3 border-t border-white/10">
+              <div className="pt-3 border-t border-[#E8DCD5]">
                 <Link href="/admin/galleries" onClick={() => setMobileMenuOpen(false)}>
                   <Button variant="primary" fullWidth size="md">
                     Кабінет фотографа

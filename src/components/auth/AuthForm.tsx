@@ -155,14 +155,14 @@ function Field({
 
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-gray-300">
+      <label htmlFor={id} className="mb-1.5 block text-xs font-semibold text-[#1C1317]">
         {label}
       </label>
 
       <div className="group relative">
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-gray-500 transition-colors group-focus-within:text-blue-400"
+          className="pointer-events-none absolute inset-y-0 left-0 flex w-11 items-center justify-center text-[#7A6B72] transition-colors group-focus-within:text-[#5C1D2E]"
         >
           {icon}
         </span>
@@ -183,13 +183,13 @@ function Field({
           spellCheck={false}
           autoCapitalize={name === "name" ? "words" : "none"}
           className={[
-            "w-full rounded-xl border bg-gray-950 py-3 pl-11 text-sm text-gray-100",
+            "w-full rounded-xl border bg-[#FCFAF8] py-3 pl-11 text-sm text-[#1C1317]",
             trailing ? "pr-11" : "pr-4",
-            "placeholder:text-gray-600 transition-all duration-200 motion-reduce:transition-none",
+            "placeholder:text-[#A8989F] transition-all duration-200 motion-reduce:transition-none shadow-sm",
             "focus:outline-none focus:ring-2",
             error
-              ? "border-red-500/60 focus:border-red-500 focus:ring-red-500"
-              : "border-gray-800 hover:border-gray-700 focus:border-blue-500 focus:ring-blue-500",
+              ? "border-red-500/60 focus:border-red-500 focus:ring-red-500/20"
+              : "border-[#E8DCD5] hover:border-[#D48B80] focus:border-[#5C1D2E] focus:ring-[#5C1D2E]/20 bg-white",
           ].join(" ")}
         />
 
@@ -197,13 +197,13 @@ function Field({
       </div>
 
       <Collapse show={Boolean(hint)}>
-        <p id={hintId} className="pt-1.5 text-xs text-gray-500">
+        <p id={hintId} className="pt-1.5 text-xs text-[#7A6B72]">
           {hint}
         </p>
       </Collapse>
 
       {error && (
-        <p id={errorId} className="mt-1.5 flex items-center gap-1.5 text-sm text-red-400">
+        <p id={errorId} className="mt-1.5 flex items-center gap-1.5 text-xs text-red-600">
           <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
           {error}
         </p>
@@ -313,20 +313,20 @@ export default function AuthForm({
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gray-950 p-4">
+    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#FAF8F5] p-4">
       {/* Мягкое акцентное свечение */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/4 h-[360px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-blue-600/10 blur-[110px]"
+        className="pointer-events-none absolute left-1/2 top-1/4 h-[360px] w-[560px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#5C1D2E]/8 blur-[110px]"
       />
 
-      <div className="relative z-10 w-full max-w-md rounded-2xl border border-gray-800 bg-gray-900 p-6 shadow-2xl shadow-black/40 sm:p-8">
+      <div className="relative z-10 w-full max-w-md rounded-2xl border border-[#E8DCD5] bg-white p-6 shadow-xl shadow-[#5C1D2E]/5 sm:p-8">
         {/* Переключатель режимов */}
         <div
           role="tablist"
           aria-label="Режим авторизации"
           onKeyDown={handleTabKeyDown}
-          className="relative mb-8 grid grid-cols-2 rounded-xl border border-gray-800 bg-gray-950 p-1"
+          className="relative mb-8 grid grid-cols-2 rounded-xl border border-[#E8DCD5] bg-[#F5EFEB] p-1"
         >
           {TABS.map((tab) => {
             const selected = tab.mode === mode;
@@ -344,16 +344,16 @@ export default function AuthForm({
                 tabIndex={selected ? 0 : -1}
                 onClick={() => switchMode(tab.mode)}
                 className={[
-                  "relative rounded-lg px-4 py-2 text-sm font-medium transition-colors motion-reduce:transition-none",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500",
-                  selected ? "text-white" : "text-gray-400 hover:text-gray-200",
+                  "relative rounded-lg px-4 py-2 text-xs font-semibold transition-colors motion-reduce:transition-none",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C1D2E]",
+                  selected ? "text-[#1C1317]" : "text-[#7A6B72] hover:text-[#1C1317]",
                 ].join(" ")}
               >
                 {selected && (
                   <motion.span
                     layoutId={`${uid}-pill`}
                     aria-hidden="true"
-                    className="absolute inset-0 rounded-lg border border-gray-700 bg-gray-800"
+                    className="absolute inset-0 rounded-lg border border-[#E8DCD5] bg-white shadow-sm"
                     transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 500, damping: 36 }}
                   />
                 )}
@@ -372,10 +372,10 @@ export default function AuthForm({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: reduce ? 0 : -6 }}
               transition={{ duration: reduce ? 0 : 0.15 }}
-              className="mb-6"
+              className="mb-6 text-center sm:text-left"
             >
-              <h1 className="text-2xl font-semibold tracking-tight text-white">{copy.title}</h1>
-              <p className="mt-1 text-sm text-gray-400">{copy.subtitle}</p>
+              <h1 className="text-2xl font-serif font-bold tracking-tight text-[#1C1317]">{copy.title}</h1>
+              <p className="mt-1 text-xs text-[#5C4E55]">{copy.subtitle}</p>
             </motion.div>
           </AnimatePresence>
 
@@ -383,9 +383,9 @@ export default function AuthForm({
             {submitError && (
               <div
                 role="alert"
-                className="mb-4 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-3 text-sm text-red-300"
+                className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-xs text-red-700"
               >
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-500" aria-hidden="true" />
                 {submitError}
               </div>
             )}
@@ -396,12 +396,12 @@ export default function AuthForm({
                 <Field
                   id={ids.name}
                   name="name"
-                  label="Имя"
+                  label="Ім'я"
                   value={form.name}
                   onChange={handleChange}
                   icon={<User className="h-[18px] w-[18px]" />}
                   autoComplete="name"
-                  placeholder="Как к вам обращаться"
+                  placeholder="Як до вас звертатися"
                   error={errors.name}
                 />
               </div>
@@ -434,15 +434,15 @@ export default function AuthForm({
                 icon={<Lock className="h-[18px] w-[18px]" />}
                 autoComplete={isLogin ? "current-password" : "new-password"}
                 placeholder="••••••••"
-                hint={isLogin ? undefined : `Минимум ${MIN_PASSWORD} символов`}
+                hint={isLogin ? undefined : `Мінімум ${MIN_PASSWORD} символів`}
                 error={errors.password}
                 trailing={
                   <button
                     type="button"
                     onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+                    aria-label={showPassword ? "Приховати пароль" : "Показати пароль"}
                     aria-controls={ids.password}
-                    className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-gray-500 transition-colors hover:text-gray-200 focus-visible:text-gray-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500 motion-reduce:transition-none"
+                    className="absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl text-[#7A6B72] transition-colors hover:text-[#1C1317] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#5C1D2E] motion-reduce:transition-none"
                   >
                     {showPassword ? (
                       <EyeOff className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -457,7 +457,7 @@ export default function AuthForm({
             {/* Запомнить меня + Забыли пароль — только вход */}
             <Collapse show={isLogin}>
               <div className="flex items-center justify-between pb-4">
-                <label className="group flex cursor-pointer select-none items-center gap-2.5 text-sm text-neutral-300">
+                <label className="group flex cursor-pointer select-none items-center gap-2.5 text-xs text-[#5C4E55]">
                   <input
                     type="checkbox"
                     name="remember"
@@ -467,16 +467,16 @@ export default function AuthForm({
                   />
                   <span
                     aria-hidden="true"
-                    className="flex h-[18px] w-[18px] items-center justify-center rounded-md border border-neutral-700 bg-neutral-950 text-white transition-all peer-checked:border-[#D48B80] peer-checked:bg-[#5C1D2E] peer-focus-visible:ring-2 peer-focus-visible:ring-[#D48B80] group-hover:border-neutral-500 motion-reduce:transition-none [&>svg]:scale-0 peer-checked:[&>svg]:scale-100"
+                    className="flex h-[18px] w-[18px] items-center justify-center rounded-md border border-[#E8DCD5] bg-white text-white transition-all peer-checked:border-[#5C1D2E] peer-checked:bg-[#5C1D2E] peer-focus-visible:ring-2 peer-focus-visible:ring-[#5C1D2E] group-hover:border-[#5C1D2E] motion-reduce:transition-none [&>svg]:scale-0 peer-checked:[&>svg]:scale-100 shadow-sm"
                   >
-                    <Check className="h-3 w-3 transition-transform motion-reduce:transition-none text-[#FAF7F2]" strokeWidth={3} />
+                    <Check className="h-3 w-3 transition-transform motion-reduce:transition-none text-white" strokeWidth={3} />
                   </span>
                   Запам&apos;ятати мене
                 </label>
 
                 <a
                   href={forgotPasswordHref}
-                  className="rounded text-sm text-[#D48B80] transition-colors hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D48B80] motion-reduce:transition-none"
+                  className="rounded text-xs font-medium text-[#5C1D2E] transition-colors hover:text-[#8B2644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C1D2E] motion-reduce:transition-none"
                 >
                   Забули пароль?
                 </a>
@@ -486,7 +486,7 @@ export default function AuthForm({
             {/* Згода з Умовами та Політикою конфіденційності — обов'язково для реєстрації */}
             <Collapse show={!isLogin}>
               <div className="pb-4 pt-1">
-                <label className="group flex cursor-pointer select-none items-start gap-2.5 text-xs text-neutral-300">
+                <label className="group flex cursor-pointer select-none items-start gap-2.5 text-xs text-[#5C4E55]">
                   <input
                     type="checkbox"
                     name="agreeTerms"
@@ -498,11 +498,11 @@ export default function AuthForm({
                   />
                   <span
                     aria-hidden="true"
-                    className={`mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md border bg-neutral-950 text-white transition-all peer-checked:border-[#D48B80] peer-checked:bg-[#5C1D2E] peer-focus-visible:ring-2 peer-focus-visible:ring-[#D48B80] motion-reduce:transition-none [&>svg]:scale-0 peer-checked:[&>svg]:scale-100 ${
-                      errors.agreeTerms ? "border-red-500" : "border-neutral-700 group-hover:border-neutral-500"
+                    className={`mt-0.5 flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-md border bg-white text-white transition-all peer-checked:border-[#5C1D2E] peer-checked:bg-[#5C1D2E] peer-focus-visible:ring-2 peer-focus-visible:ring-[#5C1D2E] motion-reduce:transition-none [&>svg]:scale-0 peer-checked:[&>svg]:scale-100 shadow-sm ${
+                      errors.agreeTerms ? "border-red-500" : "border-[#E8DCD5] group-hover:border-[#5C1D2E]"
                     }`}
                   >
-                    <Check className="h-3 w-3 transition-transform motion-reduce:transition-none text-[#FAF7F2]" strokeWidth={3} />
+                    <Check className="h-3 w-3 transition-transform motion-reduce:transition-none text-white" strokeWidth={3} />
                   </span>
                   <span className="leading-relaxed">
                     Я погоджуюся з{" "}
@@ -510,7 +510,7 @@ export default function AuthForm({
                       href="/terms"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#D48B80] underline hover:text-[#FAF7F2] font-semibold"
+                      className="text-[#5C1D2E] underline hover:text-[#8B2644] font-semibold"
                     >
                       Умовами використання
                     </a>{" "}
@@ -519,7 +519,7 @@ export default function AuthForm({
                       href="/privacy"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-[#D48B80] underline hover:text-[#FAF7F2] font-semibold"
+                      className="text-[#5C1D2E] underline hover:text-[#8B2644] font-semibold"
                     >
                       Політикою конфіденційності
                     </a>
@@ -527,7 +527,7 @@ export default function AuthForm({
                 </label>
 
                 {errors.agreeTerms && (
-                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-red-400">
+                  <p className="mt-1.5 flex items-center gap-1.5 text-xs text-red-600">
                     <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     {errors.agreeTerms}
                   </p>
@@ -538,7 +538,7 @@ export default function AuthForm({
             <button
               type="submit"
               disabled={loading}
-              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5C1D2E] via-[#6B1D35] to-[#8C2B45] hover:brightness-110 px-4 py-3 text-sm font-semibold text-white shadow-xl shadow-[#5C1D2E]/30 border border-[#D48B80]/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D48B80] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 motion-reduce:transition-none motion-reduce:active:scale-100"
+              className="group flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#5C1D2E] via-[#6B1D35] to-[#8C2B45] hover:brightness-110 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-[#5C1D2E]/25 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C1D2E] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-70 motion-reduce:transition-none motion-reduce:active:scale-100"
             >
               {loading ? (
                 <>
@@ -549,7 +549,7 @@ export default function AuthForm({
                 <>
                   <span>{copy.submit}</span>
                   <ArrowRight
-                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none text-[#FAF7F2]"
+                    className="h-4 w-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none text-white"
                     aria-hidden="true"
                   />
                 </>
@@ -557,12 +557,12 @@ export default function AuthForm({
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-neutral-400">
+          <p className="mt-6 text-center text-xs text-[#7A6B72]">
             {isLogin ? "Ще не маєте акаунту?" : "Вже зареєстровані?"}{" "}
             <button
               type="button"
               onClick={() => switchMode(isLogin ? "register" : "login")}
-              className="rounded font-medium text-[#D48B80] transition-colors hover:text-[#FAF7F2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D48B80] motion-reduce:transition-none"
+              className="rounded font-semibold text-[#5C1D2E] transition-colors hover:text-[#8B2644] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5C1D2E] motion-reduce:transition-none"
             >
               {isLogin ? "Зареєструватися" : "Увійти"}
             </button>

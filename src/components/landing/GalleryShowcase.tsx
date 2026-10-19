@@ -52,14 +52,14 @@ export default function GalleryShowcase() {
     <div className="w-full max-w-5xl mx-auto mt-10">
       {/* Switch View Pills */}
       <div className="flex justify-center mb-6 relative z-10">
-        <div className="bg-[#141014]/90 backdrop-blur-xl p-1.5 rounded-full flex gap-1.5 shadow-2xl border border-[#EEDCD5]/20">
+        <div className="bg-white/95 backdrop-blur-xl p-1.5 rounded-full flex gap-1.5 shadow-md border border-[#E8DCD5]">
           <button 
             type="button"
             onClick={() => setView("CLIENT")}
             className={`px-5 py-2.5 rounded-full font-semibold text-xs sm:text-sm transition-all duration-300 flex items-center gap-2 cursor-pointer ${
               view === "CLIENT" 
-                ? "bg-gradient-to-r from-[#5C1D2E] to-[#7A273D] text-white shadow-lg shadow-[#5C1D2E]/40 border border-[#EEDCD5]/20" 
-                : "text-[#B8A8AF] hover:text-white hover:bg-white/[0.04]"
+                ? "bg-[#5C1D2E] text-white shadow-md shadow-[#5C1D2E]/25 border border-[#5C1D2E]" 
+                : "text-[#5C4E55] hover:text-[#1C1317] hover:bg-[#F5EFEB]"
             }`}
           >
             <ImageIcon className="w-4 h-4" />
@@ -70,8 +70,8 @@ export default function GalleryShowcase() {
             onClick={() => setView("ADMIN")}
             className={`px-5 py-2.5 rounded-full font-semibold text-xs sm:text-sm transition-all duration-300 flex items-center gap-2 cursor-pointer ${
               view === "ADMIN" 
-                ? "bg-gradient-to-r from-[#5C1D2E] to-[#7A273D] text-white shadow-lg shadow-[#5C1D2E]/40 border border-[#EEDCD5]/20" 
-                : "text-[#B8A8AF] hover:text-white hover:bg-white/[0.04]"
+                ? "bg-[#5C1D2E] text-white shadow-md shadow-[#5C1D2E]/25 border border-[#5C1D2E]" 
+                : "text-[#5C4E55] hover:text-[#1C1317] hover:bg-[#F5EFEB]"
             }`}
           >
             <LayoutDashboard className="w-4 h-4" />
@@ -81,38 +81,38 @@ export default function GalleryShowcase() {
       </div>
 
       {/* Browser Window Mockup */}
-      <div className="bg-[#120F12] rounded-2xl md:rounded-3xl shadow-2xl shadow-black/80 overflow-hidden border border-[#EEDCD5]/15">
+      <div className="bg-white rounded-2xl md:rounded-3xl shadow-xl shadow-[#5C1D2E]/8 overflow-hidden border border-[#E8DCD5]">
         {/* Browser Topbar */}
-        <div className="bg-[#181318] px-4 py-3 flex items-center justify-between border-b border-white/10">
+        <div className="bg-[#F8F4F0] px-4 py-3 flex items-center justify-between border-b border-[#E8DCD5]">
           <div className="flex items-center gap-2">
-            <div className="w-3 h-3 rounded-full bg-rose-500/80"></div>
-            <div className="w-3 h-3 rounded-full bg-amber-500/80"></div>
-            <div className="w-3 h-3 rounded-full bg-emerald-500/80"></div>
+            <div className="w-3 h-3 rounded-full bg-rose-400"></div>
+            <div className="w-3 h-3 rounded-full bg-amber-400"></div>
+            <div className="w-3 h-3 rounded-full bg-emerald-400"></div>
           </div>
-          <div className="bg-[#0D0B0E] px-4 py-1.5 rounded-lg text-xs text-[#B8A8AF] shadow-inner flex items-center gap-2 font-mono border border-white/5">
-            <Lock className="w-3 h-3 text-[#D48B80]" />
+          <div className="bg-white px-4 py-1.5 rounded-lg text-xs text-[#5C4E55] shadow-xs flex items-center gap-2 font-mono border border-[#E8DCD5]">
+            <Lock className="w-3 h-3 text-[#5C1D2E]" />
             pixora.app/g/love-story-karpaty
           </div>
           <div className="w-12 text-right">
-            <span className="text-[10px] uppercase font-mono tracking-widest text-[#D48B80]">Live Demo</span>
+            <span className="text-[10px] uppercase font-mono tracking-widest text-[#5C1D2E] font-bold">Live Demo</span>
           </div>
         </div>
 
         {/* Content Area */}
-        <div className="bg-[#0D0B0E] min-h-[580px] relative">
+        <div className="bg-[#FCFAF8] min-h-[580px] relative text-[#1C1317]">
           {view === "CLIENT" ? (
             <div className="p-4 sm:p-8">
               {/* Client Header */}
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4 border-b border-white/10 pb-6">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 gap-4 border-b border-[#E8DCD5] pb-6">
                 <div>
-                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#5C1D2E]/25 text-[#D48B80] text-xs font-semibold mb-2 border border-[#5C1D2E]/40">
-                    <Sparkles className="w-3 h-3" />
+                  <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-[#5C1D2E]/10 text-[#5C1D2E] text-xs font-semibold mb-2 border border-[#5C1D2E]/20">
+                    <Sparkles className="w-3 h-3 text-[#5C1D2E]" />
                     <span>Клієнтський відбір увімкнено</span>
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight font-serif">
+                  <h2 className="text-2xl sm:text-3xl font-extrabold text-[#1C1317] tracking-tight font-serif">
                     Олександр & Вікторія — Love Story
                   </h2>
-                  <p className="text-[#B8A8AF] text-xs sm:text-sm mt-1">
+                  <p className="text-[#5C4E55] text-xs sm:text-sm mt-1">
                     Студія «Ars Magna» • 120 фотографій • Ліміт відбору: 25 кадрів
                   </p>
                 </div>
@@ -121,23 +121,23 @@ export default function GalleryShowcase() {
                   <button 
                     type="button"
                     onClick={handleCopyLightroom}
-                    className="flex items-center justify-center gap-2 bg-[#181318] hover:bg-[#221B22] text-[#FAF7F2] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-white/10 transition-colors cursor-pointer"
+                    className="flex items-center justify-center gap-2 bg-white hover:bg-[#F5EFEB] text-[#2D141C] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-[#E8DCD5] shadow-xs transition-colors cursor-pointer"
                   >
                     {copied ? (
                       <>
-                        <Check className="w-4 h-4 text-emerald-400" />
-                        <span className="text-emerald-300 font-bold">Скопійовано!</span>
+                        <Check className="w-4 h-4 text-emerald-600" />
+                        <span className="text-emerald-700 font-bold">Скопійовано!</span>
                       </>
                     ) : (
                       <>
-                        <Copy className="w-4 h-4 text-[#D48B80]" />
+                        <Copy className="w-4 h-4 text-[#5C1D2E]" />
                         <span>Експорт для Lightroom</span>
                       </>
                     )}
                   </button>
 
-                  <div className="flex items-center justify-center gap-2 bg-[#5C1D2E]/40 text-[#FAF7F2] px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold border border-[#5C1D2E]/60 shadow-md">
-                    <Heart className="w-4 h-4 fill-[#D48B80] text-[#D48B80]" />
+                  <div className="flex items-center justify-center gap-2 bg-[#5C1D2E] text-white px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-md shadow-[#5C1D2E]/20">
+                    <Heart className="w-4 h-4 fill-white text-white" />
                     <span>Обрані ({favorites.length})</span>
                   </div>
                 </div>
@@ -152,8 +152,8 @@ export default function GalleryShowcase() {
                     onClick={() => setActiveTab(tab)}
                     className={`whitespace-nowrap px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-200 cursor-pointer ${
                       activeTab === tab 
-                        ? "bg-[#5C1D2E] text-white shadow-lg shadow-[#5C1D2E]/40 border border-[#EEDCD5]/20" 
-                        : "bg-[#181318] text-[#B8A8AF] border border-white/10 hover:text-white hover:border-white/20"
+                        ? "bg-[#5C1D2E] text-white shadow-sm border border-[#5C1D2E]" 
+                        : "bg-white text-[#5C4E55] border border-[#E8DCD5] hover:text-[#1C1317] hover:border-[#D8C7C0]"
                     }`}
                   >
                     {tab}
@@ -168,7 +168,7 @@ export default function GalleryShowcase() {
                   return (
                     <div 
                       key={photo.id} 
-                      className="group relative overflow-hidden rounded-2xl bg-[#141014] aspect-[3/4] border border-white/10 shadow-lg cursor-pointer"
+                      className="group relative overflow-hidden rounded-2xl bg-white aspect-[3/4] border border-[#E8DCD5] shadow-xs cursor-pointer"
                     >
                       <img 
                         src={photo.url} 
@@ -178,11 +178,11 @@ export default function GalleryShowcase() {
                       />
                       
                       {/* Gradient Vignette & Watermark */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#0D0B0E]/80 via-transparent to-[#0D0B0E]/40 opacity-40 group-hover:opacity-80 transition-opacity" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20 opacity-30 group-hover:opacity-70 transition-opacity" />
 
                       {/* Watermark simulation */}
                       <div className="absolute inset-0 flex items-center justify-center pointer-events-none select-none">
-                        <span className="text-white/25 font-bold tracking-[0.25em] text-sm uppercase -rotate-12 border border-white/15 px-4 py-2 rounded-lg backdrop-blur-[1px]">
+                        <span className="text-white/60 font-bold tracking-[0.25em] text-sm uppercase -rotate-12 border border-white/30 px-4 py-2 rounded-lg backdrop-blur-[1px] shadow-sm">
                           © Ars Magna Studio
                         </span>
                       </div>
@@ -196,20 +196,20 @@ export default function GalleryShowcase() {
                           aria-label="В обране"
                           className={`min-h-[40px] min-w-[40px] w-10 h-10 rounded-full backdrop-blur-md flex items-center justify-center transition-all ${
                             isFav 
-                              ? "bg-[#5C1D2E] text-white shadow-lg shadow-[#5C1D2E]/50 border border-[#D48B80]/40" 
-                              : "bg-[#0D0B0E]/60 hover:bg-[#0D0B0E]/90 text-white border border-white/20"
+                              ? "bg-[#5C1D2E] text-white shadow-md shadow-[#5C1D2E]/40 border border-[#D48B80]/40" 
+                              : "bg-white/80 hover:bg-white text-[#2D141C] border border-[#E8DCD5] shadow-xs"
                           }`}
                         >
-                          <Heart className={`w-4 h-4 ${isFav ? "fill-[#D48B80] text-[#D48B80]" : ""}`} />
+                          <Heart className={`w-4 h-4 ${isFav ? "fill-white text-white" : "text-[#5C4E55]"}`} />
                         </motion.button>
                       </div>
 
                       {/* Bottom Photo Info */}
-                      <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white/90 text-xs font-mono">
-                        <span className="bg-[#0D0B0E]/80 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/10">
+                      <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-white text-xs font-mono">
+                        <span className="bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-md border border-white/20">
                           {photo.name}
                         </span>
-                        <span className="text-[11px] text-[#B8A8AF] font-sans">
+                        <span className="text-[11px] text-white/90 font-sans font-semibold drop-shadow">
                           {photo.cat}
                         </span>
                       </div>
@@ -221,57 +221,57 @@ export default function GalleryShowcase() {
           ) : (
             <div className="flex flex-col md:flex-row h-full min-h-[580px]">
               {/* Sidebar Dashboard */}
-              <div className="w-full md:w-72 bg-[#141014] border-r border-white/10 p-6 flex flex-col gap-6">
+              <div className="w-full md:w-72 bg-white border-r border-[#E8DCD5] p-6 flex flex-col gap-6">
                 <div>
-                  <h3 className="text-xs font-bold text-[#B8A8AF] uppercase tracking-wider mb-3">Статистика галереї</h3>
+                  <h3 className="text-xs font-bold text-[#6B5B63] uppercase tracking-wider mb-3">Статистика галереї</h3>
                   <div className="space-y-3">
-                    <div className="bg-[#0D0B0E] p-3.5 rounded-xl border border-white/10 flex items-center justify-between shadow-sm">
-                      <div className="flex items-center gap-2.5 text-slate-300 text-sm">
-                        <Users className="w-4 h-4 text-[#D48B80]"/> Перегляди
+                    <div className="bg-[#FAF8F5] p-3.5 rounded-xl border border-[#E8DCD5] flex items-center justify-between shadow-xs">
+                      <div className="flex items-center gap-2.5 text-[#5C4E55] text-sm">
+                        <Users className="w-4 h-4 text-[#5C1D2E]"/> Перегляди
                       </div>
-                      <span className="font-bold text-white font-mono">342</span>
+                      <span className="font-bold text-[#1C1317] font-mono">342</span>
                     </div>
-                    <div className="bg-[#0D0B0E] p-3.5 rounded-xl border border-white/10 flex items-center justify-between shadow-sm">
-                      <div className="flex items-center gap-2.5 text-slate-300 text-sm">
-                        <Heart className="w-4 h-4 text-[#D48B80]"/> Відібрано
+                    <div className="bg-[#FAF8F5] p-3.5 rounded-xl border border-[#E8DCD5] flex items-center justify-between shadow-xs">
+                      <div className="flex items-center gap-2.5 text-[#5C4E55] text-sm">
+                        <Heart className="w-4 h-4 text-[#5C1D2E]"/> Відібрано
                       </div>
-                      <span className="font-bold text-white font-mono">{favorites.length} / 25</span>
+                      <span className="font-bold text-[#1C1317] font-mono">{favorites.length} / 25</span>
                     </div>
                   </div>
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-bold text-[#B8A8AF] uppercase tracking-wider mb-3">Експорт імен для Lightroom</h3>
+                  <h3 className="text-xs font-bold text-[#6B5B63] uppercase tracking-wider mb-3">Експорт імен для Lightroom</h3>
                   <button 
                     type="button"
                     onClick={handleCopyLightroom}
-                    className="w-full bg-[#5C1D2E] hover:bg-[#6B1D35] text-white py-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-lg border border-[#EEDCD5]/20 cursor-pointer"
+                    className="w-full bg-[#5C1D2E] hover:bg-[#6B1D35] text-white py-3 rounded-xl font-semibold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-[#5C1D2E]/20 border border-[#5C1D2E]/30 cursor-pointer"
                   >
-                    {copied ? <Check className="w-4 h-4 text-emerald-400" /> : <Copy className="w-4 h-4" />}
+                    {copied ? <Check className="w-4 h-4 text-emerald-300" /> : <Copy className="w-4 h-4" />}
                     <span>{copied ? "Скопійовано для фільтра!" : "Копіювати імена файлів"}</span>
                   </button>
-                  <p className="text-[11px] text-[#B8A8AF] mt-2 leading-relaxed">
+                  <p className="text-[11px] text-[#6B5B63] mt-2 leading-relaxed">
                     Вставте скопійований рядок у Lightroom: Library → Filter by Text → Filename → Contains.
                   </p>
                 </div>
               </div>
 
               {/* Main Admin Area */}
-              <div className="flex-1 p-6 md:p-8 bg-[#0D0B0E]">
+              <div className="flex-1 p-6 md:p-8 bg-[#FAF8F5]">
                 <div className="flex justify-between items-center mb-6">
                   <div>
-                    <h2 className="text-xl font-serif font-bold text-white">Керування зйомкою</h2>
-                    <p className="text-xs text-[#B8A8AF] mt-0.5">120 файлів • Водяний знак: Увімкнено (Центр, 35%)</p>
+                    <h2 className="text-xl font-serif font-bold text-[#1C1317]">Керування зйомкою</h2>
+                    <p className="text-xs text-[#5C4E55] mt-0.5">120 файлів • Водяний знак: Увімкнено (Центр, 35%)</p>
                   </div>
-                  <div className="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <div className="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
                     Активна галерея
                   </div>
                 </div>
 
-                <div className="border-2 border-dashed border-white/10 rounded-2xl p-10 flex flex-col items-center justify-center text-center bg-[#141014]/60 hover:bg-[#141014] transition-all cursor-pointer mb-6 group">
-                  <UploadCloud className="w-10 h-10 text-slate-500 group-hover:text-[#D48B80] transition-colors mb-3" />
-                  <h3 className="text-base font-serif font-bold text-white mb-1">Швидке завантаження зйомок</h3>
-                  <p className="text-[#B8A8AF] text-xs">Перетягніть оригінали сюди (JPEG, WebP). Прев&apos;ю та водяні знаки згенеруються автоматично.</p>
+                <div className="border-2 border-dashed border-[#D8C7C0] rounded-2xl p-10 flex flex-col items-center justify-center text-center bg-white hover:bg-[#FDFBF9] transition-all cursor-pointer mb-6 group shadow-xs">
+                  <UploadCloud className="w-10 h-10 text-[#5C4E55] group-hover:text-[#5C1D2E] transition-colors mb-3" />
+                  <h3 className="text-base font-serif font-bold text-[#1C1317] mb-1">Швидке завантаження зйомок</h3>
+                  <p className="text-[#5C4E55] text-xs">Перетягніть оригінали сюди (JPEG, WebP). Прев&apos;ю та водяні знаки згенеруються автоматично.</p>
                 </div>
 
                 <div className="space-y-2.5">
@@ -280,17 +280,17 @@ export default function GalleryShowcase() {
                     { name: "PIX_0284.JPG", size: "11.2 MB", status: "Готово", section: "Церемонія" },
                     { name: "PIX_0391.JPG", size: "9.7 MB", status: "Готово", section: "Прогулянка" },
                   ].map((f, i) => (
-                    <div key={i} className="flex items-center justify-between p-3.5 bg-[#141014] rounded-xl border border-white/10 text-xs">
+                    <div key={i} className="flex items-center justify-between p-3.5 bg-white rounded-xl border border-[#E8DCD5] text-xs shadow-xs">
                       <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 bg-[#1E181D] rounded-lg flex items-center justify-center text-[#D48B80]">
+                        <div className="w-9 h-9 bg-[#F3EDE8] rounded-lg flex items-center justify-center text-[#5C1D2E]">
                           <FileImage className="w-4 h-4"/>
                         </div>
                         <div>
-                          <div className="font-semibold text-white font-mono">{f.name}</div>
-                          <div className="text-[#B8A8AF] text-[11px]">{f.size} • Секція: {f.section}</div>
+                          <div className="font-semibold text-[#1C1317] font-mono">{f.name}</div>
+                          <div className="text-[#6B5B63] text-[11px]">{f.size} • Секція: {f.section}</div>
                         </div>
                       </div>
-                      <div className="text-emerald-400 font-semibold bg-emerald-500/10 px-2.5 py-1 rounded-md border border-emerald-500/20">
+                      <div className="text-emerald-700 font-semibold bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
                         {f.status}
                       </div>
                     </div>

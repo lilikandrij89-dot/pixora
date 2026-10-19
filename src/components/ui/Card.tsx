@@ -14,10 +14,10 @@ export function Card({
 }: CardProps) {
   const baseStyle = "rounded-2xl transition-all duration-300 border";
   const appearanceStyle = glass
-    ? "glass-card shadow-xl shadow-black/40"
-    : "bg-slate-900/90 border-slate-800/80 text-slate-100 shadow-xl shadow-black/40";
+    ? "glass-card shadow-md shadow-[#5C1D2E]/5"
+    : "bg-white border-[#E8DCD5] text-[#1C1317] shadow-sm shadow-[#5C1D2E]/5";
   const hoverStyle = hoverable
-    ? "hover:shadow-2xl hover:border-slate-700 hover:-translate-y-1 hover:shadow-black/60 cursor-pointer"
+    ? "hover:shadow-xl hover:border-[#5C1D2E]/30 hover:-translate-y-1 cursor-pointer"
     : "";
 
   return (
@@ -49,7 +49,7 @@ export function CardTitle({
 }: React.HTMLAttributes<HTMLHeadingElement>) {
   return (
     <h3
-      className={`text-lg font-semibold text-white tracking-tight ${className}`}
+      className={`text-lg font-semibold text-[#1C1317] tracking-tight ${className}`}
       {...props}
     >
       {children}

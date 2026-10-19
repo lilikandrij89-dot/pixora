@@ -15,13 +15,13 @@ export function Badge({
   ...props
 }: BadgeProps) {
   const variants = {
-    default: "bg-slate-800 text-slate-200 border-slate-700/80",
-    success: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-    warning: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-    destructive: "bg-rose-500/15 text-rose-300 border-rose-500/30",
-    info: "bg-blue-500/15 text-blue-300 border-blue-500/30",
-    wine: "bg-[#4A1525]/40 text-rose-200 border-rose-500/30",
-    outline: "bg-transparent text-slate-300 border-slate-700 hover:border-slate-500",
+    default: "bg-[#F3EDE8] text-[#2D141C] border-[#E8DCD5]",
+    success: "bg-emerald-50 text-emerald-700 border-emerald-200",
+    warning: "bg-amber-50 text-amber-700 border-amber-200",
+    destructive: "bg-rose-50 text-rose-700 border-rose-200",
+    info: "bg-blue-50 text-blue-700 border-blue-200",
+    wine: "bg-[#5C1D2E]/10 text-[#5C1D2E] border-[#5C1D2E]/25",
+    outline: "bg-transparent text-[#5C4E55] border-[#E8DCD5] hover:border-[#5C1D2E]",
   };
 
   const dotColors = {
