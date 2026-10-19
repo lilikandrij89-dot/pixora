@@ -27,6 +27,7 @@
     "jose": "^6.2.12",
     "jsonwebtoken": "^9.0.2",
     "lucide-react": "^1.45.0",
+    "motion": "^14.4.0",
     "nanoid": "^5.0.7",
     "next": "^15.5.25",
     "react": "^18.3.1",

@@ -348,8 +348,6 @@ function Lightbox({ photos, index, selectedIds, onToggleFavorite, galleryToken, 
     </div>
   );
 }
-  );
-}
 
 // ─── Submission Modal ─────────────────────────────────────────────────────────
 function SubmissionModal({ selectedCount, galleryId, selectedIds, onClose }: {

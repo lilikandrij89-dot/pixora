@@ -138,7 +138,7 @@ export function secureRoute<
 >(options: SecureRouteOptions<A, P, Q, B>) {
   return async (
     req: NextRequest,
-    routeCtx?: { params?: Promise<Record<string, string | string[]>> }
+    routeCtx: { params: Promise<Record<string, string | string[] | undefined>> }
   ): Promise<Response> => {
     const ip = getClientIp(req.headers);
     const path = req.nextUrl.pathname;
