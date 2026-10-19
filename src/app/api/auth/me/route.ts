@@ -16,8 +16,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       email: user.email,
       name: user.name,
       studioName: user.studioName,
+      avatarUrl: user.avatarUrl,
+      logoUrl: user.logoUrl,
       createdAt: user.createdAt,
       subscriptionTier: user.subscriptionTier,
+      subscriptionStatus: user.subscriptionStatus,
+      storageUsedBytes: user.storageUsedBytes ? Number(user.storageUsedBytes) : 0,
+      storageLimitBytes: user.storageLimitBytes ? Number(user.storageLimitBytes) : 5368709120,
     });
   } catch (error) {
     return handleApiError(error);

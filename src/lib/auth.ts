@@ -28,7 +28,11 @@ export type SafeUser = {
   name: string | null;
   studioName: string | null;
   avatarUrl: string | null;
+  logoUrl: string | null;
   subscriptionTier: string;
+  subscriptionStatus: string;
+  storageUsedBytes: bigint;
+  storageLimitBytes: bigint;
   createdAt: Date;
   updatedAt: Date;
 };
@@ -111,7 +115,11 @@ export async function getCurrentUser(
         name: true,
         studioName: true,
         avatarUrl: true,
+        logoUrl: true,
         subscriptionTier: true,
+        subscriptionStatus: true,
+        storageUsedBytes: true,
+        storageLimitBytes: true,
         createdAt: true,
         updatedAt: true,
       },
@@ -145,7 +153,11 @@ export async function getServerUser(): Promise<SafeUser | null> {
         name: true,
         studioName: true,
         avatarUrl: true,
+        logoUrl: true,
         subscriptionTier: true,
+        subscriptionStatus: true,
+        storageUsedBytes: true,
+        storageLimitBytes: true,
         createdAt: true,
         updatedAt: true,
       },

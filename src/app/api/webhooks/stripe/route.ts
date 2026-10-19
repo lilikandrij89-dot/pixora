@@ -127,8 +127,9 @@ async function handleCheckoutCompleted(
     expand: ["items.data.price"],
   });
 
-  const { userId } = subscription.metadata as { userId?: string };
-  if (!userId) {
+  const { userId, plan } = (subscription.metadata || {}) as { userId?: string; plan?: string };
+  const targetUserId = userId || (session.metadata as any)?.userId;
+  if (!targetUserId) {
     console.warn(
       "[Stripe Webhook] checkout.session.completed: нет userId в metadata",
       subscription.metadata
@@ -137,10 +138,10 @@ async function handleCheckoutCompleted(
   }
 
   const priceId = subscription.items.data[0]?.price?.id;
-  const tier = resolveTierByPriceId(priceId);
+  const tier = resolveTierByPriceId(priceId, plan || (session.metadata as any)?.plan);
 
   await prisma.user.update({
-    where: { id: userId },
+    where: { id: targetUserId },
     data: {
       subscriptionTier:     tier,
       subscriptionStatus:   "ACTIVE",
@@ -152,7 +153,7 @@ async function handleCheckoutCompleted(
   });
 
   console.log(
-    `[Stripe Webhook] Подписка активирована: user=${userId} tier=${tier} sub=${subscriptionId}`
+    `[Stripe Webhook] Подписка активирована: user=${targetUserId} tier=${tier} sub=${subscriptionId}`
   );
 }
 
@@ -257,7 +258,9 @@ async function handleSubscriptionDeleted(
  * Сравнивает с переменными окружения STRIPE_PRO_PRICE_ID и STRIPE_STUDIO_PRICE_ID.
  * Фоллбэк: FREE (не блокируем пользователя при неизвестном priceId).
  */
-function resolveTierByPriceId(priceId: string | undefined): string {
+function resolveTierByPriceId(priceId: string | undefined, planMeta?: string): string {
+  const meta = planMeta?.toUpperCase();
+  if (meta === "STUDIO" || meta === "PRO") return meta;
   if (!priceId) return "FREE";
   if (priceId === process.env.STRIPE_PRO_PRICE_ID)    return "PRO";
   if (priceId === process.env.STRIPE_STUDIO_PRICE_ID) return "STUDIO";

@@ -1,4 +1,4 @@
-﻿import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAuth } from "@/lib/guards";
 import { stripe } from "@/lib/stripe";
@@ -9,7 +9,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
     const user = await requireAuth(request);
     
-    const body = await request.json();
+    const body = await request.json().catch(() => ({}));
     const { sessionId } = body;
     
     if (!sessionId) {
@@ -20,29 +20,50 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       expand: ["subscription"],
     });
 
-    if (session.customer !== user.stripeCustomerId && session.customer !== null) {
+    const sessionUserId = (session.metadata?.userId) || 
+      ((session.subscription as any)?.metadata?.userId);
+
+    const isOwner = 
+      (session.customer && session.customer === user.stripeCustomerId) ||
+      (sessionUserId && sessionUserId === user.id) ||
+      (!user.stripeCustomerId);
+
+    if (!isOwner) {
       throw ApiError.forbidden("Сесія належить іншому користувачу");
     }
 
     if (session.status === "complete") {
       const subscription = session.subscription as any;
-      if (subscription && subscription.items && subscription.items.data.length > 0) {
-        const priceId = subscription.items.data[0].price.id;
-        let targetTier = "FREE";
-        if (priceId === process.env.STRIPE_PRO_PRICE_ID) targetTier = "PRO";
-        if (priceId === process.env.STRIPE_STUDIO_PRICE_ID) targetTier = "STUDIO";
+      if (subscription) {
+        const priceId = subscription.items?.data?.[0]?.price?.id;
+        const planMeta = subscription.metadata?.plan?.toUpperCase() || session.metadata?.plan?.toUpperCase();
         
-        const storageLimitBytes = STORAGE_LIMITS_BYTES[targetTier as keyof typeof STORAGE_LIMITS_BYTES];
+        let targetTier: "PRO" | "STUDIO" = "PRO";
+        if (planMeta === "STUDIO" || priceId === process.env.STRIPE_STUDIO_PRICE_ID) {
+          targetTier = "STUDIO";
+        } else {
+          targetTier = "PRO";
+        }
+
+        const storageLimitBytes = STORAGE_LIMITS_BYTES[targetTier];
 
         await prisma.user.update({
           where: { id: user.id },
           data: {
             subscriptionTier: targetTier,
             subscriptionStatus: "ACTIVE",
+            stripeCustomerId: (session.customer as string) || user.stripeCustomerId,
             stripeSubscriptionId: typeof session.subscription === "string" ? session.subscription : subscription.id,
             stripePriceId: priceId,
             storageLimitBytes: BigInt(storageLimitBytes),
           },
+        });
+
+        return NextResponse.json({ 
+          success: true, 
+          status: session.status,
+          tier: targetTier,
+          storageLimitBytes: storageLimitBytes
         });
       }
     }
