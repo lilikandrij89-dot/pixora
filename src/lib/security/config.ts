@@ -72,16 +72,16 @@ let cachedOrigins: Set<string> | null = null;
 /**
  * Разрешённые origin'ы фронтенда:
  *   CORS_ALLOWED_ORIGINS (через запятую) + NEXT_PUBLIC_APP_URL.
- * localhost-адреса добавляются ТОЛЬКО вне production.
+ * localhost-адреса добавлены явно для удобства локальной разработки.
  */
 export function getAllowedOrigins(): Set<string> {
   if (cachedOrigins) return cachedOrigins;
 
   const list = (process.env.CORS_ALLOWED_ORIGINS ?? "").split(",");
   if (process.env.NEXT_PUBLIC_APP_URL) list.push(process.env.NEXT_PUBLIC_APP_URL);
-  if (!isProd) {
-    list.push("http://localhost:3000", "http://localhost:5173", "http://localhost:8443");
-  }
+  
+  // Добавляем локальные порты всегда, чтобы избежать проблем с CORS на Vercel-деплоях при локальном тестировании
+  list.push("http://localhost:3000", "http://localhost:5173", "http://localhost:8443");
 
   cachedOrigins = new Set(list.map(toOrigin).filter((o): o is string => o !== null));
   return cachedOrigins;
