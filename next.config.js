@@ -71,6 +71,7 @@ const nextConfig = {
   // Не светим версию фреймворка в заголовке X-Powered-By
   poweredByHeader: false,
   images: {
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: 'https',

@@ -139,6 +139,7 @@ export async function uploadBufferToS3(
     Body: buffer,
     ContentType: contentType,
     ContentLength: buffer.byteLength,
+    CacheControl: "public, max-age=31536000, immutable",
   });
 
   await s3Client.send(command);

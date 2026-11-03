@@ -3,6 +3,7 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from "react";
 import { useParams } from "next/navigation";
 import confetti from "canvas-confetti";
+import { downloadZipInBrowser } from "@/lib/client-downloader";
 import { 
   Download, 
   Share2, 
@@ -625,6 +626,7 @@ function DownloadModal({ photos, sections, galleryId, favIds, onClose }: {
 }) {
   const [selectedOpt, setSelectedOpt] = useState<string>("all");
   const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState<{ current: number; total: number } | null>(null);
 
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -646,25 +648,48 @@ function DownloadModal({ photos, sections, galleryId, favIds, onClose }: {
   const favPhotos = photos.filter(p => favIds.has(p.id));
   const favSize = favPhotos.reduce((acc, p) => acc + (p.fileSize || 0), 0);
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     setIsDownloading(true);
-    let url = `/api/client/galleries/${galleryId}/download`;
+    setDownloadProgress(null);
 
-    if (selectedOpt === "favorites" && favPhotos.length > 0) {
-      url += `?photoIds=${favPhotos.map(p => p.id).join(",")}`;
-    } else if (selectedOpt !== "all") {
-      url += `?sectionId=${selectedOpt}`;
-    }
+    try {
+      let urlsEndpoint = `/api/client/galleries/${galleryId}/download-urls`;
+      if (selectedOpt === "favorites" && favPhotos.length > 0) {
+        urlsEndpoint += `?photoIds=${favPhotos.map((p) => p.id).join(",")}`;
+      } else if (selectedOpt !== "all") {
+        urlsEndpoint += `?sectionId=${selectedOpt}`;
+      }
 
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "archive.zip";
-    a.click();
+      const res = await fetch(urlsEndpoint);
+      if (!res.ok) throw new Error("Помилка отримання посилань");
+      const json = await res.json();
 
-    setTimeout(() => {
-      setIsDownloading(false);
+      if (!json.photos || json.photos.length === 0) {
+        throw new Error("Немає доступних фото для завантаження");
+      }
+
+      let zipName = json.galleryTitle || "archive";
+      if (selectedOpt === "favorites") zipName += " - Обрані";
+      else if (selectedOpt !== "all") {
+        const sec = sections.find((s) => s.id === selectedOpt);
+        if (sec) zipName += ` - ${sec.title}`;
+      }
+
+      await downloadZipInBrowser({
+        items: json.photos,
+        zipFilename: `${zipName}.zip`,
+        onProgress: (current: number, total: number) => {
+          setDownloadProgress({ current, total });
+        },
+      });
       onClose();
-    }, 1200);
+    } catch (err: any) {
+      console.warn("Client ZIP failed:", err);
+      alert("Не вдалося сформувати архів у браузері. Перевірте з'єднання або спробуйте скачати фотографії поштучно.");
+    } finally {
+      setIsDownloading(false);
+      setDownloadProgress(null);
+    }
   };
 
   return (
@@ -763,7 +788,9 @@ function DownloadModal({ photos, sections, galleryId, favIds, onClose }: {
           {isDownloading ? (
             <>
               <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              Підготовка ZIP-архіву...
+              {downloadProgress
+                ? `Збирання ZIP: ${downloadProgress.current} із ${downloadProgress.total}...`
+                : "Підготовка файлів..."}
             </>
           ) : (
             <>
@@ -782,6 +809,7 @@ function FavoritesSheet({ galleryId, photos, selectedIds, maxSelectionCount, all
   onToggle: (id: string) => void; onSubmit: () => void; onClear: () => void; onClose: () => void;
 }) {
   const [isDownloading, setIsDownloading] = useState(false);
+  const [downloadProgress, setDownloadProgress] = useState<{ current: number; total: number } | null>(null);
   const favPhotos = photos.filter((p) => selectedIds.has(p.id));
   
   useEffect(() => {
@@ -791,18 +819,36 @@ function FavoritesSheet({ galleryId, photos, selectedIds, maxSelectionCount, all
     return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
   }, [onClose]);
 
-  const handleDownload = () => {
+  const handleDownload = async () => {
     if (selectedIds.size === 0) return;
     setIsDownloading(true);
-    const photoIds = Array.from(selectedIds).join(",");
-    const a = document.createElement("a");
-    a.href = `/api/client/galleries/${galleryId}/download?photoIds=${photoIds}`;
-    a.download = "selected.zip";
-    a.click();
-    setTimeout(() => {
-      setIsDownloading(false);
+    setDownloadProgress(null);
+
+    try {
+      const photoIds = Array.from(selectedIds).join(",");
+      const res = await fetch(`/api/client/galleries/${galleryId}/download-urls?photoIds=${encodeURIComponent(photoIds)}`);
+      if (!res.ok) throw new Error("Помилка отримання посилань");
+      const json = await res.json();
+
+      if (!json.photos || json.photos.length === 0) {
+        throw new Error("Немає фото для завантаження");
+      }
+
+      await downloadZipInBrowser({
+        items: json.photos,
+        zipFilename: "Обрані_фотографії.zip",
+        onProgress: (current: number, total: number) => {
+          setDownloadProgress({ current, total });
+        },
+      });
       onClose();
-    }, 1000);
+    } catch (err: any) {
+      console.warn("Client ZIP favorites failed:", err);
+      alert("Не вдалося сформувати архів у браузері. Перевірте з'єднання або завантажте фото поштучно.");
+    } finally {
+      setIsDownloading(false);
+      setDownloadProgress(null);
+    }
   };
 
   return (
@@ -871,7 +917,7 @@ function FavoritesSheet({ galleryId, photos, selectedIds, maxSelectionCount, all
                 className="flex-1 flex items-center justify-center gap-2 bg-[#FCFAF8] hover:bg-[#F5EFEB] text-[#1C1317] border border-[#E8DCD5] py-3 rounded-xl font-semibold transition disabled:opacity-50 text-xs cursor-pointer shadow-xs"
               >
                 <Download className="w-4 h-4 text-[#5C1D2E]" /> 
-                {isDownloading ? "Завантаження..." : "Завантажити обрані (ZIP)"}
+                {isDownloading ? (downloadProgress ? `Збирання: ${downloadProgress.current} із ${downloadProgress.total}...` : "Завантаження...") : "Завантажити обрані (ZIP)"}
               </button>
             </div>
             

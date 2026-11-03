@@ -102,6 +102,17 @@ export async function GET(
       return NextResponse.json({ error: "Немає фото для завантаження" }, { status: 404 });
     }
 
+    // Екстрений захист лімітів Vercel Compute від переповнення
+    if (photos.length > 5) {
+      return NextResponse.json(
+        {
+          error: "Пряме скачування великих архівів через сервер обмежено. Будь ласка, використовуйте завантаження через браузер (ZIP) або скачуйте фото поштучно.",
+          code: "CLIENT_ZIP_REQUIRED",
+        },
+        { status: 429 }
+      );
+    }
+
     // 3. Формуємо ZIP стрім
     const archive = await createZipArchive({ zlib: { level: 0 } });
     const passthrough = new PassThrough();
