@@ -73,6 +73,17 @@ export async function POST(
     const { photoId, masterKey, originalName, fileSize, mimeType } =
       processSchema.parse(body);
 
+    // 3.1 Идемпотентность: если фото уже создано (повтор запроса/сетевой сбой), возвращаем его сразу
+    const existingPhoto = await prisma.photo.findUnique({
+      where: { id: photoId },
+    });
+    if (existingPhoto) {
+      if (existingPhoto.galleryId !== gallery.id) {
+        throw ApiError.forbidden("Цей photoId належить іншій галереї");
+      }
+      return NextResponse.json(existingPhoto, { status: 200 });
+    }
+
     // Повторная проверка квоты — между upload-url и process квота могла измениться
     await assertStorageQuota(user.id, fileSize);
 
@@ -112,31 +123,44 @@ export async function POST(
       watermarkOptions
     );
 
-    // 7. Створення запису Photo в БД
-    const photo = await prisma.photo.create({
-      data: {
-        id: photoId,
-        galleryId: gallery.id,
-        originalName: safeOriginalName,
-        fileSize,
-        mimeType,
-        masterKey,
-        previewKey,
-        width: width > 0 ? width : null,
-        height: height > 0 ? height : null,
-        sortOrder: 0,
-      },
-    });
+    // 7. Створення запису Photo в БД (з захистом від стану гонки P2002)
+    let photo;
+    try {
+      photo = await prisma.photo.create({
+        data: {
+          id: photoId,
+          galleryId: gallery.id,
+          originalName: safeOriginalName,
+          fileSize,
+          mimeType,
+          masterKey,
+          previewKey,
+          width: width > 0 ? width : null,
+          height: height > 0 ? height : null,
+          sortOrder: 0,
+        },
+      });
 
-    // 8. Атомарное увеличение счётчика использованного места.
-    //    Выполняется ПОСЛЕ создания записи — если Photo не создан, счётчик не меняем.
-    //    Не блокируем ответ — ошибка логируется, но не откатывает Photo.
-    incrementStorageUsage(user.id, fileSize).catch((err) => {
-      console.error(
-        `[StorageQuota] Не удалось обновить storageUsedBytes для user ${user.id}:`,
-        err
-      );
-    });
+      // 8. Атомарное увеличение счётчика использованного места.
+      //    Выполняется ПОСЛЕ создания записи — если Photo не создан, счётчик не меняем.
+      //    Не блокируем ответ — ошибка логируется, но не откатывает Photo.
+      incrementStorageUsage(user.id, fileSize).catch((err) => {
+        console.error(
+          `[StorageQuota] Не удалось обновить storageUsedBytes для user ${user.id}:`,
+          err
+        );
+      });
+    } catch (createError: any) {
+      if (createError?.code === "P2002") {
+        const fallback = await prisma.photo.findUnique({
+          where: { id: photoId },
+        });
+        if (fallback) {
+          return NextResponse.json(fallback, { status: 200 });
+        }
+      }
+      throw createError;
+    }
 
     return NextResponse.json(photo, { status: 201 });
   } catch (error) {

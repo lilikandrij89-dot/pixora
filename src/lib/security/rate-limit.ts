@@ -72,14 +72,21 @@ export interface RateLimitResult {
  * Проверяет все применимые правила. `allowed=false`, если хотя бы одно отказало.
  * Возвращает null, если лимитер не сконфигурирован (локальная разработка).
  */
+let hasLoggedUnconfigured = false;
+
 export async function checkRateLimit(
   ip: string,
   pathname: string
 ): Promise<RateLimitResult | null> {
   if (!rules) {
-    if (process.env.NODE_ENV === "production") {
-      console.error(
-        JSON.stringify({ event: "security.rate_limit_unconfigured", level: "error" })
+    if (process.env.NODE_ENV === "production" && !hasLoggedUnconfigured) {
+      hasLoggedUnconfigured = true;
+      console.warn(
+        JSON.stringify({
+          event: "security.rate_limit_unconfigured",
+          level: "warn",
+          message: "Upstash Redis is not configured; rate limiting is disabled.",
+        })
       );
     }
     return null;
