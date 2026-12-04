@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useRef } from "react";
+import NextLink from "next/link";
 import { Camera, Image as ImageIcon, Save, CheckCircle2, User, Globe, Phone, AtSign, Send, Link, Star, Crown, Zap, ExternalLink, Check, Loader2, XCircle, Lock, Crop, Sliders } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
@@ -388,12 +389,12 @@ export default function SettingsPage() {
                 На тарифі «Старт» ваші галереї мають технічні посилання (<code className="bg-[#EAE2DC] px-1.5 py-0.5 rounded text-[11px]">/g/token</code>). Оновіть тариф, щоб отримати власну сторінку-портфоліо (<code className="bg-[#EAE2DC] px-1.5 py-0.5 rounded text-[11px]">pixora.com/ivanov</code>) та красиві адреси зйомок (<code className="bg-[#EAE2DC] px-1.5 py-0.5 rounded text-[11px]">pixora.com/ivanov/wedding</code>).
               </p>
             </div>
-            <a
+            <NextLink
               href="/admin/subscription"
               className="whitespace-nowrap px-4 py-2.5 rounded-xl bg-[#5C1D2E] hover:bg-[#8C2B45] text-white text-xs font-semibold transition-all shadow-sm"
             >
               Оновити до Профі
-            </a>
+            </NextLink>
           </div>
         ) : (
           <div className="space-y-4">

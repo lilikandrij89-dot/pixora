@@ -14,7 +14,9 @@
     "db:studio": "prisma studio",
     "db:push": "prisma db push",
     "seed:photos": "npx tsx scripts/seed-gallery-photos.ts",
-    "reprocess:previews": "npx tsx scripts/reprocess-previews.ts"
+    "reprocess:previews": "npx tsx scripts/reprocess-previews.ts",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1130.0",
@@ -47,7 +49,7 @@
     "@types/bcryptjs": "^2.4.6",
     "@types/canvas-confetti": "^1.9.0",
     "@types/jsonwebtoken": "^9.0.10",
-    "@types/node": "^20.17.6",
+    "@types/node": "^22.20.7",
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@types/sharp": "^0.31.1",
@@ -58,6 +60,8 @@
     "postcss": "^8.5.28",
     "prisma": "^5.22.0",
     "tailwindcss": "^4.3.3",
-    "typescript": "^5.6.3"
+    "typescript": "^5.6.3",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }

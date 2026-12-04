@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useCallback, useRef, useMemo } from "react";
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import confetti from "canvas-confetti";
 import { downloadZipInBrowser } from "@/lib/client-downloader";
@@ -1152,12 +1153,12 @@ export default function ClientGalleryView({ token: initialToken, handle, slug }:
               Перейти до галереї
             </a>
           ) : (
-            <a
+            <Link
               href="/"
               className="w-full py-3.5 px-6 rounded-xl bg-[#F5EFEB] hover:bg-[#E8DCD5] text-[#1C1317] font-semibold text-sm transition-all flex items-center justify-center"
             >
               На головну
-            </a>
+            </Link>
           )}
         </div>
       </div>
